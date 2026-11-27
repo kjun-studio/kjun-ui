@@ -218,6 +218,7 @@ export const KjunEventCalendar = defineComponent({
                   aria-pressed={selected} aria-current={day.today ? "date" : undefined}
                   aria-keyshortcuts={longPress ? "Shift+Enter" : undefined} aria-describedby={describe}
                   data-today={day.today || undefined} data-selected={selected || undefined} data-outside={day.outside || undefined}
+                  data-span={(span && segment) ? "" : undefined}
                   data-past={(props.dimPast && isPast(day.iso, today)) || undefined} data-tone={tone === "text" ? undefined : tone}
                   onClick={() => pick(day)}>
                   <span class="kjun-calendar-day-number">{day.day}</span>

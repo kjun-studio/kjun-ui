@@ -200,6 +200,7 @@ export function KjunEventCalendar({ view = "month", month, onMonthChange, week, 
               aria-pressed={selected} aria-current={day.today ? "date" : undefined}
               aria-keyshortcuts={onDayLongPress ? "Shift+Enter" : undefined} aria-describedby={describe}
               data-today={day.today || undefined} data-selected={selected || undefined} data-outside={day.outside || undefined}
+              data-span={(span && segment) ? "" : undefined}
               data-past={(dimPast && isPast(day.iso, today)) || undefined} data-tone={tone === "text" ? undefined : tone}
               onClick={() => pick(day)}>
               <span className="kjun-calendar-day-number">{day.day}</span>

@@ -165,12 +165,12 @@ for (const platform of ['react', 'vue3', 'native']) {
       await expect(bar('2026-11-16')).toHaveAttribute('data-end', /.*/);
       await expect(bar('2026-11-17')).toHaveCount(0);
       expect(Math.round((await bar('2026-11-13').boundingBox())!.height)).toBe(5);
-      // The bar is the date's underline: 1px under the number's pill, and the marks row follows it at the same height with or without a bar.
+      // The bar is the date's underline: 1px under the number's pill. A day with a bar puts its marks under the bar; a day without one keeps them where the bar would sit.
       const top = async (target: Locator, cell: Locator) => (await target.boundingBox())!.y - (await cell.boundingBox())!.y;
       const barCell = day(page, 'month', '2026-11-13');
       expect(Math.round(await top(bar('2026-11-13'), barCell))).toBe(31);
       const marksOf = (iso: string) => day(page, 'month', iso).locator(part('.kjun-event-calendar-marks', 'marks'));
-      expect(Math.round(await top(marksOf('2026-11-11'), busy))).toBe(37);
+      expect(Math.round(await top(marksOf('2026-11-11'), busy))).toBe(31);
       expect(Math.round(await top(marksOf('2026-12-01'), day(page, 'month', '2026-12-01')))).toBe(37);
       const bottom = await busy.evaluate(el => el.getBoundingClientRect().bottom), marksBottom = (await marksOf('2026-11-11').boundingBox())!;
       expect(marksBottom.y + marksBottom.height).toBeLessThanOrEqual(bottom + 0.5);

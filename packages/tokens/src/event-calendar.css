@@ -23,8 +23,8 @@
 }
 .kjun-calendar-day[data-density="comfortable"][data-selected]::before { background: var(--_kjun-color-active); }
 .kjun-calendar-day[data-density="comfortable"] :is(.kjun-calendar-day-number, .kjun-event-calendar-marks) { position: relative; z-index: 1; }
-/* The marks row sits under the bar's lane, at the same height whether or not the day has a bar. */
-.kjun-calendar-day[data-density="comfortable"] .kjun-event-calendar-marks { margin-top: calc(var(--_kjun-extension-calendar-event-span-height) + var(--_kjun-extension-calendar-event-mark-space)); }
+/* A day with a bar puts its marks row under the bar's lane; a day without one keeps the marks right under the number, where the bar would sit. */
+.kjun-calendar-day[data-density="comfortable"][data-span] .kjun-event-calendar-marks { margin-top: calc(var(--_kjun-extension-calendar-event-span-height) + var(--_kjun-extension-calendar-event-mark-space)); }
 .kjun-calendar-day[data-density="comfortable"][data-selected] .kjun-calendar-day-number { font-weight: var(--_kjun-extension-calendar-selected-weight); }
 .kjun-calendar-day[data-density="comfortable"][data-today] .kjun-calendar-day-number { background: var(--_kjun-color-brand); color: var(--_kjun-color-on-brand); }
 /* Past days fade the number and marks only; the span bar keeps its color (outside days fade it, below). Outside days win over past. */

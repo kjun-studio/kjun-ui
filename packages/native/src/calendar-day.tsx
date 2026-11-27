@@ -89,8 +89,8 @@ export function CalendarDayCell({ day, density, emphasis, tone, label, hint, dim
         {event && (icon || dots.length > 0) && (
           <View {...data({ kjunPart: "marks" })} style={{ pointerEvents: "none", flexDirection: "row", alignItems: "center", justifyContent: "center",
             gap: calendar.eventDotGap, height: calendar.eventMarkHeight, opacity: dim,
-            // Under the bar's lane, at the same height whether or not the day has a bar.
-            marginTop: calendar.eventMarkSpace + calendar.eventSpanHeight + calendar.eventMarkSpace }}>
+            // Under the bar's lane on a day with a bar; right under the number, where the bar would sit, on a day without one.
+            marginTop: calendar.eventMarkSpace + (span && segment ? calendar.eventSpanHeight + calendar.eventMarkSpace : 0) }}>
             {icon ? <View {...data({ kjunPart: "icon" })} style={{ width: calendar.eventIconSize, height: calendar.eventIconSize }}>
               <KjunIcon name={icon.name} filled size={calendar.eventIconSize} color={icon.color} />
             </View> : null}
