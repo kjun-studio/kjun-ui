@@ -36,7 +36,7 @@ return {
   const calendar = b.node('KjunEventCalendar', {
     ...(week ? { view: 'week', week: b.state('week', '2026-11-18'), onWeekChange: b.update('week') } : { month: b.state('month', '2026-11'), onMonthChange: b.update('month') }),
     ...(b.vue ? { value: b.state('picked', null), onValueChange: b.update('picked') } : { value: b.state('picked', null), onSelect: b.handler('pick', 'iso', b.set('picked', 'iso')) }),
-    marks: expr('marksOf'), isHoliday: expr('holidayOf'), ...prop('dimPast', true), ...prop('markSaturday', true), ...prop('swipeable', true),
+    marks: expr('marksOf'), isHoliday: expr('holidayOf'), ...prop('dimPast', false), ...prop('markSaturday', true), ...prop('swipeable', true),
     ...(s.weekStart === '월요일' ? { weekStart: 1 } : {}),
     ...(added ? { dayLongPressLabel: '이날 약속 추가', onDayLongPress: b.handler('addAppointment', 'iso', b.set('added', '[...state.added, iso]')) } : {}),
   });

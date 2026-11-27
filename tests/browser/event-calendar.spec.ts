@@ -147,6 +147,9 @@ for (const platform of ['react', 'vue3', 'native']) {
       // The bar on a past day keeps its colour.
       expect(await opacity(day(page, 'month', '2026-11-13').locator(part('.kjun-event-calendar-span', 'span')))).toBe(1);
       expect(await opacity(pillOf(page, 'month', '2026-11-18'))).toBe(1);
+      // Without dimPast (the default) a past day of the month keeps its full number.
+      await expect(day(page, 'plain', '2026-11-12')).not.toHaveAttribute('data-past');
+      expect(await opacity(pillOf(page, 'plain', '2026-11-12'))).toBe(1);
     });
 
     test('marks: three dots at most, one icon, a bar that joins across cells', async ({ page }) => {

@@ -40,8 +40,8 @@ const kjunEventCalendarProps = {
   marks: { type: Function as PropType<(iso: string) => DayMarks | undefined>, default: undefined },
   /** Holidays draw a danger number; a string also names the day for screen readers. */
   isHoliday: { type: Function as PropType<HolidayTest>, default: undefined },
-  /** Fades the numbers and marks of days before today (default true); span bars keep their colour. */
-  dimPast: { type: Boolean, default: true },
+  /** Fades the numbers and marks of days before today (default false; days of other months always fade); span bars keep their colour. */
+  dimPast: { type: Boolean, default: false },
   /** The first column of the week: 0 Sunday (default), 1 Monday. */
   weekStart: { type: Number as PropType<WeekStart>, default: 0 },
   /** Paints Sundays with the danger role (default true). */

@@ -26,7 +26,7 @@ export function EventCalendarCases({ K }: { K: any }) {
   useLayoutEffect(() => { Object.assign(window, { configureEvents: (next: { plainMonth?: string }) => { if (next.plainMonth) setPlainMonth(next.plainMonth); } }); }, []);
   return <main style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 24, width: 390, boxSizing: 'border-box' }}>
     <div data-testid="month"><K.KjunEventCalendar month={month} onMonthChange={setMonth} value={value} onSelect={setValue}
-      onDayLongPress={setLongPressed} dayLongPressLabel="이날 약속 추가" marks={eventMarks} isHoliday={eventHoliday} /></div>
+      onDayLongPress={setLongPressed} dayLongPressLabel="이날 약속 추가" marks={eventMarks} isHoliday={eventHoliday} dimPast /></div>
     <div data-testid="week"><K.KjunEventCalendar view="week" week={week} onWeekChange={setWeek} value={value} onSelect={setValue}
       marks={eventMarks} isHoliday={eventHoliday} swipeable={false} /></div>
     <div data-testid="plain"><K.KjunEventCalendar month={plainMonth} onMonthChange={setPlainMonth} value={plainValue} onSelect={setPlainValue} /></div>
@@ -34,7 +34,7 @@ export function EventCalendarCases({ K }: { K: any }) {
     <div data-testid="unlistened"><K.KjunEventCalendar month="2026-11" /></div>
     <div data-testid="deferred"><K.KjunEventCalendar month={deferredMonth} onMonthChange={(next: string) => setTimeout(() => setDeferredMonth(next), 50)} /></div>
     {/* The app's today (2026-02-10, not the clock's) while February's events are still loading. */}
-    <div data-testid="loading"><K.KjunEventCalendar month="2026-02" today="2026-02-10" loading /></div>
+    <div data-testid="loading"><K.KjunEventCalendar month="2026-02" today="2026-02-10" loading dimPast /></div>
     <output data-testid="deferred-month" style={{ display: 'none' }}>{deferredMonth}</output>
     <output data-testid="values" style={{ display: 'none' }}>{month}|{week}|{value ?? ''}|{longPressed}</output>
   </main>;

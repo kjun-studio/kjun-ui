@@ -36,7 +36,7 @@ export interface KjunEventCalendarProps {
   marks?: (iso: string) => DayMarks | undefined;
   /** Holidays draw a danger number; a string also names the day for screen readers. */
   isHoliday?: HolidayTest;
-  /** Fades the numbers and marks of days before today (default true); span bars keep their colour. */
+  /** Fades the numbers and marks of days before today (default false; days of other months always fade); span bars keep their colour. */
   dimPast?: boolean;
   /** The first column of the week: 0 Sunday (default), 1 Monday. */
   weekStart?: WeekStart;
@@ -61,7 +61,7 @@ interface TouchTrack { id: number; x: number; y: number; timer?: ReturnType<type
 
 /** A month or week of days that show events as dots, an icon and a span bar. It draws no card or heading. */
 export function KjunEventCalendar({ view = "month", month, onMonthChange, week, onWeekChange, value = null, onSelect, onDayLongPress,
-  dayLongPressLabel, marks, isHoliday, dimPast = true, weekStart = 0, markSunday = true, markSaturday = true, swipeable = true, today: todayProp, loading = false, className, style, id }: KjunEventCalendarProps) {
+  dayLongPressLabel, marks, isHoliday, dimPast = false, weekStart = 0, markSunday = true, markSaturday = true, swipeable = true, today: todayProp, loading = false, className, style, id }: KjunEventCalendarProps) {
   const scope = useKjunMessageScope();
   const reduced = useReducedMotion();
   const today = resolveToday(todayProp);
