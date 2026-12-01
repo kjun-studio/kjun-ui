@@ -8,7 +8,7 @@ const output = await build({
   bundle: true, write: false, format: 'esm', platform: 'node',
 });
 const {
-  addsTooManyDigits, caretAfterEdit, caretForCount, commitNumber, deleteAcrossSeparator, formatNumber, isPasteEdit, numberKeyboard, rangeIssue, rangeMessage, readingAid, resolveMessageScope, resolveNumberInput, sameNumber, sanitizeNumber, significantCount, snapNumber, stepNumber,
+  addsTooManyDigits, caretAfterEdit, caretForCount, commitNumber, deleteAcrossSeparator, formatNumber, formatNumberEdit, isPasteEdit, numberKeyboard, rangeIssue, rangeMessage, readingAid, resolveMessageScope, resolveNumberInput, sameNumber, sanitizeNumber, significantCount, snapNumber, stepNumber,
 } = await import('data:text/javascript;base64,' + Buffer.from(output.outputFiles[0].contents).toString('base64'));
 
 const r = (o = {}) => resolveNumberInput(o);
@@ -132,6 +132,15 @@ test('caret keeps the significant count', () => {
   assert.equal(significantCount('1,234,567', 5), 4);
   assert.equal(caretForCount('12,345,678', 4), 5);
   assert.equal(caretForCount('1,234', 0), 0);
+});
+
+test('edit maps the caret through the removed digits and leaves plain typing alone', () => {
+  assert.deepEqual(formatNumberEdit('1', 1, r()), { raw: '1', text: '1', caret: null });
+  assert.deepEqual(formatNumberEdit('1,2345', 6, r()), { raw: '12345', text: '12,345', caret: 6 });
+  assert.deepEqual(formatNumberEdit('01,234', 1, r()), { raw: '1234', text: '1,234', caret: 0 });
+  assert.deepEqual(formatNumberEdit('00.5', 1, r({ decimals: 1 })), { raw: '0.5', text: '0.5', caret: 0 });
+  assert.deepEqual(formatNumberEdit('.5', 1, r({ decimals: 1 })), { raw: '0.5', text: '0.5', caret: 2 });
+  assert.deepEqual(formatNumberEdit('-01.5', 2, r({ format: 'percent' })), { raw: '-1.5', text: '-1.5', caret: 1 });
 });
 
 test('caretAfterEdit reads the caret from the text change alone', () => {

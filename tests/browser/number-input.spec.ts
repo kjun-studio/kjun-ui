@@ -26,6 +26,39 @@ for (const platform of ['react', 'vue3', 'native']) {
       await expect(page.getByTestId('amount')).toContainText('125만 원');
     });
 
+    test('regrouping a digit exposes only the formatted input and can be undone', async ({ page }) => {
+      const amount = field(page, 'amount');
+      await amount.pressSequentially('1234');
+      await amount.evaluate(el => {
+        const input = el as HTMLInputElement;
+        input.addEventListener('input', () => {
+          input.dataset.observedInput = (input.dataset.observedInput ?? '') + '[' + input.value + ']';
+        }, { capture: true });
+      });
+      await amount.press('5');
+      await expect(amount).toHaveAttribute('data-observed-input', '[12,345]');
+      await expect(value(page, 'amount')).toHaveText('12345');
+      expect(await caret(page, 'amount')).toBe(6);
+      await amount.press('ControlOrMeta+z');
+      await expect(amount).toHaveValue('1,234');
+      await expect(value(page, 'amount')).toHaveText('1234');
+      await amount.press('ControlOrMeta+Shift+z');
+      await expect(amount).toHaveValue('12,345');
+      await expect(value(page, 'amount')).toHaveText('12345');
+    });
+
+    test('discarding a leading zero keeps the caret before the first digit', async ({ page }) => {
+      const amount = field(page, 'amount');
+      await amount.pressSequentially('1234');
+      await setCaret(page, 'amount', 0);
+      await amount.press('0');
+      await expect(amount).toHaveValue('1,234');
+      expect(await caret(page, 'amount')).toBe(0);
+      await amount.press('9');
+      await expect(amount).toHaveValue('91,234');
+      await expect(value(page, 'amount')).toHaveText('91234');
+    });
+
     test('caret survives regrouping', async ({ page }) => {
       await field(page, 'amount').pressSequentially('1234567');
       await expect(field(page, 'amount')).toHaveValue('1,234,567');

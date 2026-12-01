@@ -2,9 +2,10 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Chan
 import { isComposingKey, type InputSize } from "@kjun-ui/tokens";
 import { useKjunMessageScope } from "../../../shared/package-runtime/messages-context";
 import {
-  addsTooManyDigits, caretForCount, commitNumber, deleteAcrossSeparator, formatNumber, isPasteEdit, numberKeyboard, rangeIssue, rangeMessage,
+  addsTooManyDigits, caretForCount, commitNumber, deleteAcrossSeparator, formatNumber, formatNumberEdit, isPasteEdit, numberKeyboard, rangeIssue, rangeMessage,
   readingAid as readNumber, resolveNumberInput, sameNumber, sanitizeNumber, snapNumber, stepNumber, type NumberInputOptions,
 } from "../../../shared/package-runtime/number-input";
+import { regroupBeforeInput } from "../../../shared/package-runtime/number-input-web";
 import { KjunInput, useKjunField } from "./input";
 
 export interface KjunNumberInputProps extends NumberInputOptions {
@@ -52,6 +53,17 @@ export function KjunNumberInput({
   const [issue, setIssue] = useState<Issue>(null);
   const input = useRef<HTMLInputElement>(null);
   const composing = useRef(false), dirty = useRef(false);
+  const editOptions = useRef(o);
+  editOptions.current = o;
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    const listener = (event: InputEvent) => {
+      if (!composing.current) regroupBeforeInput(el, event, editOptions.current);
+    };
+    el.addEventListener("beforeinput", listener);
+    return () => el.removeEventListener("beforeinput", listener);
+  }, []);
   // The text before a composition: an IME (or Firefox inserting text) that adds several characters at once is read as a paste.
   const composedFrom = useRef("");
   // `emitted` is the last value this field reported; `accepted` the last committed one, which Escape restores.
@@ -93,10 +105,9 @@ export function KjunNumberInput({
     emitted.current = raw;
     onValueChange?.(raw);
   };
-  // `count` is how many digits, "." and "-" of the cleaned text sit before the caret.
-  const show = (raw: string, count: number) => {
-    const text = formatNumber(raw, o);
-    setView({ text, caret: Math.min(caretForCount(text, count), text.length) });
+  const showEdit = (raw: string, next: View) => {
+    dirty.current = true;
+    setView(next);
     if (issue && !rangeIssue(raw, o)) setIssue(null);
     report(raw);
   };
@@ -106,11 +117,8 @@ export function KjunNumberInput({
       setView({ text: view.text, caret: Math.max(0, caret - (text.length - view.text.length)) });
       return;
     }
-    dirty.current = true;
-    const raw = sanitizeNumber(text, o, { pasted });
-    // Cleaning the text before the caret counts what survives there: ".5" grows to "0.5", "007" shrinks to "7", a "-" anywhere moves to the front.
-    const before = sanitizeNumber(text.slice(0, caret), o, { pasted });
-    show(raw, before.length + (raw.startsWith("-") && !before.startsWith("-") ? 1 : 0));
+    const { raw, ...next } = formatNumberEdit(text, caret, o, { pasted });
+    showEdit(raw, next);
   };
   const change = (event: ChangeEvent<HTMLInputElement>) => {
     const el = event.target;
@@ -156,8 +164,8 @@ export function KjunNumberInput({
     const removed = deleteAcrossSeparator(el.value, el.selectionStart ?? 0, el.selectionEnd ?? 0, event.key);
     if (!removed) return;
     event.preventDefault();
-    dirty.current = true;
-    show(sanitizeNumber(removed.text, o), removed.caret);
+    const raw = sanitizeNumber(removed.text, o), text = formatNumber(raw, o);
+    showEdit(raw, { text, caret: caretForCount(text, removed.caret) });
   };
 
   const raw = sanitizeNumber(view.text, o);

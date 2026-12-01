@@ -91,15 +91,19 @@ function parts(text: string, o: ResolvedNumberInput, options: SanitizeOptions) {
   let kept = text.replace(/[^0-9.]/g, "");
   if (options.pasted && o.decimals === 0 && kept.includes(".")) kept = kept.slice(0, kept.indexOf("."));
   const dot = o.decimals > 0 ? kept.indexOf(".") : -1;
-  const int = (dot < 0 ? kept.replace(/\./g, "") : kept.slice(0, dot)).replace(/^0+(?=\d)/, "");
+  const integer = dot < 0 ? kept.replace(/\./g, "") : kept.slice(0, dot);
+  const int = integer.replace(/^0+(?=\d)/, "");
   const frac = dot < 0 ? "" : kept.slice(dot + 1).replace(/\./g, "").slice(0, o.decimals);
-  return { negative, int, frac, dot };
+  return { negative, int, frac, dot, strippedZeros: integer.length - int.length };
 }
 
 /** Keeps digits, one ".", and "-" when allowed; any "-" in the text makes the value negative. Returns the draft ("-12.5", "12.", "").
  * A dot with no digits becomes "0." (or "-0.") when decimals are allowed, so ".5" can be typed. Integer digits past the limit are cut. */
 export function sanitizeNumber(text: string, o: ResolvedNumberInput, options: SanitizeOptions = {}): string {
-  const { negative, int: rawInt, frac, dot } = parts(text, o, options);
+  return normalizedNumber(parts(text, o, options), o);
+}
+
+function normalizedNumber({ negative, int: rawInt, frac, dot }: ReturnType<typeof parts>, o: ResolvedNumberInput): string {
   const int = rawInt.slice(0, o.maxIntegerDigits);
   const body = dot < 0 ? int : `${int || "0"}.${frac}`;
   return (negative ? "-" : "") + body;
@@ -158,14 +162,39 @@ export function caretForCount(display: string, count: number): number {
   return display.length;
 }
 
+/** Map the caret through the whole edit, so a discarded leading zero takes no space in the result. */
+export function formatNumberEdit(typed: string, caret: number, o: ResolvedNumberInput, options: SanitizeOptions = {}) {
+  const parsed = parts(typed, o, options);
+  const raw = normalizedNumber(parsed, o);
+  const text = formatNumber(raw, o);
+  if (text === typed) return { raw, text, caret: null };
+
+  const beforeCaret = typed.slice(0, caret).replace(/[^0-9.]/g, "");
+  const { negative, dot, frac, int, strippedZeros } = parsed;
+  let bodyCount;
+  if (dot >= 0 && beforeCaret.length > dot) {
+    const fractionBeforeCaret = beforeCaret.slice(dot + 1).replace(/\./g, "").length;
+    bodyCount = Math.max(1, Math.min(int.length, o.maxIntegerDigits)) + 1 + Math.min(frac.length, fractionBeforeCaret);
+  } else {
+    const integerBeforeCaret = options.pasted && o.decimals === 0 ? beforeCaret.split(".")[0] : beforeCaret;
+    const digitCount = integerBeforeCaret.replace(/\./g, "").length;
+    bodyCount = Math.max(0, Math.min(digitCount - strippedZeros, int.length, o.maxIntegerDigits));
+  }
+  return { raw, text, caret: caretForCount(text, bodyCount + (negative ? 1 : 0)) };
+}
+
 /** Where the caret sits after an edit that turned `before` into `after`, from the text alone: right after the changed part.
  * Platforms that report the selection separately from the text (React Native) can send the two in either order. */
 export function caretAfterEdit(before: string, after: string): number {
+  return numberTextChange(before, after).endAfter;
+}
+
+export function numberTextChange(before: string, after: string) {
   let prefix = 0;
   while (prefix < before.length && prefix < after.length && before[prefix] === after[prefix]) prefix++;
   let suffix = 0;
   while (suffix < before.length - prefix && suffix < after.length - prefix && before[before.length - 1 - suffix] === after[after.length - 1 - suffix]) suffix++;
-  return Math.max(prefix, after.length - suffix);
+  return { start: prefix, endBefore: before.length - suffix, endAfter: after.length - suffix };
 }
 
 /** Backspace right after a comma deletes the digit before it, Delete right before one deletes the digit after it. Returns the text without commas and the caret in it; null when the browser's default is right. */

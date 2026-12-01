@@ -4,9 +4,10 @@ import { isComposingKey, tokens, type InputSize } from "@kjun-ui/tokens";
 import { useKjunMessageScope } from "../../../shared/package-runtime/messages-context";
 import { joinHints } from "../../../shared/package-runtime/aria-ids";
 import {
-  addsTooManyDigits, caretAfterEdit, caretForCount, commitNumber, deleteAcrossSeparator, formatNumber, isPasteEdit, numberKeyboard, rangeIssue, rangeMessage,
+  addsTooManyDigits, caretAfterEdit, caretForCount, commitNumber, deleteAcrossSeparator, formatNumber, formatNumberEdit, isPasteEdit, numberKeyboard, rangeIssue, rangeMessage,
   readingAid as readNumber, resolveNumberInput, sameNumber, sanitizeNumber, snapNumber, stepNumber, type NumberInputOptions,
 } from "../../../shared/package-runtime/number-input";
+import { regroupBeforeInput } from "../../../shared/package-runtime/number-input-web";
 import { KjunInput, useKjunField } from "./input";
 import type { KjunTextInputHandle } from "./handles";
 import { FontText } from "./internal";
@@ -105,10 +106,9 @@ export function KjunNumberInput({
     emitted.current = raw;
     onValueChange?.(raw);
   };
-  // `count` is how many digits, "." and "-" of the cleaned text sit before the caret.
-  const show = (raw: string, count: number) => {
-    const next = formatNumber(raw, o), caret = Math.min(caretForCount(next, count), next.length);
-    put({ text: next, selection: { start: caret, end: caret } });
+  const showEdit = (raw: string, text: string, caret: number | null) => {
+    dirty.current = true;
+    put({ text, selection: caret === null ? undefined : { start: caret, end: caret } });
     if (issue && !rangeIssue(raw, o)) setIssue(null);
     report(raw);
   };
@@ -120,11 +120,8 @@ export function KjunNumberInput({
       put({ text: previous, selection: { start: at, end: at } });
       return;
     }
-    dirty.current = true;
-    const raw = sanitizeNumber(typed, o, { pasted });
-    // Cleaning the text before the caret counts what survives there: ".5" grows to "0.5", "007" shrinks to "7", a "-" anywhere moves to the front.
-    const before = sanitizeNumber(typed.slice(0, caret), o, { pasted });
-    show(raw, before.length + (raw.startsWith("-") && !before.startsWith("-") ? 1 : 0));
+    const next = formatNumberEdit(typed, caret, o, { pasted });
+    showEdit(next.raw, next.text, next.caret);
   };
   // Web reads the caret from the input. Native sends onChangeText and onSelectionChange in either order, so the caret comes from the text change.
   const caretAfter = (typed: string) => web
@@ -168,8 +165,8 @@ export function KjunNumberInput({
   const removeSeparator = (key: "Backspace" | "Delete", start: number, end: number) => {
     const removed = deleteAcrossSeparator(text.current, start, end, key);
     if (!removed) return false;
-    dirty.current = true;
-    show(sanitizeNumber(removed.text, o), removed.caret);
+    const raw = sanitizeNumber(removed.text, o), next = formatNumber(raw, o);
+    showEdit(raw, next, caretForCount(next, removed.caret));
     return true;
   };
   // Web: DOM keydown can prevent the browser's own deletion and see IME state, like the React package.
@@ -214,8 +211,8 @@ export function KjunNumberInput({
     if (el.ownerDocument.activeElement !== el) commit(el.value);
   };
 
-  const handlers = useRef({ keydown, compositionEnd });
-  handlers.current = { keydown, compositionEnd };
+  const handlers = useRef({ keydown, compositionEnd, options: o });
+  handlers.current = { keydown, compositionEnd, options: o };
   useEffect(() => {
     if (!web) return;
     const el = input.current as unknown as HTMLInputElement | null;
@@ -230,11 +227,16 @@ export function KjunNumberInput({
     };
     const start = () => { composing.current = true; composedFrom.current = text.current; };
     const end = () => handlers.current.compositionEnd(el);
+    const before = (event: InputEvent) => {
+      if (!composing.current) regroupBeforeInput(el, event, handlers.current.options);
+    };
     el.addEventListener("keydown", down); el.addEventListener("keyup", up);
     el.addEventListener("compositionstart", start); el.addEventListener("compositionend", end);
+    el.addEventListener("beforeinput", before);
     return () => {
       el.removeEventListener("keydown", down); el.removeEventListener("keyup", up);
       el.removeEventListener("compositionstart", start); el.removeEventListener("compositionend", end);
+      el.removeEventListener("beforeinput", before);
     };
   }, []);
 

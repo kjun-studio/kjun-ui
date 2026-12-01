@@ -1,9 +1,10 @@
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch, watchEffect, type ExtractPublicPropTypes, type PropType, type SlotsType, type VNodeChild } from "vue";
 import { isComposingKey, type InputSize } from "@kjun-ui/tokens";
 import {
-  addsTooManyDigits, caretForCount, commitNumber, deleteAcrossSeparator, formatNumber, isPasteEdit, numberKeyboard, rangeIssue, rangeMessage,
+  addsTooManyDigits, caretForCount, commitNumber, deleteAcrossSeparator, formatNumber, formatNumberEdit, isPasteEdit, numberKeyboard, rangeIssue, rangeMessage,
   readingAid as readNumber, resolveNumberInput, sameNumber, sanitizeNumber, snapNumber, stepNumber, type NumberInputFormat,
 } from "../../../shared/package-runtime/number-input";
+import { regroupBeforeInput } from "../../../shared/package-runtime/number-input-web";
 import { defineComponent } from "./runtime/component";
 import { useKjunMessageScope } from "./runtime/messages";
 import { KjunInput, useKjunField, useKjunId } from "./input";
@@ -77,7 +78,7 @@ export const KjunNumberInput = defineComponent({
       view.value = next;
       await nextTick();
       const el = input.value?.el;
-      if (!el) return;
+      if (!el || view.value !== next) return;
       if (el.value !== next.text) el.value = next.text;
       if (next.caret !== null && el.ownerDocument.activeElement === el) el.setSelectionRange(next.caret, next.caret);
     };
@@ -105,10 +106,9 @@ export const KjunNumberInput = defineComponent({
       emitted = raw;
       emit("update:modelValue", raw);
     };
-    // `count` is how many digits, "." and "-" of the cleaned text sit before the caret.
-    const show = (raw: string, count: number) => {
-      const text = formatNumber(raw, o.value);
-      void apply({ text, caret: Math.min(caretForCount(text, count), text.length) });
+    const showEdit = (raw: string, next: View) => {
+      dirty = true;
+      void apply(next);
       if (issue.value && !rangeIssue(raw, o.value)) issue.value = null;
       report(raw);
     };
@@ -119,11 +119,8 @@ export const KjunNumberInput = defineComponent({
         void apply({ text: previous, caret: Math.max(0, caret - (text.length - previous.length)) });
         return;
       }
-      dirty = true;
-      const raw = sanitizeNumber(text, o.value, { pasted });
-      // Cleaning the text before the caret counts what survives there: ".5" grows to "0.5", "007" shrinks to "7", a "-" anywhere moves to the front.
-      const before = sanitizeNumber(text.slice(0, caret), o.value, { pasted });
-      show(raw, before.length + (raw.startsWith("-") && !before.startsWith("-") ? 1 : 0));
+      const { raw, ...next } = formatNumberEdit(text, caret, o.value, { pasted });
+      showEdit(raw, next);
     };
     const change = (event: Event) => {
       const el = event.target as HTMLInputElement;
@@ -169,8 +166,8 @@ export const KjunNumberInput = defineComponent({
       const removed = deleteAcrossSeparator(el.value, el.selectionStart ?? 0, el.selectionEnd ?? 0, event.key);
       if (!removed) return;
       event.preventDefault();
-      dirty = true;
-      show(sanitizeNumber(removed.text, o.value), removed.caret);
+      const raw = sanitizeNumber(removed.text, o.value), text = formatNumber(raw, o.value);
+      showEdit(raw, { text, caret: caretForCount(text, removed.caret) });
     };
 
     return () => {
@@ -182,6 +179,9 @@ export const KjunNumberInput = defineComponent({
       const attrs = {
         type: "text", inputmode: numberKeyboard(resolved).inputMode, placeholder: props.placeholder,
         "aria-describedby": aid ? aidId : undefined,
+        onBeforeinput: (event: InputEvent) => {
+          if (!composing) regroupBeforeInput(event.currentTarget as HTMLInputElement, event, resolved);
+        },
         onInput: change, onBlur: () => commit(), onKeydown: key,
         onCompositionstart: () => { composing = true; composedFrom = view.value.text; },
         onCompositionend: (event: CompositionEvent) => {
