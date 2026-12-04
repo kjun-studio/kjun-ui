@@ -9344,8 +9344,8 @@
         "name": "dimPast",
         "type": "boolean",
         "required": false,
-        "default": "true",
-        "description": "Fades the numbers and marks of days before today (default true); span bars keep their colour."
+        "default": "false",
+        "description": "Fades the numbers and marks of days before today (default false; days of other months always fade); span bars keep their colour."
       },
       {
         "name": "weekStart",
@@ -9492,7 +9492,7 @@
         "type": "boolean | undefined",
         "required": false,
         "default": "—",
-        "description": "Fades the numbers and marks of days before today (default true); span bars keep their colour."
+        "description": "Fades the numbers and marks of days before today (default false; days of other months always fade); span bars keep their colour."
       },
       {
         "name": "weekStart",
@@ -9641,7 +9641,7 @@
         "type": "boolean | undefined",
         "required": false,
         "default": "—",
-        "description": "Fades the numbers and marks of days before today (default true); span bars keep their colour."
+        "description": "Fades the numbers and marks of days before today (default false; days of other months always fade); span bars keep their colour."
       },
       {
         "name": "weekStart",
