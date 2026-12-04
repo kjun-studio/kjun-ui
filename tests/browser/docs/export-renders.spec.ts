@@ -6,9 +6,10 @@ import { usageTools } from '../../../scripts/usage-tools.mjs';
 import { usageScenarios } from '../../../shared/visual-guides/usage-content';
 import { exportsRoute } from './export-checks';
 
-// One test here opens about 640 pages on four tabs. A trace of all of them stalls every tab for seconds at a time
-// and has crashed the tab or run out the timeout; without it the same run takes about two minutes.
+// Each platform opens hundreds of pages. Keep one tab and retire it after a small batch so
+// renderer history cannot grow across the whole run. Tracing every page also exhausts resources.
 test.use({ trace: 'off' });
+const pagesPerBatch = 32;
 
 const guides = JSON.parse(readFileSync('apps/docs/lib/generated/visual-guides.json', 'utf8'));
 type Check = (page: Page, id: string) => Promise<void>;
@@ -36,19 +37,17 @@ for (const platform of ['vue3', 'react', 'native'] as const) {
         .map((item: { id: string }) => ({ id: `${guide.name}-guide-${item.id}`, check: rendered }))),
       ...usageScenarios.map(({ name, scenario }) => ({ id: `${name}-usage-${scenario.id}`, check: rendered })),
     ];
-    const pages = await Promise.all(Array.from({ length: 4 }, () => context.newPage()));
-    let cursor = 0;
-    await Promise.all(pages.map(async page => {
+    for (let offset = 0; offset < cases.length; offset += pagesPerBatch) {
+      const page = await context.newPage();
       const errors: string[] = [];
       page.on('pageerror', error => errors.push(error.message));
       await exportsRoute(page);
-      while (cursor < cases.length) {
-        const { id, check } = cases[cursor++];
+      for (const { id, check } of cases.slice(offset, offset + pagesPerBatch)) {
         await page.goto(`/previews/export-checks/${platform}/${id}.html`);
         await check(page, id);
         expect(errors, id).toEqual([]);
       }
       await page.close();
-    }));
+    }
   });
 }
