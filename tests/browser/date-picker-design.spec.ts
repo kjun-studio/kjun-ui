@@ -254,8 +254,13 @@ test('native: a panel narrower than seven days shrinks the days and keeps each w
   await page.setViewportSize({ width: 320, height: 720 });
   await openFixture(page, 'native', '', 'date-picker-design');
   await open(page, 'date');
-  const week = await Promise.all([6, 7, 8, 9, 10, 11, 12].map(async (date, index) =>
-    (await day(page, `2026년 9월 ${date}일 ${'일월화수목금토'[index]}요일`).boundingBox())!));
+  const days = page.getByRole('button', { name: /^2026년 9월 (?:[6-9]|1[0-2])일 [일월화수목금토]요일$/ });
+  await expect(days).toHaveCount(7);
+  // Measure one frame: the opening panel can move between separate boundingBox calls.
+  const week = await days.evaluateAll(elements => elements.map(element => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return { x, y, width, height };
+  }));
   for (const box of week) {
     expect(box.width).toBeLessThan(40); expect(box.width).toBe(box.height);
     expect(box.y).toBe(week[0].y);
