@@ -289,6 +289,8 @@ export const KjunInput: ForwardRefExoticComponent<KjunInputProps & RefAttributes
               fontFamily,
               ...inputTypeStyle(size),
               paddingVertical: 0,
+              // Align Android's placeholder with the value while retaining the shared line height.
+              ...(Platform.OS === "android" ? { textAlignVertical: "center" as const, includeFontPadding: false } : {}),
               paddingLeft:
                 prefix || prefixIcon
                   ? edge.padding + (prefixWidth || spec.iconSize) + spec.affixGap - edge.border

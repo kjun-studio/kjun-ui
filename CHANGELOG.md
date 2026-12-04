@@ -2,6 +2,10 @@
 
 KJUN UI 패키지(`@kjun-ui/icons`·`tokens`·`vue3`·`react`·`native`)는 같은 버전으로 함께 배포합니다. `@kjun-ui/vue2`는 0.5.x까지 함께 배포했습니다.
 
+## 미배포
+
+- **Android `KjunInput` 예시 문구 세로 정렬 (수정)**: 숫자·영문 placeholder가 입력값보다 아래에 보이던 차이를 줄이도록 세로 가운데 정렬과 `includeFontPadding: false`를 적용했습니다. 입력창 높이와 글자 크기·줄높이는 유지합니다. iOS와 Native Web에는 적용하지 않습니다.
+
 ## 0.23.0 — 2026-11-21
 
 - **제목 역할 `sectionTitle`이 18px (호환성 변경)**: 화면 안 묶음 제목이 20px / 28에서 18px / 24로 작아졌습니다(굵기 700, 자간 -0.01em 그대로). 모바일 상세 화면에서 20px 제목이 그 아래 카드보다 무거워 보였습니다. `KjunModal`·`KjunDrawer`·`KjunFeedbackDialog` 제목도 같은 크기를 따라 레이어 제목이 한 크기로 맞습니다. 표 카드의 강조 값과 lg 아바타 이니셜, `KjunAvatarGroup`의 lg 개수·xl 세 글자 개수는 20px 숫자 단계(`numberLg`)를 그대로 씁니다. 바뀐 높이에 화면 배치를 맞춘 앱은 제목 줄이 4px 낮아진 것을 확인하세요(Vue 3·React·Native).
