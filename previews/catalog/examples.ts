@@ -7,6 +7,7 @@ import { renderFoundationExample } from "./example-foundations";
 import { createExampleTools, type ExampleContext } from "./example-tools";
 import { renderDataExample } from "./example-data";
 import { renderControlExample } from "./example-controls";
+import { renderChoiceExample } from "./example-choices";
 import { renderExtensionExample } from "./example-extensions";
 import { renderEventCalendarExample } from "./example-event-calendar";
 import { renderRecipeExample } from "./example-recipes";
@@ -49,5 +50,5 @@ export function renderExample(name: string, context: ExampleContext) {
   if (extension !== undefined) return extension;
   return dataNames.has(name)
     ? renderDataExample(name, tools)
-    : renderControlExample(name, tools);
+    : renderChoiceExample(name, tools) ?? renderControlExample(name, tools);
 }

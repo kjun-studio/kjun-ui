@@ -16,7 +16,7 @@ async function files(path) {
 export async function definitionHash() {
   const inputs = [
     ...await files('shared/accessibility-guides'), ...await files('scripts/a11y'),
-    ...await files('previews/catalog'), 'shared/example-registry.ts', 'shared/card-examples.ts', 'shared/table-examples.ts', 'shared/extension-examples.ts', 'shared/demo-colors.ts',
+    ...await files('previews/catalog'), 'shared/example-registry.ts', 'shared/card-examples.ts', 'shared/table-examples.ts', 'shared/extension-examples.ts', 'shared/swatch-examples.ts', 'shared/demo-colors.ts',
     'scripts/a11y-verify.mjs', 'scripts/examples.mjs', 'tests/browser/packed-fixture.ts',
     ...(await files('tests/fixtures')).filter(path => /\/a11y-|\/style-values/.test(path)),
   ].sort();

@@ -1,6 +1,7 @@
 import { UsageBuilder, expr, literal, type UsageInput } from './builder';
 import { defaultOptions, viewOptions, statusFilterOptions, buttonComparisons, inputComparisons, inputCaseProps, fieldOptions, groupedFieldOptions, formActionsComparisons, formActionsFill } from '../../previews/catalog/example-tools';
 import { iconToggleExample } from './icon-toggle';
+import { swatchColors } from '../swatch-examples';
 
 export function generate(input: UsageInput) {
   const b = new UsageBuilder(input), { name, settings: s } = input;
@@ -35,6 +36,15 @@ export function generate(input: UsageInput) {
         : `import { useState } from "react";\nimport { KjunButton } from "@kjun-ui/${input.platform}";\n${b.native ? 'import { View, Text } from "react-native";\n' : ''}\nexport default function Example() {\n  const [count, setCount] = useState(${count});\n  return (\n    <${b.native ? 'View' : 'div'}>\n      <KjunButton\n        ${props.slice(0, 2).join(' ')}\n        ${props.slice(2).join(' ')}\n        ${event}\n      >${label}</KjunButton>\n      <${b.native ? 'Text' : 'output'}>{count}번 실행했습니다</${b.native ? 'Text' : 'output'}>\n    </${b.native ? 'View' : 'div'}>\n  );\n}\n`;
       return { code, provider: true as const, domainColors: false, feedback: false };
     }
+    case 'KjunSwatchGroup':
+      content = b.node(name, {
+        options: b.data('swatches', swatchColors),
+        ariaLabel: '아바타 배경색',
+        columns: 5,
+        value: b.state('swatch', swatchColors[0].value),
+        onValueChange: b.update('swatch'),
+      });
+      break;
     case 'KjunInput': {
       const cases = inputComparisons[String(s.comparison)];
       const fields = cases ? cases.map((item, index) => b.node('KjunFormGroup', {

@@ -20591,6 +20591,269 @@
       }
     }
   },
+  "KjunSwatchGroup": {
+    "name": "KjunSwatchGroup",
+    "path": "/components/swatch-group",
+    "related": "form",
+    "description": "원형 견본에서 색, 아이콘, 이모지 또는 짧은 글자 하나를 고릅니다.",
+    "platforms": {
+      "vue3": {
+        "figures": [
+          {
+            "id": "default",
+            "label": "구성 영역",
+            "description": "문서 기본 색상과 서체로 캡처한 대표 예제입니다.",
+            "parts": [
+              {
+                "label": "선택 그룹",
+                "description": "원형 견본을 묶고 열 수를 정합니다. 열 수를 생략하면 폭에 따라 줄을 바꿉니다.",
+                "target": "[role=\"radiogroup\"]",
+                "optional": false
+              },
+              {
+                "label": "선택된 견본",
+                "description": "바깥 링으로 선택을 표시합니다. 색만 있는 견본에는 체크를 함께 표시합니다.",
+                "target": "[role=\"radio\"][aria-checked=\"true\"]",
+                "optional": false
+              }
+            ]
+          },
+          {
+            "id": "wrap",
+            "label": "줄바꿈과 추가 버튼",
+            "description": "폭이 좁아지면 견본과 추가 버튼이 다음 줄로 이어집니다.",
+            "settings": {
+              "arrangement": "줄바꿈"
+            },
+            "parts": [
+              {
+                "label": "견본",
+                "description": "현재 선택과 비활성 견본을 구분해 표시합니다.",
+                "target": "[role=\"radio\"]",
+                "optional": false
+              },
+              {
+                "label": "추가 버튼",
+                "description": "목록 끝에 있는 점선 버튼입니다. 예제에서는 누르면 더 많은 견본을 펼칩니다.",
+                "target": "[aria-label=\"색 견본 추가\"]",
+                "optional": false
+              }
+            ]
+          },
+          {
+            "id": "symbols",
+            "label": "큰 이모지·글자 견본",
+            "description": "lg 크기와 중립 바탕에 이모지나 짧은 글자를 표시합니다.",
+            "settings": {
+              "arrangement": "이모지·글자"
+            },
+            "parts": [
+              {
+                "label": "글자 견본",
+                "description": "보이는 글자와 별도로 견본 이름을 제공합니다.",
+                "target": "[aria-label=\"안녕\"]",
+                "optional": false
+              },
+              {
+                "label": "추가 버튼",
+                "description": "이모지 후보를 더 펼칩니다.",
+                "target": "[aria-label=\"이모지 추가\"]",
+                "optional": false
+              }
+            ]
+          }
+        ],
+        "states": [
+          {
+            "id": "default",
+            "label": "기본 예제",
+            "description": "사용 예제의 초기 설정입니다. 패키지 기본값은 API 표에서 확인하세요."
+          },
+          {
+            "id": "disabled",
+            "label": "비활성",
+            "description": "이 컴포넌트의 입력 또는 행동을 비활성화합니다.",
+            "settings": {
+              "visual": "{\"KjunSwatchGroup\":{\"props\":{\"disabled\":true}}}"
+            }
+          }
+        ],
+        "sizes": [],
+        "sizeDefault": "\"md\"",
+        "note": "기본 크기는 md(40px)이며 sm(32px)과 lg(48px)를 고를 수 있습니다. 선택된 견본은 바깥 링으로 표시합니다. 내용은 아이콘, 짧은 글자, 선택 체크 순으로 표시합니다. 그룹 전체 또는 개별 견본을 비활성화할 수 있습니다. 그룹이 비활성이거나 옵션이 하나 이상 있고 모두 비활성이면 추가 버튼도 비활성화됩니다."
+      },
+      "react": {
+        "figures": [
+          {
+            "id": "default",
+            "label": "구성 영역",
+            "description": "문서 기본 색상과 서체로 캡처한 대표 예제입니다.",
+            "parts": [
+              {
+                "label": "선택 그룹",
+                "description": "원형 견본을 묶고 열 수를 정합니다. 열 수를 생략하면 폭에 따라 줄을 바꿉니다.",
+                "target": "[role=\"radiogroup\"]",
+                "optional": false
+              },
+              {
+                "label": "선택된 견본",
+                "description": "바깥 링으로 선택을 표시합니다. 색만 있는 견본에는 체크를 함께 표시합니다.",
+                "target": "[role=\"radio\"][aria-checked=\"true\"]",
+                "optional": false
+              }
+            ]
+          },
+          {
+            "id": "wrap",
+            "label": "줄바꿈과 추가 버튼",
+            "description": "폭이 좁아지면 견본과 추가 버튼이 다음 줄로 이어집니다.",
+            "settings": {
+              "arrangement": "줄바꿈"
+            },
+            "parts": [
+              {
+                "label": "견본",
+                "description": "현재 선택과 비활성 견본을 구분해 표시합니다.",
+                "target": "[role=\"radio\"]",
+                "optional": false
+              },
+              {
+                "label": "추가 버튼",
+                "description": "목록 끝에 있는 점선 버튼입니다. 예제에서는 누르면 더 많은 견본을 펼칩니다.",
+                "target": "[aria-label=\"색 견본 추가\"]",
+                "optional": false
+              }
+            ]
+          },
+          {
+            "id": "symbols",
+            "label": "큰 이모지·글자 견본",
+            "description": "lg 크기와 중립 바탕에 이모지나 짧은 글자를 표시합니다.",
+            "settings": {
+              "arrangement": "이모지·글자"
+            },
+            "parts": [
+              {
+                "label": "글자 견본",
+                "description": "보이는 글자와 별도로 견본 이름을 제공합니다.",
+                "target": "[aria-label=\"안녕\"]",
+                "optional": false
+              },
+              {
+                "label": "추가 버튼",
+                "description": "이모지 후보를 더 펼칩니다.",
+                "target": "[aria-label=\"이모지 추가\"]",
+                "optional": false
+              }
+            ]
+          }
+        ],
+        "states": [
+          {
+            "id": "default",
+            "label": "기본 예제",
+            "description": "사용 예제의 초기 설정입니다. 패키지 기본값은 API 표에서 확인하세요."
+          },
+          {
+            "id": "disabled",
+            "label": "비활성",
+            "description": "이 컴포넌트의 입력 또는 행동을 비활성화합니다.",
+            "settings": {
+              "visual": "{\"KjunSwatchGroup\":{\"props\":{\"disabled\":true}}}"
+            }
+          }
+        ],
+        "sizes": [],
+        "sizeDefault": "\"md\"",
+        "note": "기본 크기는 md(40px)이며 sm(32px)과 lg(48px)를 고를 수 있습니다. 선택된 견본은 바깥 링으로 표시합니다. 내용은 아이콘, 짧은 글자, 선택 체크 순으로 표시합니다. 그룹 전체 또는 개별 견본을 비활성화할 수 있습니다. 그룹이 비활성이거나 옵션이 하나 이상 있고 모두 비활성이면 추가 버튼도 비활성화됩니다."
+      },
+      "native": {
+        "figures": [
+          {
+            "id": "default",
+            "label": "구성 영역",
+            "description": "문서 기본 색상과 서체로 캡처한 대표 예제입니다.",
+            "parts": [
+              {
+                "label": "선택 그룹",
+                "description": "원형 견본을 묶고 열 수를 정합니다. 열 수를 생략하면 폭에 따라 줄을 바꿉니다.",
+                "target": "[role=\"radiogroup\"]",
+                "optional": false
+              },
+              {
+                "label": "선택된 견본",
+                "description": "바깥 링으로 선택을 표시합니다. 색만 있는 견본에는 체크를 함께 표시합니다.",
+                "target": "[role=\"radio\"][aria-checked=\"true\"]",
+                "optional": false
+              }
+            ]
+          },
+          {
+            "id": "wrap",
+            "label": "줄바꿈과 추가 버튼",
+            "description": "폭이 좁아지면 견본과 추가 버튼이 다음 줄로 이어집니다.",
+            "settings": {
+              "arrangement": "줄바꿈"
+            },
+            "parts": [
+              {
+                "label": "견본",
+                "description": "현재 선택과 비활성 견본을 구분해 표시합니다.",
+                "target": "[role=\"radio\"]",
+                "optional": false
+              },
+              {
+                "label": "추가 버튼",
+                "description": "목록 끝에 있는 점선 버튼입니다. 예제에서는 누르면 더 많은 견본을 펼칩니다.",
+                "target": "[aria-label=\"색 견본 추가\"]",
+                "optional": false
+              }
+            ]
+          },
+          {
+            "id": "symbols",
+            "label": "큰 이모지·글자 견본",
+            "description": "lg 크기와 중립 바탕에 이모지나 짧은 글자를 표시합니다.",
+            "settings": {
+              "arrangement": "이모지·글자"
+            },
+            "parts": [
+              {
+                "label": "글자 견본",
+                "description": "보이는 글자와 별도로 견본 이름을 제공합니다.",
+                "target": "[aria-label=\"안녕\"]",
+                "optional": false
+              },
+              {
+                "label": "추가 버튼",
+                "description": "이모지 후보를 더 펼칩니다.",
+                "target": "[aria-label=\"이모지 추가\"]",
+                "optional": false
+              }
+            ]
+          }
+        ],
+        "states": [
+          {
+            "id": "default",
+            "label": "기본 예제",
+            "description": "사용 예제의 초기 설정입니다. 패키지 기본값은 API 표에서 확인하세요."
+          },
+          {
+            "id": "disabled",
+            "label": "비활성",
+            "description": "이 컴포넌트의 입력 또는 행동을 비활성화합니다.",
+            "settings": {
+              "visual": "{\"KjunSwatchGroup\":{\"props\":{\"disabled\":true}}}"
+            }
+          }
+        ],
+        "sizes": [],
+        "sizeDefault": "\"md\"",
+        "note": "기본 크기는 md(40px)이며 sm(32px)과 lg(48px)를 고를 수 있습니다. 선택된 견본은 바깥 링으로 표시합니다. 내용은 아이콘, 짧은 글자, 선택 체크 순으로 표시합니다. 그룹 전체 또는 개별 견본을 비활성화할 수 있습니다. 그룹이 비활성이거나 옵션이 하나 이상 있고 모두 비활성이면 추가 버튼도 비활성화됩니다."
+      }
+    }
+  },
   "KjunFeedbackProvider": {
     "name": "KjunFeedbackProvider",
     "path": "/feedback",

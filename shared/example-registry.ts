@@ -51,6 +51,8 @@ assign("DateRangePicker", [size, disabled, error, toggle("clearable", "지우기
 assign("Switch", [size, disabled, loading, toggle("description", "설명")]);
 assign("Checkbox Radio", [size, disabled, toggle("description", "설명"), error]);
 assign("RadioGroup", [size, disabled, error]);
+assign("SwatchGroup", [choice("arrangement", "구성", ["색상 팔레트", "줄바꿈", "이모지·글자"]),
+  { ...size, when: { arrangement: ["색상 팔레트", "줄바꿈"] } }, disabled]);
 assign("Textarea", [size, disabled, error, toggle("readOnly", "읽기 전용"), toggle("showCount", "글자 수"), toggle("composer", "작성기형"), choice("maxRows", "최대 행", ["6", "3", "10"]), toggle("plain", "배경 없음")]);
 assign("Progress", [toggle("marker", "기준 눈금")]);
 assign("Breadcrumb", [toggle("long", "긴 경로 접기")]);
@@ -130,6 +132,10 @@ const extras: Record<string, ExamplePreset[]> = {
     { ...preset("long", "긴 문구 · 288px", { exampleWidth: "288", cancelText: "Cancel", confirmText: "Save changes and continue to next step" }), narrow: true },
   ],
   KjunIconToggle: [preset("favorite", "즐겨찾기", { usage: "즐겨찾기" }), preset("interest", "관심", { usage: "관심" })],
+  KjunSwatchGroup: [
+    preset("wrap", "줄바꿈과 추가 버튼", { arrangement: "줄바꿈" }),
+    preset("symbols", "큰 이모지·글자 견본", { arrangement: "이모지·글자" }),
+  ],
   KjunMenuButton: [preset("compact", "아이콘 전용", { compact: true }), preset("loading", "로딩", { loading: true }), preset("ghost", "낮은 강조", { variant: "ghost" }), preset("icon", "앞 아이콘", { icon: "plus" }), preset("no-chevron", "chevron 없는 도구 모음", { icon: "arrows-sort", chevron: false })],
   KjunRefreshButton: [preset("text", "아이콘과 라벨", { mode: "text" }), preset("text-loading", "라벨을 유지하는 로딩", { mode: "text", loading: true }), preset("toolbar", "일반 버튼과 함께 · md", { mode: "text", size: "md" })],
   KjunButton: [

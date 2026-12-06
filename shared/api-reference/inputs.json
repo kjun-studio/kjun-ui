@@ -765,5 +765,42 @@
       "variant",
       "submitOn"
     ]
+  },
+  "KjunSwatchGroup": {
+    "vue3": [
+      "options",
+      "modelValue",
+      "defaultValue",
+      "ariaLabel",
+      "size",
+      "columns",
+      "disabled",
+      "add"
+    ],
+    "react": [
+      "options",
+      "value",
+      "onValueChange",
+      "defaultValue",
+      "ariaLabel",
+      "size",
+      "columns",
+      "disabled",
+      "add",
+      "id",
+      "className",
+      "style"
+    ],
+    "native": [
+      "options",
+      "value",
+      "onValueChange",
+      "defaultValue",
+      "ariaLabel",
+      "size",
+      "columns",
+      "disabled",
+      "add"
+    ]
   }
 }

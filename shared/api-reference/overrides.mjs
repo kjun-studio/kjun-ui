@@ -1,5 +1,6 @@
+import { swatchGroupOverrides } from "./swatch-group.mjs";
 // Explicit component/prop bindings: sharing a name alone does not imply the same contract.
-export const overrides = {};
+export const overrides = { KjunSwatchGroup: swatchGroupOverrides };
 const set = (names, props, platform = "common") => {
   for (const name of names.split(" ")) {
     const entry = (overrides["Kjun" + name] ||= {});

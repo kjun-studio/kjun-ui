@@ -8,6 +8,7 @@ export default [
   ['KjunInput', 'field', 'ariaLabel error errorMessage disabled', '문자 입력과 FormGroup의 라벨·도움말·오류 전환', { field: 'KjunInput' }],
   ['KjunRadio', 'radio', 'label disabled val', 'KjunRadioGroup 안에서 첫 선택과 다음 선택', { parent: 'KjunRadioGroup' }],
   ['KjunRadioGroup', 'radio', 'options ariaLabel', '과일 라디오의 단일 선택과 비활성 옵션 건너뛰기', {}],
+  ['KjunSwatchGroup', 'radio', 'options ariaLabel disabled add', 'radiogroup의 이름은 ariaLabel, 견본의 이름은 label에서 가져옵니다. 견본은 선택 상태를 명시하고 방향키로 이동합니다. ＋는 add.label로 이름을 짓는 별도 버튼이며 Tab으로 이동합니다. 펼치는 대상을 연결할 때는 add.expanded와 add.controls를 함께 제공합니다', {}],
   ['KjunSearchInput', 'search', 'ariaLabel loadOptions error disabled', '자산 검색의 활성 옵션·원격 결과·Escape 닫기', {}],
   ['KjunSelect', 'select', 'ariaLabel options error disabled', '과일 선택 팝업의 활성 옵션·선택·복귀', {}],
   ['KjunSwitch', 'checked', 'label ariaLabel disabled', '자동 갱신의 켜짐 상태', { role: 'switch' }],

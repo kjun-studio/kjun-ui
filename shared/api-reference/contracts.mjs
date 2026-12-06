@@ -5,6 +5,7 @@ import searchInput from "./search-input.mjs";
 import table from "./table.mjs";
 import dataState, { queryProps } from "./data-state.mjs";
 import feedback from "./feedback.mjs";
+import swatchGroup from "./swatch-group.mjs";
 import { detail } from "./helpers.mjs";
 for (const contract of [select, searchInput, table, dataState])
   contract.native = structuredClone(contract.react);
@@ -48,5 +49,6 @@ export const coreContracts = {
   KjunSearchInput: searchInput,
   KjunTable: table,
   KjunDataState: dataState,
+  KjunSwatchGroup: swatchGroup,
 };
 export const feedbackContracts = feedback;

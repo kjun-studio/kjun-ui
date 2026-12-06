@@ -1249,6 +1249,22 @@
         "프로젝트 카드 목록",
         "지표 카드 나열"
       ]
+    },
+    {
+      "name": "KjunSwatchGroup",
+      "category": "inputs",
+      "aliases": [
+        "색 고르기",
+        "색상 팔레트",
+        "이모지 고르기",
+        "Swatch",
+        "Color palette"
+      ],
+      "useCases": [
+        "아바타 배경색 고르기",
+        "포인트 색 고르기",
+        "이모지 고르기"
+      ]
     }
   ]
 }

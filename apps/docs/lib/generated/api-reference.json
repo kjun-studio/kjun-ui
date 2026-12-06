@@ -53851,6 +53851,605 @@
         "ownership": [],
         "types": []
       }
+    },
+    "KjunSwatchGroup": {
+      "vue3": {
+        "props": [
+          {
+            "name": "options",
+            "type": "readonly KjunSwatchOption[]",
+            "required": true,
+            "default": "—",
+            "description": "",
+            "summary": "색·아이콘·짧은 글자로 표시할 견본입니다. 각 견본의 value는 그룹 안에서 고유해야 합니다.",
+            "source": "packages/vue3/src/swatch-group.tsx"
+          },
+          {
+            "name": "modelValue",
+            "type": "string | null",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "v-model로 연결하는 견본의 value입니다. null이면 선택이 없으며, 생략하면 내부 상태를 사용합니다.",
+            "source": "packages/vue3/src/swatch-group.tsx"
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | null",
+            "required": false,
+            "default": "null",
+            "description": "",
+            "summary": "앱이 선택값을 제어하지 않을 때 처음 선택할 견본의 value입니다.",
+            "source": "packages/vue3/src/swatch-group.tsx"
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": true,
+            "default": "—",
+            "description": "",
+            "summary": "화면 낭독기에 그룹의 선택 목적을 전하는 이름입니다.",
+            "source": "packages/vue3/src/swatch-group.tsx"
+          },
+          {
+            "name": "size",
+            "type": "SwatchSize",
+            "required": false,
+            "default": "\"md\"",
+            "description": "",
+            "summary": "견본과 추가 버튼의 지름입니다. sm은 32px, md는 40px, lg는 48px입니다.",
+            "source": "packages/vue3/src/swatch-group.tsx"
+          },
+          {
+            "name": "columns",
+            "type": "string | number",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "한 줄의 열 수입니다. 양의 정수일 때 각 열에 견본을 중앙 정렬합니다. 생략하거나 유효하지 않은 값을 주면 폭에 맞춰 줄바꿈합니다.",
+            "source": "packages/vue3/src/swatch-group.tsx"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "",
+            "summary": "그룹의 모든 견본과 추가 버튼을 비활성화합니다.",
+            "source": "packages/vue3/src/swatch-group.tsx"
+          },
+          {
+            "name": "add",
+            "type": "{ label: string; expanded?: boolean; controls?: string; icon?: string; }",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "견본 뒤에 별도의 추가 버튼을 표시하는 설정입니다. 버튼을 누르면 add 이벤트를 받습니다.",
+            "source": "packages/vue3/src/swatch-group.tsx"
+          }
+        ],
+        "events": [
+          {
+            "name": "update:modelValue",
+            "source": "packages/vue3/src/swatch-group.tsx",
+            "type": "이벤트",
+            "summary": "선택 요청을 전달합니다.",
+            "details": [
+              {
+                "label": "발생 시점",
+                "text": "활성 견본을 새로 선택할 때 호출합니다."
+              },
+              {
+                "label": "전달값",
+                "text": "선택한 견본의 value(string)"
+              },
+              {
+                "label": "반환값",
+                "text": "반환값은 사용하지 않습니다."
+              },
+              {
+                "label": "상태 책임",
+                "text": "제어 중인 경우 앱이 새 값을 반영합니다."
+              }
+            ],
+            "example": "/components/swatch-group#preview"
+          },
+          {
+            "name": "add",
+            "source": "packages/vue3/src/swatch-group.tsx",
+            "type": "이벤트",
+            "summary": "추가 요청을 전달합니다.",
+            "details": [
+              {
+                "label": "발생 시점",
+                "text": "활성 추가 버튼을 실행할 때 발생합니다."
+              },
+              {
+                "label": "전달값",
+                "text": "없음"
+              },
+              {
+                "label": "반환값",
+                "text": "반환값은 사용하지 않습니다."
+              },
+              {
+                "label": "상태 책임",
+                "text": "앱이 추가할 후보와 펼침 상태를 갱신합니다. 현재 선택은 유지됩니다."
+              }
+            ],
+            "example": "/components/swatch-group#preview"
+          }
+        ],
+        "slots": [],
+        "ownership": [
+          "견본 선택은 앱에서 제어하거나 defaultValue로 초기화한 내부 상태에 맡깁니다.",
+          "추가 버튼이 여는 내용과 expanded 상태, 견본 추가는 앱에서 관리합니다."
+        ],
+        "types": [
+          {
+            "name": "KjunSwatchOption",
+            "summary": "견본의 값과 표시 내용을 정의합니다.",
+            "fields": [
+              {
+                "name": "value",
+                "type": "string",
+                "summary": "그룹 안에서 고유한 선택값입니다."
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "summary": "견본의 접근성 이름입니다."
+              },
+              {
+                "name": "color",
+                "type": "string",
+                "summary": "견본 배경색입니다. 생략하면 secondary 색 역할을 사용합니다."
+              },
+              {
+                "name": "ink",
+                "type": "\"light\" | \"dark\"",
+                "summary": "색을 지정한 견본의 콘텐츠를 흰색 또는 검은색으로 표시합니다. 생략하면 HEX 배경색에서 대비색을 고르며, 다른 색 표기는 검은색을 사용합니다."
+              },
+              {
+                "name": "icon",
+                "type": "KjunIconName",
+                "summary": "표시할 아이콘 이름입니다. 글자보다 우선합니다."
+              },
+              {
+                "name": "text",
+                "type": "string",
+                "summary": "아이콘을 생략했을 때 표시할 짧은 글자나 이모지입니다. 둘 다 생략하면 선택된 견본에 체크가 나타납니다."
+              },
+              {
+                "name": "disabled",
+                "type": "boolean",
+                "summary": "이 견본을 비활성화합니다."
+              }
+            ]
+          },
+          {
+            "name": "add",
+            "summary": "추가 버튼을 표시할 때 넘기는 객체입니다.",
+            "fields": [
+              {
+                "name": "label",
+                "type": "string",
+                "summary": "추가 버튼의 접근성 이름입니다."
+              },
+              {
+                "name": "expanded",
+                "type": "boolean",
+                "summary": "앱이 여는 내용의 펼침 상태입니다. 펼치는 UI가 있을 때 설정합니다."
+              },
+              {
+                "name": "controls",
+                "type": "string",
+                "summary": "웹에서 버튼과 연결할 대상의 ID입니다. Native Web에서도 연결할 수 있습니다."
+              },
+              {
+                "name": "icon",
+                "type": "KjunIconName",
+                "summary": "추가 버튼의 아이콘입니다. 기본은 plus입니다."
+              }
+            ]
+          }
+        ]
+      },
+      "react": {
+        "props": [
+          {
+            "name": "options",
+            "type": "readonly KjunSwatchOption[]",
+            "required": true,
+            "default": "—",
+            "description": "",
+            "summary": "색·아이콘·짧은 글자로 표시할 견본입니다. 각 견본의 value는 그룹 안에서 고유해야 합니다.",
+            "source": "packages/react/src/swatch-group.tsx"
+          },
+          {
+            "name": "value",
+            "type": "string | null | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "앱이 제어하는 견본의 value입니다. null이면 선택이 없으며, 생략하면 내부 상태를 사용합니다.",
+            "source": "packages/react/src/swatch-group.tsx"
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | null | undefined",
+            "required": false,
+            "default": "null",
+            "description": "",
+            "summary": "앱이 선택값을 제어하지 않을 때 처음 선택할 견본의 value입니다.",
+            "source": "packages/react/src/swatch-group.tsx"
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void) | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "선택 요청을 전달합니다.",
+            "details": [
+              {
+                "label": "발생 시점",
+                "text": "활성 견본을 새로 선택할 때 호출합니다."
+              },
+              {
+                "label": "전달값",
+                "text": "선택한 견본의 value(string)"
+              },
+              {
+                "label": "반환값",
+                "text": "반환값은 사용하지 않습니다."
+              },
+              {
+                "label": "상태 책임",
+                "text": "제어 중인 경우 앱이 새 값을 반영합니다."
+              }
+            ],
+            "source": "packages/react/src/swatch-group.tsx",
+            "example": "/components/swatch-group#preview"
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": true,
+            "default": "—",
+            "description": "",
+            "summary": "화면 낭독기에 그룹의 선택 목적을 전하는 이름입니다.",
+            "source": "packages/react/src/swatch-group.tsx"
+          },
+          {
+            "name": "size",
+            "type": "SwatchSize | undefined",
+            "required": false,
+            "default": "\"md\"",
+            "description": "",
+            "summary": "견본과 추가 버튼의 지름입니다. sm은 32px, md는 40px, lg는 48px입니다.",
+            "source": "packages/react/src/swatch-group.tsx"
+          },
+          {
+            "name": "columns",
+            "type": "number | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "한 줄의 열 수입니다. 양의 정수일 때 각 열에 견본을 중앙 정렬합니다. 생략하거나 유효하지 않은 값을 주면 폭에 맞춰 줄바꿈합니다.",
+            "source": "packages/react/src/swatch-group.tsx"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "false",
+            "description": "",
+            "summary": "그룹의 모든 견본과 추가 버튼을 비활성화합니다.",
+            "source": "packages/react/src/swatch-group.tsx"
+          },
+          {
+            "name": "add",
+            "type": "{ label: string; expanded?: boolean; controls?: string; icon?: string; onPress: () => void; } | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "견본 뒤에 별도의 추가 버튼을 표시하는 설정입니다. add.onPress로 추가 요청을 처리합니다.",
+            "source": "packages/react/src/swatch-group.tsx"
+          },
+          {
+            "name": "id",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "기본 요소 또는 연결할 필드의 식별자입니다.",
+            "source": "packages/react/src/swatch-group.tsx"
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "기본 웹 요소에 추가할 CSS 클래스입니다.",
+            "source": "packages/react/src/swatch-group.tsx"
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "기본 요소에 추가할 플랫폼 스타일입니다.",
+            "source": "packages/react/src/swatch-group.tsx"
+          }
+        ],
+        "events": [],
+        "slots": [],
+        "ownership": [
+          "견본 선택은 앱에서 제어하거나 defaultValue로 초기화한 내부 상태에 맡깁니다.",
+          "추가 버튼이 여는 내용과 expanded 상태, 견본 추가는 앱에서 관리합니다."
+        ],
+        "types": [
+          {
+            "name": "KjunSwatchOption",
+            "summary": "견본의 값과 표시 내용을 정의합니다.",
+            "fields": [
+              {
+                "name": "value",
+                "type": "string",
+                "summary": "그룹 안에서 고유한 선택값입니다."
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "summary": "견본의 접근성 이름입니다."
+              },
+              {
+                "name": "color",
+                "type": "string",
+                "summary": "견본 배경색입니다. 생략하면 secondary 색 역할을 사용합니다."
+              },
+              {
+                "name": "ink",
+                "type": "\"light\" | \"dark\"",
+                "summary": "색을 지정한 견본의 콘텐츠를 흰색 또는 검은색으로 표시합니다. 생략하면 HEX 배경색에서 대비색을 고르며, 다른 색 표기는 검은색을 사용합니다."
+              },
+              {
+                "name": "icon",
+                "type": "KjunIconName",
+                "summary": "표시할 아이콘 이름입니다. 글자보다 우선합니다."
+              },
+              {
+                "name": "text",
+                "type": "string",
+                "summary": "아이콘을 생략했을 때 표시할 짧은 글자나 이모지입니다. 둘 다 생략하면 선택된 견본에 체크가 나타납니다."
+              },
+              {
+                "name": "disabled",
+                "type": "boolean",
+                "summary": "이 견본을 비활성화합니다."
+              }
+            ]
+          },
+          {
+            "name": "add",
+            "summary": "추가 버튼을 표시할 때 넘기는 객체입니다.",
+            "fields": [
+              {
+                "name": "label",
+                "type": "string",
+                "summary": "추가 버튼의 접근성 이름입니다."
+              },
+              {
+                "name": "expanded",
+                "type": "boolean",
+                "summary": "앱이 여는 내용의 펼침 상태입니다. 펼치는 UI가 있을 때 설정합니다."
+              },
+              {
+                "name": "controls",
+                "type": "string",
+                "summary": "웹에서 버튼과 연결할 대상의 ID입니다. Native Web에서도 연결할 수 있습니다."
+              },
+              {
+                "name": "icon",
+                "type": "KjunIconName",
+                "summary": "추가 버튼의 아이콘입니다. 기본은 plus입니다."
+              },
+              {
+                "name": "onPress",
+                "type": "() => void",
+                "summary": "추가 버튼을 실행할 때 호출합니다."
+              }
+            ]
+          }
+        ]
+      },
+      "native": {
+        "props": [
+          {
+            "name": "options",
+            "type": "readonly KjunSwatchOption[]",
+            "required": true,
+            "default": "—",
+            "description": "",
+            "summary": "색·아이콘·짧은 글자로 표시할 견본입니다. 각 견본의 value는 그룹 안에서 고유해야 합니다.",
+            "source": "packages/native/src/swatch-group.tsx"
+          },
+          {
+            "name": "value",
+            "type": "string | null | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "앱이 제어하는 견본의 value입니다. null이면 선택이 없으며, 생략하면 내부 상태를 사용합니다.",
+            "source": "packages/native/src/swatch-group.tsx"
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | null | undefined",
+            "required": false,
+            "default": "null",
+            "description": "",
+            "summary": "앱이 선택값을 제어하지 않을 때 처음 선택할 견본의 value입니다.",
+            "source": "packages/native/src/swatch-group.tsx"
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void) | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "선택 요청을 전달합니다.",
+            "details": [
+              {
+                "label": "발생 시점",
+                "text": "활성 견본을 새로 선택할 때 호출합니다."
+              },
+              {
+                "label": "전달값",
+                "text": "선택한 견본의 value(string)"
+              },
+              {
+                "label": "반환값",
+                "text": "반환값은 사용하지 않습니다."
+              },
+              {
+                "label": "상태 책임",
+                "text": "제어 중인 경우 앱이 새 값을 반영합니다."
+              }
+            ],
+            "source": "packages/native/src/swatch-group.tsx",
+            "example": "/components/swatch-group#preview"
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": true,
+            "default": "—",
+            "description": "",
+            "summary": "화면 낭독기에 그룹의 선택 목적을 전하는 이름입니다.",
+            "source": "packages/native/src/swatch-group.tsx"
+          },
+          {
+            "name": "size",
+            "type": "SwatchSize | undefined",
+            "required": false,
+            "default": "\"md\"",
+            "description": "",
+            "summary": "견본과 추가 버튼의 지름입니다. sm은 32px, md는 40px, lg는 48px입니다.",
+            "source": "packages/native/src/swatch-group.tsx"
+          },
+          {
+            "name": "columns",
+            "type": "number | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "한 줄의 열 수입니다. 양의 정수일 때 각 열에 견본을 중앙 정렬합니다. 생략하거나 유효하지 않은 값을 주면 폭에 맞춰 줄바꿈합니다.",
+            "source": "packages/native/src/swatch-group.tsx"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "false",
+            "description": "",
+            "summary": "그룹의 모든 견본과 추가 버튼을 비활성화합니다.",
+            "source": "packages/native/src/swatch-group.tsx"
+          },
+          {
+            "name": "add",
+            "type": "{ label: string; expanded?: boolean; controls?: string; icon?: string; onPress: () => void; } | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "견본 뒤에 별도의 추가 버튼을 표시하는 설정입니다. add.onPress로 추가 요청을 처리합니다.",
+            "source": "packages/native/src/swatch-group.tsx"
+          }
+        ],
+        "events": [],
+        "slots": [],
+        "ownership": [
+          "견본 선택은 앱에서 제어하거나 defaultValue로 초기화한 내부 상태에 맡깁니다.",
+          "추가 버튼이 여는 내용과 expanded 상태, 견본 추가는 앱에서 관리합니다."
+        ],
+        "types": [
+          {
+            "name": "KjunSwatchOption",
+            "summary": "견본의 값과 표시 내용을 정의합니다.",
+            "fields": [
+              {
+                "name": "value",
+                "type": "string",
+                "summary": "그룹 안에서 고유한 선택값입니다."
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "summary": "견본의 접근성 이름입니다."
+              },
+              {
+                "name": "color",
+                "type": "string",
+                "summary": "견본 배경색입니다. 생략하면 secondary 색 역할을 사용합니다."
+              },
+              {
+                "name": "ink",
+                "type": "\"light\" | \"dark\"",
+                "summary": "색을 지정한 견본의 콘텐츠를 흰색 또는 검은색으로 표시합니다. 생략하면 HEX 배경색에서 대비색을 고르며, 다른 색 표기는 검은색을 사용합니다."
+              },
+              {
+                "name": "icon",
+                "type": "KjunIconName",
+                "summary": "표시할 아이콘 이름입니다. 글자보다 우선합니다."
+              },
+              {
+                "name": "text",
+                "type": "string",
+                "summary": "아이콘을 생략했을 때 표시할 짧은 글자나 이모지입니다. 둘 다 생략하면 선택된 견본에 체크가 나타납니다."
+              },
+              {
+                "name": "disabled",
+                "type": "boolean",
+                "summary": "이 견본을 비활성화합니다."
+              }
+            ]
+          },
+          {
+            "name": "add",
+            "summary": "추가 버튼을 표시할 때 넘기는 객체입니다.",
+            "fields": [
+              {
+                "name": "label",
+                "type": "string",
+                "summary": "추가 버튼의 접근성 이름입니다."
+              },
+              {
+                "name": "expanded",
+                "type": "boolean",
+                "summary": "앱이 여는 내용의 펼침 상태입니다. 펼치는 UI가 있을 때 설정합니다."
+              },
+              {
+                "name": "controls",
+                "type": "string",
+                "summary": "웹에서 버튼과 연결할 대상의 ID입니다. Native Web에서도 연결할 수 있습니다."
+              },
+              {
+                "name": "icon",
+                "type": "KjunIconName",
+                "summary": "추가 버튼의 아이콘입니다. 기본은 plus입니다."
+              },
+              {
+                "name": "onPress",
+                "type": "() => void",
+                "summary": "추가 버튼을 실행할 때 호출합니다."
+              }
+            ]
+          }
+        ]
+      }
     }
   },
   "feedback": {

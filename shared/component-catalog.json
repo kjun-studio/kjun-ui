@@ -3832,5 +3832,41 @@
       "react": "packages/react/src/tiles.tsx",
       "native": "packages/native/src/tiles.tsx"
     }
+  },
+  {
+    "name": "KjunSwatchGroup",
+    "category": "form",
+    "kind": "component",
+    "owner": "KjunSwatchGroup",
+    "platforms": {
+      "vue3": {
+        "status": "implemented",
+        "verification": "passed",
+        "runtime": "chromium"
+      },
+      "react": {
+        "status": "implemented",
+        "verification": "passed",
+        "runtime": "chromium"
+      },
+      "native": {
+        "status": "implemented",
+        "verification": "passed",
+        "runtime": "react-native-web",
+        "deviceVerification": "not-run"
+      }
+    },
+    "docs": "/components/swatch-group",
+    "tests": [
+      "tests/browser/swatch-group.spec.ts",
+      "tests/swatch-group.test.mjs"
+    ],
+    "example": "previews/catalog/examples.ts",
+    "verificationEvidence": "docs/verification-v0.3.0.md",
+    "sources": {
+      "vue3": "packages/vue3/src/swatch-group.tsx",
+      "react": "packages/react/src/swatch-group.tsx",
+      "native": "packages/native/src/swatch-group.tsx"
+    }
   }
 ]

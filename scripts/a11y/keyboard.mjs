@@ -50,7 +50,8 @@ export async function verifyKeyboard(page, d, note) {
     note('메뉴 방향키·항목 실행·Escape'); return;
   }
   if (profile === 'radio') {
-    const radios = page.getByRole('radio'), first = radios.first(), next = radios.last();
+    const radios = page.getByRole('radio').and(page.locator(':not([disabled], [aria-disabled="true"])'));
+    const first = radios.nth(0), next = radios.nth(1);
     await tabTo(page, first); await page.keyboard.press('ArrowRight');
     await expect(next).toBeChecked(); await expect(first).not.toBeChecked(); note('다음 활성 라디오로 이동·단일 선택'); return;
   }
