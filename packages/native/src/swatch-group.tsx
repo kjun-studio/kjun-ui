@@ -46,16 +46,15 @@ function ringShadow(surface: ColorValue, color: ColorValue): ViewStyle["boxShado
 
 type SwatchControlProps = Pick<PressableProps, "accessibilityLabel" | "accessibilityRole" | "accessibilityState" | "disabled" | "onPress"> & {
   side: number;
-  cellWidth?: `${number}%`;
   controls?: string;
   style: ViewStyle;
   children?: ReactNode;
 };
 
-function SwatchControl({ side, cellWidth, controls, style, disabled, accessibilityRole, accessibilityState, ...props }: SwatchControlProps) {
+function SwatchControl({ side, controls, style, disabled, accessibilityRole, accessibilityState, ...props }: SwatchControlProps) {
   const { colors } = useKjunStyles();
   const [focused, setFocused] = useState(false);
-  const control = (
+  return (
     <AccessiblePressable {...props} accessibilityRole={accessibilityRole} accessibilityState={accessibilityState}
       disabled={disabled} focusRing={false} {...(web ? { "aria-controls": controls } : {})}
       onFocus={event => setFocused(focusVisible(event.currentTarget))} onBlur={() => setFocused(false)}
@@ -74,7 +73,6 @@ function SwatchControl({ side, cellWidth, controls, style, disabled, accessibili
         ];
       }} />
   );
-  return cellWidth ? <View style={{ width: cellWidth, alignItems: "center" }}>{control}</View> : control;
 }
 
 export function KjunSwatchGroup({
@@ -82,6 +80,7 @@ export function KjunSwatchGroup({
 }: KjunSwatchGroupProps) {
   const { colors } = useKjunStyles();
   const [internalValue, setInternalValue] = useState(defaultValue);
+  const [groupWidth, setGroupWidth] = useState<number>();
   const selected = value === undefined ? internalValue : value;
   const group = useRef<View>(null);
   useRadioKeyboard(group);
@@ -90,11 +89,10 @@ export function KjunSwatchGroup({
   const side = geometry.size[size];
   const iconSize = geometry.iconSize[size];
   const textSize = geometry.textSize[size];
-  const columnBasis = swatchColumnBasis(columns) as `${number}%` | undefined;
-  const cellWidth = web ? undefined : columnBasis;
-  // On Native Web the circular controls themselves are the grid items.
-  const grid = web && columnBasis
-    ? { display: "grid", gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, justifyItems: "center" } as unknown as ViewStyle
+  const columnCount = swatchColumnBasis(columns) === undefined ? undefined : columns;
+  const innerWidth = groupWidth === undefined ? undefined : groupWidth - 2 * ringOutset;
+  const marginHorizontal = columnCount !== undefined && innerWidth !== undefined
+    ? Math.max(0, Math.floor((innerWidth / columnCount - side) / 2 * 100) / 100)
     : undefined;
   const addDisabled = disabled || (options.length > 0 && options.every(option => option.disabled));
 
@@ -107,8 +105,13 @@ export function KjunSwatchGroup({
   return (
     <View ref={group} accessibilityRole="radiogroup" accessibilityLabel={ariaLabel} accessibilityState={{ disabled }}
       {...(web ? { "aria-disabled": disabled || undefined } : {})}
-      style={[{ flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", padding: ringOutset, margin: -ringOutset,
-        rowGap: columnBasis ? geometry.rowGap : geometry.gap, columnGap: columnBasis ? undefined : geometry.gap }, grid]}>
+      onLayout={event => {
+        const width = event.nativeEvent.layout.width;
+        setGroupWidth(Number.isFinite(width) && width > 0 ? width : undefined);
+      }}
+      style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", padding: ringOutset, margin: -ringOutset,
+        rowGap: columnCount === undefined ? geometry.gap : geometry.rowGap,
+        columnGap: columnCount === undefined ? geometry.gap : 0 }}>
       {options.map(option => {
         const checked = selected === option.value;
         const blocked = disabled || !!option.disabled;
@@ -117,19 +120,19 @@ export function KjunSwatchGroup({
         const ink = swatchInk(option);
         const color = ink === "light" ? "white" : ink === "dark" ? "black" : colors.text;
         return (
-          <SwatchControl key={option.value} side={side} cellWidth={cellWidth} accessibilityRole="radio" accessibilityLabel={option.label}
+          <SwatchControl key={option.value} side={side} accessibilityRole="radio" accessibilityLabel={option.label}
             accessibilityState={{ checked, disabled: blocked }} disabled={blocked} onPress={() => pick(option)}
-            style={{ backgroundColor: option.color || colors.secondary, overflow: "hidden" }}>
+            style={{ marginHorizontal, backgroundColor: option.color || colors.secondary, overflow: "hidden" }}>
             {icon && <KjunIcon name={icon} size={iconSize} color={color} />}
             {content === "text" && <KText numberOfLines={1} style={{ color, fontSize: textSize, lineHeight: textSize, maxWidth: "100%", textAlign: "center" }}>{option.text}</KText>}
           </SwatchControl>
         );
       })}
       {add && (
-        <SwatchControl side={side} cellWidth={cellWidth} accessibilityRole="button" accessibilityLabel={add.label}
+        <SwatchControl side={side} accessibilityRole="button" accessibilityLabel={add.label}
           accessibilityState={{ expanded: add.expanded, disabled: addDisabled }} disabled={addDisabled}
           controls={add.controls} onPress={add.onPress}
-          style={{ borderWidth: geometry.addBorderWidth, borderStyle: "dashed", borderColor: colors.borderStrong }}>
+          style={{ marginHorizontal, borderWidth: geometry.addBorderWidth, borderStyle: "dashed", borderColor: colors.borderStrong }}>
           <KjunIcon name={add.icon ?? "plus"} size={iconSize} color={colors.textSecondary} />
         </SwatchControl>
       )}
