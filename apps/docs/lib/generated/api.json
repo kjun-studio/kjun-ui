@@ -28603,6 +28603,228 @@
       }
     ]
   },
+  "KjunSwatchGroup": {
+    "vue3": [
+      {
+        "name": "options",
+        "type": "readonly KjunSwatchOption[]",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "modelValue",
+        "type": "string | null",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "required": false,
+        "default": "null",
+        "description": ""
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "SwatchSize",
+        "required": false,
+        "default": "\"md\"",
+        "description": ""
+      },
+      {
+        "name": "columns",
+        "type": "string | number",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": ""
+      },
+      {
+        "name": "add",
+        "type": "{ label: string; expanded?: boolean; controls?: string; icon?: string; }",
+        "required": false,
+        "default": "—",
+        "description": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "update:modelValue",
+        "source": "packages/vue3/src/swatch-group.tsx"
+      },
+      {
+        "name": "add",
+        "source": "packages/vue3/src/swatch-group.tsx"
+      }
+    ],
+    "slots": [],
+    "react": [
+      {
+        "name": "options",
+        "type": "readonly import(\"/workspace/packages/react/src/swatch-group\").KjunSwatchOption[]",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string | null | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: string) => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "import(\"/workspace/shared/package-runtime/swatch-group\").SwatchSize | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "columns",
+        "type": "number | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "add",
+        "type": "{ label: string; expanded?: boolean; controls?: string; icon?: string; onPress: () => void; } | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "id",
+        "type": "string | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "className",
+        "type": "string | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "style",
+        "type": "import(\"/workspace/node_modules/@types/react/index\").CSSProperties | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      }
+    ],
+    "native": [
+      {
+        "name": "options",
+        "type": "readonly import(\"/workspace/packages/native/src/swatch-group\").KjunSwatchOption[]",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "value",
+        "type": "string | null | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: string) => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "import(\"/workspace/shared/package-runtime/swatch-group\").SwatchSize | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "columns",
+        "type": "number | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "add",
+        "type": "{ label: string; expanded?: boolean; controls?: string; icon?: string; onPress: () => void; } | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      }
+    ]
+  },
   "KjunSwitch": {
     "vue3": [
       {

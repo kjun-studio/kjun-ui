@@ -123,7 +123,7 @@ export function KjunSwatchGroup({
           <SwatchControl key={option.value} side={side} accessibilityRole="radio" accessibilityLabel={option.label}
             accessibilityState={{ checked, disabled: blocked }} disabled={blocked} onPress={() => pick(option)}
             backgroundColor={option.color || colors.secondary} style={{ marginHorizontal }}>
-            {icon && <KjunIcon name={icon} size={iconSize} color={color} />}
+            {icon ? <KjunIcon name={icon} size={iconSize} color={color} /> : null}
             {content === "text" && <KText numberOfLines={1} style={{ color, fontSize: textSize, lineHeight: textSize, maxWidth: "100%", textAlign: "center" }}>{option.text}</KText>}
           </SwatchControl>
         );
