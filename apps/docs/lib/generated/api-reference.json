@@ -24230,7 +24230,7 @@
           },
           {
             "name": "mediaAspect",
-            "type": "\"wide\" | \"standard\" | \"square\" | undefined",
+            "type": "\"square\" | \"wide\" | \"standard\" | undefined",
             "required": false,
             "default": "—",
             "description": "Fixes the media frame's ratio (wide 16:9, standard 4:3, square 1:1); images and video crop to it.",
@@ -24524,7 +24524,7 @@
           },
           {
             "name": "mediaAspect",
-            "type": "\"wide\" | \"standard\" | \"square\" | undefined",
+            "type": "\"square\" | \"wide\" | \"standard\" | undefined",
             "required": false,
             "default": "—",
             "description": "Fixes the media frame's ratio (wide 16:9, standard 4:3, square 1:1).",
@@ -53901,6 +53901,15 @@
             "source": "packages/vue3/src/swatch-group.tsx"
           },
           {
+            "name": "shape",
+            "type": "SwatchShape",
+            "required": false,
+            "default": "\"circle\"",
+            "description": "",
+            "summary": "견본과 추가 버튼의 모양입니다. square는 지름에 비례한 둥근 모서리(sm 8px, md 10px, lg 12px)를 씁니다.",
+            "source": "packages/vue3/src/swatch-group.tsx"
+          },
+          {
             "name": "columns",
             "type": "string | number",
             "required": false,
@@ -53920,7 +53929,7 @@
           },
           {
             "name": "add",
-            "type": "{ label: string; expanded?: boolean; controls?: string; icon?: string; }",
+            "type": "{ label: string; expanded?: boolean; controls?: string; icon?: string; variant?: SwatchAddVariant; }",
             "required": false,
             "default": "—",
             "description": "",
@@ -54018,7 +54027,12 @@
               {
                 "name": "text",
                 "type": "string",
-                "summary": "아이콘을 생략했을 때 표시할 짧은 글자나 이모지입니다. 둘 다 생략하면 선택된 견본에 체크가 나타납니다."
+                "summary": "아이콘을 생략했을 때 표시할 짧은 글자나 이모지입니다."
+              },
+              {
+                "name": "image",
+                "type": "string",
+                "summary": "아이콘과 글자를 생략했을 때 견본을 채울 이미지 URL입니다. 선택은 바깥 링으로만 표시합니다. 아이콘·글자·이미지를 모두 생략하면 선택된 견본에 체크가 나타납니다."
               },
               {
                 "name": "disabled",
@@ -54050,6 +54064,11 @@
                 "name": "icon",
                 "type": "KjunIconName",
                 "summary": "추가 버튼의 아이콘입니다. 기본은 plus입니다."
+              },
+              {
+                "name": "variant",
+                "type": "\"dashed\" | \"filled\"",
+                "summary": "추가 버튼 모양입니다. 기본 dashed는 점선 테두리, filled는 테두리 없이 secondary로 채웁니다."
               }
             ]
           }
@@ -54131,6 +54150,15 @@
             "source": "packages/react/src/swatch-group.tsx"
           },
           {
+            "name": "shape",
+            "type": "SwatchShape | undefined",
+            "required": false,
+            "default": "\"circle\"",
+            "description": "",
+            "summary": "견본과 추가 버튼의 모양입니다. square는 지름에 비례한 둥근 모서리(sm 8px, md 10px, lg 12px)를 씁니다.",
+            "source": "packages/react/src/swatch-group.tsx"
+          },
+          {
             "name": "columns",
             "type": "number | undefined",
             "required": false,
@@ -54150,7 +54178,7 @@
           },
           {
             "name": "add",
-            "type": "{ label: string; expanded?: boolean; controls?: string; icon?: string; onPress: () => void; } | undefined",
+            "type": "{ label: string; expanded?: boolean; controls?: string; icon?: string; variant?: SwatchAddVariant; onPress: () => void; } | undefined",
             "required": false,
             "default": "—",
             "description": "",
@@ -54224,7 +54252,12 @@
               {
                 "name": "text",
                 "type": "string",
-                "summary": "아이콘을 생략했을 때 표시할 짧은 글자나 이모지입니다. 둘 다 생략하면 선택된 견본에 체크가 나타납니다."
+                "summary": "아이콘을 생략했을 때 표시할 짧은 글자나 이모지입니다."
+              },
+              {
+                "name": "image",
+                "type": "string",
+                "summary": "아이콘과 글자를 생략했을 때 견본을 채울 이미지 URL입니다. 선택은 바깥 링으로만 표시합니다. 아이콘·글자·이미지를 모두 생략하면 선택된 견본에 체크가 나타납니다."
               },
               {
                 "name": "disabled",
@@ -54256,6 +54289,11 @@
                 "name": "icon",
                 "type": "KjunIconName",
                 "summary": "추가 버튼의 아이콘입니다. 기본은 plus입니다."
+              },
+              {
+                "name": "variant",
+                "type": "\"dashed\" | \"filled\"",
+                "summary": "추가 버튼 모양입니다. 기본 dashed는 점선 테두리, filled는 테두리 없이 secondary로 채웁니다."
               },
               {
                 "name": "onPress",
@@ -54342,6 +54380,15 @@
             "source": "packages/native/src/swatch-group.tsx"
           },
           {
+            "name": "shape",
+            "type": "SwatchShape | undefined",
+            "required": false,
+            "default": "\"circle\"",
+            "description": "",
+            "summary": "견본과 추가 버튼의 모양입니다. square는 지름에 비례한 둥근 모서리(sm 8px, md 10px, lg 12px)를 씁니다.",
+            "source": "packages/native/src/swatch-group.tsx"
+          },
+          {
             "name": "columns",
             "type": "number | undefined",
             "required": false,
@@ -54361,7 +54408,7 @@
           },
           {
             "name": "add",
-            "type": "{ label: string; expanded?: boolean; controls?: string; icon?: string; onPress: () => void; } | undefined",
+            "type": "{ label: string; expanded?: boolean; controls?: string; icon?: string; variant?: SwatchAddVariant; onPress: () => void; } | undefined",
             "required": false,
             "default": "—",
             "description": "",
@@ -54408,7 +54455,12 @@
               {
                 "name": "text",
                 "type": "string",
-                "summary": "아이콘을 생략했을 때 표시할 짧은 글자나 이모지입니다. 둘 다 생략하면 선택된 견본에 체크가 나타납니다."
+                "summary": "아이콘을 생략했을 때 표시할 짧은 글자나 이모지입니다."
+              },
+              {
+                "name": "image",
+                "type": "string",
+                "summary": "아이콘과 글자를 생략했을 때 견본을 채울 이미지 URL입니다. 선택은 바깥 링으로만 표시합니다. 아이콘·글자·이미지를 모두 생략하면 선택된 견본에 체크가 나타납니다."
               },
               {
                 "name": "disabled",
@@ -54440,6 +54492,11 @@
                 "name": "icon",
                 "type": "KjunIconName",
                 "summary": "추가 버튼의 아이콘입니다. 기본은 plus입니다."
+              },
+              {
+                "name": "variant",
+                "type": "\"dashed\" | \"filled\"",
+                "summary": "추가 버튼 모양입니다. 기본 dashed는 점선 테두리, filled는 테두리 없이 secondary로 채웁니다."
               },
               {
                 "name": "onPress",

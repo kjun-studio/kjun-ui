@@ -51,8 +51,10 @@ assign("DateRangePicker", [size, disabled, error, toggle("clearable", "지우기
 assign("Switch", [size, disabled, loading, toggle("description", "설명")]);
 assign("Checkbox Radio", [size, disabled, toggle("description", "설명"), error]);
 assign("RadioGroup", [size, disabled, error]);
-assign("SwatchGroup", [choice("arrangement", "구성", ["색상 팔레트", "줄바꿈", "이모지·글자"]),
-  { ...size, when: { arrangement: ["색상 팔레트", "줄바꿈"] } }, disabled]);
+assign("SwatchGroup", [choice("arrangement", "구성", ["색상 팔레트", "줄바꿈", "이미지", "이모지·글자"]),
+  { ...size, when: { arrangement: ["색상 팔레트", "줄바꿈", "이미지"] } },
+  { ...choice("shape", "모양", ["circle", "square"]), when: { arrangement: ["색상 팔레트", "줄바꿈", "이미지"] } },
+  { ...choice("addVariant", "추가 버튼", ["dashed", "filled"]), when: { arrangement: ["줄바꿈", "이모지·글자"] } }, disabled]);
 assign("Textarea", [size, disabled, error, toggle("readOnly", "읽기 전용"), toggle("showCount", "글자 수"), toggle("composer", "작성기형"), choice("maxRows", "최대 행", ["6", "3", "10"]), toggle("plain", "배경 없음")]);
 assign("Progress", [toggle("marker", "기준 눈금")]);
 assign("Breadcrumb", [toggle("long", "긴 경로 접기")]);

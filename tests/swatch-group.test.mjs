@@ -11,7 +11,7 @@ const hooks = registerHooks({
     return nextResolve(isSwatchColor ? './color.ts' : specifier, context);
   },
 });
-const { swatchColumnBasis, swatchContent, swatchInk, swatchSize } = await import('../shared/package-runtime/swatch-group.ts');
+const { swatchAddVariant, swatchColumnBasis, swatchContent, swatchInk, swatchShape, swatchSize } = await import('../shared/package-runtime/swatch-group.ts');
 hooks.deregister();
 
 const option = { value: 'sample', label: 'Sample' };
@@ -22,6 +22,9 @@ test('swatch content prefers icon, then text, then a check when selected', () =>
   assert.equal(swatchContent({ ...option, icon: 'star' }, false), 'icon');
   assert.equal(swatchContent({ ...option, icon: 'star', text: '나' }, false), 'icon');
   assert.equal(swatchContent({ ...option, text: '나' }, true), 'text');
+  assert.equal(swatchContent({ ...option, text: '나', image: 'a.png' }, true), 'text');
+  assert.equal(swatchContent({ ...option, image: 'a.png', color: '#fff' }, true), 'image');
+  assert.equal(swatchContent({ ...option, image: 'a.png' }, false), 'image');
   assert.equal(swatchContent({ ...option, color: '#fff' }, true), 'check');
   assert.equal(swatchContent({ ...option, color: '#fff' }, false), 'none');
   assert.equal(swatchContent(option, true), 'check');
@@ -60,6 +63,17 @@ test('swatch size accepts the three supported sizes and defaults to md', () => {
   assert.equal(swatchSize(undefined), 'md');
 });
 
+test('swatch shape accepts square and defaults to circle', () => {
+  assert.equal(swatchShape('square'), 'square');
+  assert.equal(swatchShape('circle'), 'circle');
+  assert.equal(swatchShape(undefined), 'circle');
+  assert.equal(swatchShape('round'), 'circle');
+  assert.equal(swatchAddVariant('filled'), 'filled');
+  assert.equal(swatchAddVariant('dashed'), 'dashed');
+  assert.equal(swatchAddVariant(undefined), 'dashed');
+  assert.equal(swatchAddVariant('solid'), 'dashed');
+});
+
 test('swatch group tokens publish dimensions, spacing and the shared color-picker ring', () => {
   const { extensions, border } = JSON.parse(readTokenFile('tokens.json'));
   const { swatchGroup, colorPicker } = extensions;
@@ -71,4 +85,5 @@ test('swatch group tokens publish dimensions, spacing and the shared color-picke
   assert.equal(swatchGroup.ringWidth, colorPicker.ringWidth);
   assert.equal(swatchGroup.ringGap, colorPicker.ringGap);
   assert.equal(swatchGroup.addBorderWidth, border.controlWidth);
+  assert.deepEqual(swatchGroup.squareRadius, { sm: 8, md: 10, lg: 12 });
 });

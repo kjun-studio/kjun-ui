@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { tokens } from "@kjun-ui/tokens";
 import { bindRadioKeyboard } from "../../../shared/package-runtime/radio-keyboard";
-import { swatchColumnBasis, swatchContent, swatchInk, swatchSize, type SwatchOption, type SwatchSize } from "../../../shared/package-runtime/swatch-group";
+import { swatchAddVariant, swatchColumnBasis, swatchContent, swatchInk, swatchShape, swatchSize, type SwatchAddVariant, type SwatchOption, type SwatchShape, type SwatchSize } from "../../../shared/package-runtime/swatch-group";
 import { KjunIcon, type KjunIconProps } from "./button";
 
 type KjunIconName = KjunIconProps["name"];
@@ -17,6 +17,7 @@ export interface KjunSwatchGroupProps {
   onValueChange?: (value: string) => void;
   ariaLabel: string;
   size?: SwatchSize;
+  shape?: SwatchShape;
   columns?: number;
   disabled?: boolean;
   add?: {
@@ -24,6 +25,7 @@ export interface KjunSwatchGroupProps {
     expanded?: boolean;
     controls?: string;
     icon?: KjunIconName;
+    variant?: SwatchAddVariant;
     onPress: () => void;
   };
   id?: string;
@@ -32,7 +34,7 @@ export interface KjunSwatchGroupProps {
 }
 
 export function KjunSwatchGroup({
-  options, value, defaultValue = null, onValueChange, ariaLabel, size: declaredSize, columns,
+  options, value, defaultValue = null, onValueChange, ariaLabel, size: declaredSize, shape, columns,
   disabled = false, add, id, className, style,
 }: KjunSwatchGroupProps) {
   const [internalValue, setInternalValue] = useState(defaultValue);
@@ -55,7 +57,7 @@ export function KjunSwatchGroup({
   return (
     <div ref={group} id={id} className={className ? `kjun-swatch-group ${className}` : "kjun-swatch-group"}
       role="radiogroup" aria-label={ariaLabel} aria-disabled={disabled || undefined}
-      data-size={size} data-columns={grid ? "" : undefined}
+      data-size={size} data-shape={swatchShape(shape) === "square" ? "square" : undefined} data-columns={grid ? "" : undefined}
       style={grid ? { ...style, "--_kjun-swatch-columns": columns } as CSSProperties : style}>
       {options.map(option => {
         const checked = selected === option.value;
@@ -69,11 +71,12 @@ export function KjunSwatchGroup({
             disabled={disabled || option.disabled} onClick={() => pick(option)}>
             {icon && <KjunIcon name={icon} size={iconSize} />}
             {content === "text" && <span className="kjun-swatch-text">{option.text}</span>}
+            {content === "image" && <img className="kjun-swatch-image" src={option.image} alt="" draggable={false} />}
           </button>
         );
       })}
       {add && (
-        <button type="button" className="kjun-swatch-add" aria-label={add.label} aria-expanded={add.expanded}
+        <button type="button" className="kjun-swatch-add" data-variant={swatchAddVariant(add.variant) === "filled" ? "filled" : undefined} aria-label={add.label} aria-expanded={add.expanded}
           aria-controls={add.controls} disabled={disabled} onClick={add.onPress}>
           <KjunIcon name={add.icon ?? "plus"} size={iconSize} />
         </button>

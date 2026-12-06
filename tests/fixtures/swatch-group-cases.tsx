@@ -2,7 +2,7 @@ import { useState, type ComponentType, type CSSProperties } from 'react';
 import type { KjunSwatchGroupProps } from '../../packages/react/src/swatch-group';
 import {
   addLabel, addPanelId, allDisabledOptions, customChangedColor, customOption, emojiOptions, groupLabels,
-  initialSwatchLog, inkBackground, inkOptions, longTextOptions, noMatchOptions, paletteOptions, wrapOptions, wrapWidth,
+  imageOptions, initialSwatchLog, inkBackground, inkOptions, longTextOptions, noMatchOptions, paletteOptions, wrapOptions, wrapWidth,
 } from './swatch-group-values';
 
 type FixtureGroupProps = Omit<KjunSwatchGroupProps, 'id' | 'className' | 'style'>;
@@ -31,7 +31,7 @@ export function SwatchGroupCases({ K }: {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, padding: 16 }}>
-      <div data-testid="palette" style={{ width: wrapWidth }}>
+      <div data-testid="palette" style={{ width: wrapWidth, display: 'flow-root' }}>
         <KjunSwatchGroup ariaLabel={groupLabels.palette} options={paletteOptions} columns={5} value={values.palette} onValueChange={pick('palette')} />
       </div>
       <div data-testid="wrap" style={{ width: wrapWidth }}>
@@ -64,6 +64,12 @@ export function SwatchGroupCases({ K }: {
       </div>
       <div data-testid="uncontrolled">
         <KjunSwatchGroup ariaLabel={groupLabels.uncontrolled} options={paletteOptions.slice(0, 2)} defaultValue={paletteOptions[0].value} onValueChange={record} />
+      </div>
+      <div data-testid="square">
+        <KjunSwatchGroup ariaLabel={groupLabels.square} options={paletteOptions.slice(0, 3)} size="sm" shape="square" defaultValue={paletteOptions[0].value} add={{ ...add, variant: 'filled' as const }} />
+      </div>
+      <div data-testid="image">
+        <KjunSwatchGroup ariaLabel={groupLabels.image} options={imageOptions} defaultValue={imageOptions[0].value} />
       </div>
       <output data-testid="log">{JSON.stringify(log)}</output>
     </div>

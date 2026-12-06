@@ -1,7 +1,7 @@
 import { computed, createVNode, mergeProps, ref, watchEffect, type ExtractPublicPropTypes, type PropType } from "vue";
 import { tokens } from "@kjun-ui/tokens";
 import { bindRadioKeyboard } from "../../../shared/package-runtime/radio-keyboard";
-import { swatchColumnBasis, swatchContent, swatchInk, swatchSize, type SwatchOption, type SwatchSize } from "../../../shared/package-runtime/swatch-group";
+import { swatchAddVariant, swatchColumnBasis, swatchContent, swatchInk, swatchShape, swatchSize, type SwatchAddVariant, type SwatchOption, type SwatchShape, type SwatchSize } from "../../../shared/package-runtime/swatch-group";
 import { KjunIcon, type KjunIconProps } from "./button";
 import { defineComponent } from "./runtime/component";
 
@@ -17,10 +17,11 @@ const kjunSwatchGroupProps = {
   defaultValue: { type: String as PropType<string | null>, default: null },
   ariaLabel: { type: String, required: true },
   size: { type: String as PropType<SwatchSize>, default: "md" },
+  shape: { type: String as PropType<SwatchShape>, default: "circle" },
   columns: { type: [Number, String] as PropType<number | string>, default: undefined },
   disabled: { type: Boolean, default: false },
   add: {
-    type: Object as PropType<{ label: string; expanded?: boolean; controls?: string; icon?: KjunIconName }>,
+    type: Object as PropType<{ label: string; expanded?: boolean; controls?: string; icon?: KjunIconName; variant?: SwatchAddVariant }>,
     default: undefined,
   },
 } as const;
@@ -55,7 +56,8 @@ export const KjunSwatchGroup = defineComponent({
         const content = swatchContent(option, checked);
         const icon = content === "icon" ? option.icon : content === "check" ? "check" : undefined;
         const child = icon ? <KjunIcon name={icon} size={iconSize} /> :
-          content === "text" ? <span class="kjun-swatch-text">{option.text}</span> : null;
+          content === "text" ? <span class="kjun-swatch-text">{option.text}</span> :
+          content === "image" ? <img class="kjun-swatch-image" src={option.image} alt="" draggable={false} /> : null;
         return createVNode("button", {
           key: option.value, type: "button", class: "kjun-swatch", role: "radio", "aria-checked": checked,
           "aria-label": option.label, title: option.label, "data-content": content, "data-ink": swatchInk(option),
@@ -66,7 +68,7 @@ export const KjunSwatchGroup = defineComponent({
       });
       if (add) {
         buttons.push(
-          <button type="button" class="kjun-swatch-add" aria-label={add.label} aria-expanded={add.expanded}
+          <button type="button" class="kjun-swatch-add" data-variant={swatchAddVariant(add.variant) === "filled" ? "filled" : undefined} aria-label={add.label} aria-expanded={add.expanded}
             aria-controls={add.controls} disabled={disabled} onClick={() => { if (!disabled) emit("add"); }}>
             <KjunIcon name={add.icon ?? "plus"} size={iconSize} />
           </button>,
@@ -75,7 +77,7 @@ export const KjunSwatchGroup = defineComponent({
       // A flat child array keeps Vue's fragment anchors out of the radio group.
       return createVNode("div", mergeProps({ class: "kjun-swatch-group" }, attrs, {
         ref: group, role: "radiogroup", "aria-label": props.ariaLabel, "aria-disabled": disabled || undefined,
-        "data-size": size, "data-columns": grid ? "" : undefined,
+        "data-size": size, "data-shape": swatchShape(props.shape) === "square" ? "square" : undefined, "data-columns": grid ? "" : undefined,
         ...(grid ? { style: { "--_kjun-swatch-columns": columns } } : {}),
       }), buttons);
     };

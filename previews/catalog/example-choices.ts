@@ -1,4 +1,4 @@
-import { swatchColors, swatchSymbols } from "../../shared/swatch-examples";
+import { swatchColors, swatchImages, swatchSymbols } from "../../shared/swatch-examples";
 import type { ExampleTools } from "./example-tools";
 
 export function renderChoiceExample(name: string, tools: ExampleTools) {
@@ -51,21 +51,29 @@ export function renderChoiceExample(name: string, tools: ExampleTools) {
     case "KjunSwatchGroup": {
       const grid = settings.arrangement === "색상 팔레트";
       const symbols = settings.arrangement === "이모지·글자";
-      const swatches = symbols ? swatchSymbols : swatchColors;
-      const expanded = get("swatchExpanded", false);
-      const toggle = () => set("swatchExpanded", !expanded);
+      const images = settings.arrangement === "이미지";
+      const swatches = symbols ? swatchSymbols : images ? swatchImages : swatchColors;
+      // The add button adds the next candidate and selects it, until every candidate is in the group.
+      const count = get("swatchCount", 5);
+      const append = () => {
+        set("swatchCount", count + 1);
+        set("swatch", swatches[count].value);
+      };
       const label = symbols ? "이모지 추가" : "색 견본 추가";
-      const add = grid ? undefined : { label, expanded, ...(platform === "vue3" ? {} : { onPress: toggle }) };
-      return h("Box", { width: grid ? 260 : 192 }, h(name, {
-        options: grid || expanded ? swatches : swatches.slice(0, 5),
+      const add = grid || images || count >= swatches.length ? undefined
+        : { label, variant: settings.addVariant, ...(platform === "vue3" ? {} : { onPress: append }) };
+      // Images get the full row so the five materials sit on one line; the wrap example stays narrow to show wrapping.
+      return h("Box", images ? {} : { width: grid ? 260 : 192 }, h(name, {
+        options: grid || images ? swatches : swatches.slice(0, count),
         value: get("swatch", swatches[0].value),
         onValueChange: change("swatch"),
-        ariaLabel: symbols ? "프로필 이모지" : "아바타 배경색",
+        ariaLabel: symbols ? "프로필 이모지" : images ? "소재" : "아바타 배경색",
         columns: grid ? 5 : undefined,
         size: symbols ? "lg" : settings.size,
+        shape: symbols ? undefined : settings.shape,
         disabled,
         add,
-        ...(add && platform === "vue3" ? { onAdd: toggle } : {}),
+        ...(add && platform === "vue3" ? { onAdd: append } : {}),
       }));
     }
   }

@@ -329,6 +329,7 @@ export const kjunPropValues = Object.freeze({
     selectable: Object.freeze(["all","complete"] as const),
   }),
   KjunSwatchGroup: Object.freeze({
+    shape: Object.freeze(["circle","square"] as const),
     size: Object.freeze(["sm","md","lg"] as const),
   }),
   KjunSwitch: Object.freeze({

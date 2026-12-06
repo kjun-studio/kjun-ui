@@ -1117,6 +1117,9 @@
   --_kjun-extension-swatch-group-ring-width: 2px;
   --_kjun-extension-swatch-group-ring-gap: 2px;
   --_kjun-extension-swatch-group-add-border-width: 2px;
+  --_kjun-extension-swatch-group-square-radius-sm: 8px;
+  --_kjun-extension-swatch-group-square-radius-md: 10px;
+  --_kjun-extension-swatch-group-square-radius-lg: 12px;
   --_kjun-extension-calendar-width: 312px;
   --_kjun-extension-calendar-padding: 12px;
   --_kjun-extension-calendar-header-height: 36px;

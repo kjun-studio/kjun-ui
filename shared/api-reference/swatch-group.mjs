@@ -6,6 +6,7 @@ export const swatchGroupOverrides = {
     defaultValue: { default: "null", summary: "앱이 선택값을 제어하지 않을 때 처음 선택할 견본의 value입니다." },
     ariaLabel: { summary: "화면 낭독기에 그룹의 선택 목적을 전하는 이름입니다." },
     size: { default: '"md"', summary: "견본과 추가 버튼의 지름입니다. sm은 32px, md는 40px, lg는 48px입니다." },
+    shape: { default: '"circle"', summary: "견본과 추가 버튼의 모양입니다. square는 지름에 비례한 둥근 모서리(sm 8px, md 10px, lg 12px)를 씁니다." },
     columns: { summary: "한 줄의 열 수입니다. 양의 정수일 때 각 열에 견본을 중앙 정렬합니다. 생략하거나 유효하지 않은 값을 주면 폭에 맞춰 줄바꿈합니다." },
     disabled: { default: "false", summary: "그룹의 모든 견본과 추가 버튼을 비활성화합니다." },
   },
@@ -33,7 +34,8 @@ const option = fields("KjunSwatchOption", "견본의 값과 표시 내용을 정
   ["color", "string", "견본 배경색입니다. 생략하면 secondary 색 역할을 사용합니다."],
   ["ink", '"light" | "dark"', "색을 지정한 견본의 콘텐츠를 흰색 또는 검은색으로 표시합니다. 생략하면 HEX 배경색에서 대비색을 고르며, 다른 색 표기는 검은색을 사용합니다."],
   ["icon", "KjunIconName", "표시할 아이콘 이름입니다. 글자보다 우선합니다."],
-  ["text", "string", "아이콘을 생략했을 때 표시할 짧은 글자나 이모지입니다. 둘 다 생략하면 선택된 견본에 체크가 나타납니다."],
+  ["text", "string", "아이콘을 생략했을 때 표시할 짧은 글자나 이모지입니다."],
+  ["image", "string", "아이콘과 글자를 생략했을 때 견본을 채울 이미지 URL입니다. 선택은 바깥 링으로만 표시합니다. 아이콘·글자·이미지를 모두 생략하면 선택된 견본에 체크가 나타납니다."],
   ["disabled", "boolean", "이 견본을 비활성화합니다."],
 ]);
 const addFields = [
@@ -41,6 +43,7 @@ const addFields = [
   ["expanded", "boolean", "앱이 여는 내용의 펼침 상태입니다. 펼치는 UI가 있을 때 설정합니다."],
   ["controls", "string", "웹에서 버튼과 연결할 대상의 ID입니다. Native Web에서도 연결할 수 있습니다."],
   ["icon", "KjunIconName", "추가 버튼의 아이콘입니다. 기본은 plus입니다."],
+  ["variant", '"dashed" | "filled"', "추가 버튼 모양입니다. 기본 dashed는 점선 테두리, filled는 테두리 없이 secondary로 채웁니다."],
 ];
 const addType = (vue) => fields("add", "추가 버튼을 표시할 때 넘기는 객체입니다.", vue ? addFields : [
   ...addFields, ["onPress", "() => void", "추가 버튼을 실행할 때 호출합니다."],

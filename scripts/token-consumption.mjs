@@ -33,6 +33,9 @@ export const platformSpecific = {
   ...Object.fromEntries(['marketTable.actionSkeletonWidth', 'marketTable.headerSkeletonHeight', 'financial.priceSkeletonHeight'].map(path => ['extensions.' + path, {
     excludes: ['react', 'vue3', 'native'], reason: 'Retired single action bar of the market table skeleton; it now draws the header marks and IconToggle xs squares. Kept for token compatibility.',
   }])),
+  'extensions.swatchGroup.rowGap': {
+    excludes: ['react', 'vue3', 'native'], reason: 'Retired fixed row gap of SwatchGroup columns; rows now take the measured column spacing. Kept for token compatibility.',
+  },
   ...Object.fromEntries(['titleSkeletonHeight', 'badgeSkeletonWidth', 'fieldSkeletonHeight', 'actionSkeletonWidth', 'actionSkeletonHeight'].map(key => ['extensions.tableCard.' + key, {
     excludes: ['react', 'vue3', 'native'], reason: 'Retired Vue 2 section-aware table loading cards; current platforms compose the general Card skeleton. Kept for token compatibility.',
   }])),

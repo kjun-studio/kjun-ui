@@ -2,6 +2,9 @@ import { readableInk } from "./color";
 
 export type SwatchSize = "sm" | "md" | "lg";
 export type SwatchInk = "light" | "dark";
+export type SwatchShape = "circle" | "square";
+/** Add button look: a dashed outline (default) or a filled swatch with no outline. */
+export type SwatchAddVariant = "dashed" | "filled";
 
 export interface SwatchOption {
   value: string;
@@ -10,16 +13,19 @@ export interface SwatchOption {
   ink?: SwatchInk;
   icon?: string;
   text?: string;
+  /** Image URL drawn to cover the swatch; the selection shows only as the ring. */
+  image?: string;
   disabled?: boolean;
 }
 
-export type SwatchContent = "icon" | "text" | "check" | "none";
+export type SwatchContent = "icon" | "text" | "image" | "check" | "none";
 
 const hexColor = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 export function swatchContent(option: SwatchOption, selected: boolean): SwatchContent {
   if (option.icon) return "icon";
   if (option.text) return "text";
+  if (option.image) return "image";
   return selected ? "check" : "none";
 }
 
@@ -37,4 +43,12 @@ export function swatchColumnBasis(columns: number | undefined): string | undefin
 
 export function swatchSize(size: unknown): SwatchSize {
   return size === "sm" || size === "lg" ? size : "md";
+}
+
+export function swatchAddVariant(variant: unknown): SwatchAddVariant {
+  return variant === "filled" ? "filled" : "dashed";
+}
+
+export function swatchShape(shape: unknown): SwatchShape {
+  return shape === "square" ? "square" : "circle";
 }

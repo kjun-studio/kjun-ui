@@ -106,8 +106,8 @@ export const inputs: Record<string, GuideAuthor> = {
   },
   KjunSwatchGroup: {
     parts: [
-      p("선택 그룹", "원형 견본을 묶고 열 수를 정합니다. 열 수를 생략하면 폭에 따라 줄을 바꿉니다.", '[role="radiogroup"]'),
-      p("선택된 견본", "바깥 링으로 선택을 표시합니다. 색만 있는 견본에는 체크를 함께 표시합니다.", '[role="radio"][aria-checked="true"]'),
+      p("선택 그룹", "견본을 묶고 모양과 열 수를 정합니다. 열 수를 생략하면 폭에 따라 줄을 바꿉니다.", '[role="radiogroup"]'),
+      p("선택된 견본", "바깥 링으로 선택을 표시합니다. 색만 있는 견본에는 체크를 함께 표시하고, 이미지 견본은 링만 씁니다.", '[role="radio"][aria-checked="true"]'),
     ],
     figures: [
       {
@@ -117,7 +117,7 @@ export const inputs: Record<string, GuideAuthor> = {
         settings: { arrangement: "줄바꿈" },
         parts: [
           p("견본", "현재 선택과 비활성 견본을 구분해 표시합니다.", '[role="radio"]'),
-          p("추가 버튼", "목록 끝에 있는 점선 버튼입니다. 예제에서는 누르면 더 많은 견본을 펼칩니다.", '[aria-label="색 견본 추가"]'),
+          p("추가 버튼", "목록 끝에 있는 점선 버튼입니다. 예제에서는 누를 때마다 견본을 하나씩 추가합니다.", '[aria-label="색 견본 추가"]'),
         ],
       },
       {
@@ -127,7 +127,7 @@ export const inputs: Record<string, GuideAuthor> = {
         settings: { arrangement: "이모지·글자" },
         parts: [
           p("글자 견본", "보이는 글자와 별도로 견본 이름을 제공합니다.", '[aria-label="안녕"]'),
-          p("추가 버튼", "이모지 후보를 더 펼칩니다.", '[aria-label="이모지 추가"]'),
+          p("추가 버튼", "누를 때마다 이모지 후보를 하나씩 추가합니다.", '[aria-label="이모지 추가"]'),
         ],
       },
     ],

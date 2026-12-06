@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openFixture } from './packed-fixture';
 import {
-  addLabel, addPanelId, customOption, emojiOptions, groupLabels, initialSwatchLog, inkOptions,
+  addLabel, addPanelId, customOption, emojiOptions, groupLabels, imageOptions, initialSwatchLog, inkOptions,
   longTextOptions, paletteOptions, wrapOptions,
 } from '../fixtures/swatch-group-values';
 
@@ -52,12 +52,20 @@ for (const platform of ['react', 'vue3', 'native']) {
       }
     });
 
-    test('columns center cells', async ({ page }) => {
+    test('columns center cells and match row spacing to column spacing', async ({ page }) => {
       const palette = group(page, 'palette', groupLabels.palette);
       await expect(palette.getByRole('radio')).toHaveCount(10);
-      const gapBetweenRows = (cells: Awaited<ReturnType<typeof boxes>>) => cells[5].y - cells[0].y - cells[0].height;
-      await expect.poll(async () => gapBetweenRows(await boxes(palette))).toBeCloseTo(10, 0);
+      const gaps = (cells: Awaited<ReturnType<typeof boxes>>) => ({
+        row: cells[5].y - cells[0].y - cells[0].height,
+        column: cells[1].x - cells[0].x - cells[0].width,
+      });
+      await expect.poll(async () => { const gap = gaps(await boxes(palette)); return Math.abs(gap.row - gap.column); }).toBeLessThanOrEqual(1);
       const cells = await boxes(palette);
+      // The first row starts at the top of its container and the last row ends at its bottom
+      // (the fixture container is a flow root so the group's edge margins do not collapse through it).
+      const frame = await page.getByTestId('palette').boundingBox();
+      expect(Math.abs(cells[0].y - frame!.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(cells[9].y + cells[9].height - frame!.y - frame!.height)).toBeLessThanOrEqual(1);
       const firstRow = cells.filter(cell => Math.abs(cell.y - cells[0].y) < 1);
       expect(firstRow).toHaveLength(5);
       const centers = firstRow.map(cell => cell.x + cell.width / 2);
@@ -85,7 +93,7 @@ for (const platform of ['react', 'vue3', 'native']) {
       const checked = radios(page, 'palette').nth(1);
       await expect(checked).toHaveAttribute('aria-checked', 'true');
       await expect(checked.locator('svg')).toHaveCount(1);
-      await ringUses(page, checked, 'text');
+      await ringUses(page, checked, 'brand');
       const emoji = radios(page, 'emoji').first();
       await expect(emoji).toHaveAttribute('aria-checked', 'true');
       await expect(emoji).toHaveText(emojiOptions[0].text!);
@@ -138,7 +146,7 @@ for (const platform of ['react', 'vue3', 'native']) {
       await expect(firstEnabled).toHaveAttribute('aria-checked', 'false');
       await expect(firstEnabled.locator('svg')).toHaveCount(0);
       await ringUses(page, firstEnabled, 'focus-ring');
-      const selectionColor = await roleColor(page, 'text');
+      const selectionColor = await roleColor(page, 'brand');
       await expect.poll(() => firstEnabled.evaluate(element => getComputedStyle(element).boxShadow)).not.toContain(selectionColor);
       await log(page);
     });
@@ -213,6 +221,49 @@ for (const platform of ['react', 'vue3', 'native']) {
       await control.click();
       await expect(control).toHaveAttribute('aria-expanded', 'false');
       await log(page, 0, null, 2);
+    });
+
+    test('square shape uses size radius', async ({ page }) => {
+      const square = group(page, 'square', groupLabels.square);
+      await expect(square.getByRole('radio')).toHaveCount(3);
+      for (const cell of await boxes(square)) {
+        expect(cell.width).toBe(32);
+        expect(cell.radius).toBe(8);
+      }
+    });
+
+    test('image fills and shows selection by ring only', async ({ page }) => {
+      const items = radios(page, 'image');
+      const selected = items.first();
+      await expect(selected).toHaveAttribute('aria-checked', 'true');
+      await expect(selected).toHaveAccessibleName(imageOptions[0].label);
+      await expect(selected.locator('svg')).toHaveCount(0);
+      await ringUses(page, selected, 'brand');
+      const fill = await selected.evaluate(element => {
+        const box = element.getBoundingClientRect();
+        const image = [...element.querySelectorAll('img, [style*="background-image"]')]
+          .map(node => node.getBoundingClientRect()).find(rect => rect.width > 0);
+        return image && { width: image.width / box.width, height: image.height / box.height };
+      });
+      expect(fill).toEqual({ width: 1, height: 1 });
+    });
+
+    test('filled add has no outline and a fill', async ({ page }) => {
+      const control = add(group(page, 'square'));
+      const look = await control.evaluate(element => {
+        const nodes = [element, ...element.querySelectorAll('*')].map(node => getComputedStyle(node));
+        return {
+          borders: nodes.map(style => parseFloat(style.borderTopWidth) || 0).reduce((a, b) => Math.max(a, b), 0),
+          filled: nodes.some(style => style.backgroundColor !== 'rgba(0, 0, 0, 0)' && style.backgroundColor !== 'transparent'),
+        };
+      });
+      expect(look).toEqual({ borders: 0, filled: true });
+    });
+
+    test('add shows hover ring', async ({ page }) => {
+      const control = add(group(page, 'emoji'));
+      await control.hover();
+      await ringUses(page, control, 'border-strong');
     });
 
     test('uncontrolled uses defaultValue and updates on selection', async ({ page }) => {

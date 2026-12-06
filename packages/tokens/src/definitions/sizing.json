@@ -349,7 +349,12 @@
       "rowGap": { "$ref": "dimension.value10" },
       "ringWidth": { "$ref": "extensions.colorPicker.ringWidth" },
       "ringGap": { "$ref": "extensions.colorPicker.ringGap" },
-      "addBorderWidth": { "$ref": "border.controlWidth" }
+      "addBorderWidth": { "$ref": "border.controlWidth" },
+      "squareRadius": {
+        "sm": { "$ref": "radius.radius8" },
+        "md": { "$ref": "radius.radius10" },
+        "lg": { "$ref": "radius.radius12" }
+      }
     },
     "calendar": {
       "width": 312,

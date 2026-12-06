@@ -773,6 +773,7 @@
       "defaultValue",
       "ariaLabel",
       "size",
+      "shape",
       "columns",
       "disabled",
       "add"
@@ -784,6 +785,7 @@
       "defaultValue",
       "ariaLabel",
       "size",
+      "shape",
       "columns",
       "disabled",
       "add",
@@ -798,6 +800,7 @@
       "defaultValue",
       "ariaLabel",
       "size",
+      "shape",
       "columns",
       "disabled",
       "add"

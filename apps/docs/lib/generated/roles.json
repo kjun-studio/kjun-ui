@@ -24,6 +24,7 @@
       "packages/tokens/src/motion.css",
       "packages/tokens/src/navigation.css",
       "packages/tokens/src/steps.css",
+      "packages/tokens/src/swatch-group.css",
       "packages/tokens/src/table.css",
       "packages/tokens/src/web.css",
       "packages/vue3/src/actions.tsx",
@@ -48,6 +49,7 @@
       "packages/native/src/range-input.tsx",
       "packages/native/src/select-options.tsx",
       "packages/native/src/steps.tsx",
+      "packages/native/src/swatch-group.tsx",
       "packages/native/src/table-toolbar.tsx",
       "packages/native/src/tabs.tsx"
     ]

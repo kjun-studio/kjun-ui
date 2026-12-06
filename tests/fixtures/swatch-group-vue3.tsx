@@ -3,7 +3,7 @@ import { KjunProvider, KjunSwatchGroup } from '@kjun-ui/vue3';
 import { applyDemoColors } from '../../shared/demo-colors';
 import {
   addLabel, addPanelId, allDisabledOptions, customChangedColor, customOption, emojiOptions, groupLabels,
-  initialSwatchLog, inkBackground, inkOptions, longTextOptions, noMatchOptions, paletteOptions, wrapOptions, wrapWidth,
+  imageOptions, initialSwatchLog, inkBackground, inkOptions, longTextOptions, noMatchOptions, paletteOptions, wrapOptions, wrapWidth,
 } from './swatch-group-values';
 
 applyDemoColors('default');
@@ -35,7 +35,7 @@ createApp(() => {
   return (
     <KjunProvider>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', padding: '16px' }}>
-        <div data-testid="palette" style={{ width: wrapWidth + 'px' }}>
+        <div data-testid="palette" style={{ width: wrapWidth + 'px', display: 'flow-root' }}>
           <KjunSwatchGroup ariaLabel={groupLabels.palette} options={paletteOptions} columns={5} {...bind('palette')} />
         </div>
         <div data-testid="wrap" style={{ width: wrapWidth + 'px' }}>
@@ -66,6 +66,12 @@ createApp(() => {
         </div>
         <div data-testid="uncontrolled">
           <KjunSwatchGroup ariaLabel={groupLabels.uncontrolled} options={paletteOptions.slice(0, 2)} defaultValue={paletteOptions[0].value} onUpdate:modelValue={record} />
+        </div>
+        <div data-testid="square">
+          <KjunSwatchGroup ariaLabel={groupLabels.square} options={paletteOptions.slice(0, 3)} size="sm" shape="square" defaultValue={paletteOptions[0].value} add={{ ...add, variant: 'filled' as const }} onAdd={recordAdd} />
+        </div>
+        <div data-testid="image">
+          <KjunSwatchGroup ariaLabel={groupLabels.image} options={imageOptions} defaultValue={imageOptions[0].value} />
         </div>
         <output data-testid="log">{JSON.stringify(log)}</output>
       </div>
