@@ -65,10 +65,9 @@ export const KjunSwatchGroup = defineComponent({
         }, child ? [child] : null);
       });
       if (add) {
-        const addDisabled = disabled || (options.length > 0 && options.every(option => option.disabled));
         buttons.push(
           <button type="button" class="kjun-swatch-add" aria-label={add.label} aria-expanded={add.expanded}
-            aria-controls={add.controls} disabled={addDisabled} onClick={() => { if (!addDisabled) emit("add"); }}>
+            aria-controls={add.controls} disabled={disabled} onClick={() => { if (!disabled) emit("add"); }}>
             <KjunIcon name={add.icon ?? "plus"} size={iconSize} />
           </button>,
         );

@@ -7,7 +7,7 @@ import { latestRun, resultFor, verificationHref, apiAnchor } from '../shared/acc
 const defs = definitions();
 const [catalog, api, navigation] = await Promise.all(['shared/component-catalog.json', 'apps/docs/lib/generated/api-reference.json', 'shared/docs-navigation.json'].map(json));
 
-test('all 102 public components and feedback have explicit platform/item/check/API mappings', () => {
+test('all 103 targets, including public components and feedback, have explicit platform/item/check/API mappings', () => {
   assert.equal(targets.length, 103); assert.equal(defs.length, 927);
   validateDefinitions(defs, catalog, api, navigation);
   for (const def of defs) {

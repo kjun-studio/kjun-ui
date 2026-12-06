@@ -6,6 +6,6 @@ import { SwatchGroupCases } from './swatch-group-cases';
 applyDemoColors('default');
 createRoot(document.getElementById('root')!).render(
   <K.KjunProvider colors={demoPalettes.default} domainColors={demoDomainPalettes.default} fontFamily={demoFont}>
-    <SwatchGroupCases K={K} native />
+    <SwatchGroupCases K={K} />
   </K.KjunProvider>,
 );

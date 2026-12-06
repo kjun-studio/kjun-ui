@@ -40,7 +40,6 @@ export function KjunSwatchGroup({
   const size = swatchSize(declaredSize);
   const iconSize = tokens.extensions.swatchGroup.iconSize[size];
   const grid = swatchColumnBasis(columns) !== undefined;
-  const addDisabled = disabled || (options.length > 0 && options.every(option => option.disabled));
   const group = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -75,7 +74,7 @@ export function KjunSwatchGroup({
       })}
       {add && (
         <button type="button" className="kjun-swatch-add" aria-label={add.label} aria-expanded={add.expanded}
-          aria-controls={add.controls} disabled={addDisabled} onClick={add.onPress}>
+          aria-controls={add.controls} disabled={disabled} onClick={add.onPress}>
           <KjunIcon name={add.icon ?? "plus"} size={iconSize} />
         </button>
       )}

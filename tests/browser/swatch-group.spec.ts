@@ -136,7 +136,10 @@ for (const platform of ['react', 'vue3', 'native']) {
       const firstEnabled = radios(page, 'no-match').nth(1);
       await expect(firstEnabled).toBeFocused();
       await expect(firstEnabled).toHaveAttribute('aria-checked', 'false');
+      await expect(firstEnabled.locator('svg')).toHaveCount(0);
       await ringUses(page, firstEnabled, 'focus-ring');
+      const selectionColor = await roleColor(page, 'text');
+      await expect.poll(() => firstEnabled.evaluate(element => getComputedStyle(element).boxShadow)).not.toContain(selectionColor);
       await log(page);
     });
 
@@ -146,11 +149,12 @@ for (const platform of ['react', 'vue3', 'native']) {
       await expect(custom.getByRole('radio')).toHaveCount(2);
       await update.click();
       const selected = custom.getByRole('radio', { name: customOption.label, checked: true });
-      await expect(selected).toHaveCSS('background-color', 'rgb(34, 68, 102)');
+      const swatchFill = platform === 'native' ? selected.locator(':scope > div') : selected;
+      await expect(swatchFill).toHaveCSS('background-color', 'rgb(34, 68, 102)');
       await expect(custom.locator(':scope > :nth-last-child(2)')).toHaveAccessibleName(customOption.label);
       await expect(custom.locator(':scope > :last-child')).toHaveAccessibleName(addLabel);
       await update.click();
-      await expect(selected).toHaveCSS('background-color', 'rgb(170, 51, 102)');
+      await expect(swatchFill).toHaveCSS('background-color', 'rgb(170, 51, 102)');
       await expect(custom.locator(':scope > :last-child')).toHaveAccessibleName(addLabel);
       await log(page);
     });
@@ -169,18 +173,22 @@ for (const platform of ['react', 'vue3', 'native']) {
       }
     });
 
-    test('disabled group', async ({ page }) => {
+    test('disabled group and options', async ({ page }) => {
       const disabled = group(page, 'disabled', groupLabels.disabled);
+      const allDisabled = group(page, 'disabled', groupLabels.allDisabled);
       await expect(disabled).toHaveAttribute('aria-disabled', 'true');
-      for (const container of [disabled, group(page, 'disabled', groupLabels.allDisabled)]) {
-        for (const item of [...await container.getByRole('radio').all(), add(container)]) {
-          await expect(item).toBeDisabled();
-          const box = (await item.boundingBox())!;
-          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-        }
-        await expect(container.getByRole('radio', { checked: true })).toHaveCount(0);
+      for (const item of [...await disabled.getByRole('radio').all(), add(disabled), ...await allDisabled.getByRole('radio').all()]) {
+        await expect(item).toBeDisabled();
+        const box = (await item.boundingBox())!;
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       }
+      await expect(disabled.getByRole('radio', { checked: true })).toHaveCount(0);
+      await expect(allDisabled.getByRole('radio', { checked: true })).toHaveCount(0);
       await log(page);
+      const enabledAdd = add(allDisabled);
+      await expect(enabledAdd).toBeEnabled();
+      await enabledAdd.click();
+      await log(page, 0, null, 1);
     });
 
     test('long text stays inside', async ({ page }) => {
@@ -199,7 +207,7 @@ for (const platform of ['react', 'vue3', 'native']) {
       const control = add(group(page, 'wrap'));
       await expect(control).toHaveAccessibleName(addLabel);
       await expect(control).toHaveAttribute('aria-expanded', 'false');
-      if (platform !== 'native') await expect(control).toHaveAttribute('aria-controls', addPanelId);
+      await expect(control).toHaveAttribute('aria-controls', addPanelId);
       await control.click();
       await expect(control).toHaveAttribute('aria-expanded', 'true');
       await control.click();

@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { readbackAliases } from './token-aliases.mjs';
 
 
-// These contracts describe platform distinctions and components whose consumers are still pending.
+// These values describe an actual platform distinction, not missing wiring.
 export const platformSpecific = {
   'table.columnWidth': { excludes: ['react', 'vue3'], reason: 'Native numeric column fallback; HTML tables use content layout and explicit column widths.' },
   'extensions.chip.nativeRemoveSize': { excludes: ['react', 'vue3'], reason: 'Native removal touch target; Web consumes removeSize.' },
@@ -25,13 +25,6 @@ export const platformSpecific = {
     excludes: ['native'], reason: 'Base badge role for the Web CSS fallback and the per-size radii/gaps/dotSizes aliases; Native reads the per-size roles.',
   }])),
   'extensions.colorPicker.channelGap': { excludes: ['native'], reason: 'Mouse spacing between the hue and opacity tracks; Native is touch and spreads them by touchChannelGap, like Web under a coarse pointer.' },
-  ...Object.fromEntries([
-    ...['size', 'iconSize', 'textSize'].flatMap(role => ['sm', 'md', 'lg'].map(size => role + '.' + size)),
-    'gap', 'rowGap', 'ringWidth', 'ringGap', 'addBorderWidth',
-  ].map(role => ['extensions.swatchGroup.' + role, {
-    excludes: ['react', 'vue3', 'native'], untilComponent: 'KjunSwatchGroup',
-    reason: 'Shared SwatchGroup token declared before the platform component is implemented.',
-  }])),
   'extensions.calendar.radius': { excludes: ['native'], reason: 'Native calendars open in the shared FloatingPanel, which keeps its own field-popup radius.' },
   'extensions.calendar.longPressSlop': { excludes: ['native'], reason: 'Web pointer tracking cancels a touch hold past this distance; Native uses Pressable onLongPress, which applies the platform movement allowance, and a claimed swipe ends the press.' },
   ...Object.fromEntries(['identityWidth', 'identityHeight'].map(key => ['extensions.skeleton.' + key, {
@@ -152,12 +145,7 @@ export async function auditTokenConsumption(root) {
   const kebab = value => value.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
   const report = { componentRoles: leaves.filter(p => /^(?:button|modal|input|table|card|extensions)\./.test(p) && !readbackAliases[p]).length, readbackAliases: Object.keys(readbackAliases).length, platforms: {} };
   for (const platform of ['react', 'vue3', 'native']) {
-    const platformPath = 'packages/' + platform + '/';
-    const selected = files.filter(({ file }) => file.startsWith('shared/') || file.startsWith(platformPath) || platform !== 'native' && (file.startsWith('packages/tokens/')));
-    const platformScripts = selected.filter(({ file }) => file.startsWith(platformPath)).map(({ script }) => script).join('\n');
-    const exclusions = new Map(Object.entries(platformSpecific)
-      .filter(([, rule]) => rule.excludes.includes(platform) && (!rule.untilComponent || !platformScripts.includes(rule.untilComponent)))
-      .map(([path, rule]) => [path, rule.reason]));
+    const selected = files.filter(({ file }) => file.startsWith('shared/') || file.startsWith('packages/' + platform + '/') || platform !== 'native' && (file.startsWith('packages/tokens/')));
     const reads = selected.flatMap(f => f.reads).map(p => new RegExp('^' + p.split('.').map(x => x === '*' ? '[^.]+' : x).join('\\.') + '(?:\\.|$)'));
     const ownSource = selected.filter(f => !f.file.startsWith('packages/tokens/')).map(f => f.source).join('\n');
     // Shipping shared CSS does not establish a connection; a platform must use the rule's classes.
@@ -166,7 +154,7 @@ export async function auditTokenConsumption(root) {
     const dynamicCss = [...text.matchAll(/var\((--[\w-]*(?:\$\{[^}]+\}[\w-]*)+)/g)].map(m => new RegExp('^' + m[1].replace(/\$\{[^}]+\}/g, '[\\w-]+') + '$'));
     const missing = leaves.filter(path => {
       if (!/^(?:button|modal|input|table|card|extensions)\./.test(path)) return false;
-      if (readbackAliases[path] || exclusions.has(path)) return false;
+      if (readbackAliases[path] || platformSpecific[path]?.excludes.includes(platform)) return false;
       const css = path.startsWith('extensions.') ? '--_kjun-extension-' + kebab(path.slice(11).replaceAll('.', '-')) : '--_kjun-geometry-' + kebab(path.replaceAll('.', '-'));
       return !reads.some(r => r.test(path)) && !(platform !== 'native' && (text.includes('var(' + css) || dynamicCss.some(r => r.test(css))));
     });
@@ -175,7 +163,7 @@ export async function auditTokenConsumption(root) {
       const value = path.split('.').reduce((node, key) => key === '*' ? node?.[Object.keys(node ?? {})[0]] : node?.[key], tokens);
       return value && typeof value === 'object';
     }).map(path => ({ file, path })));
-    report.platforms[platform] = { missing, objectReferences, exclusions: Array.from(exclusions, ([path, reason]) => ({ path, reason })) };
+    report.platforms[platform] = { missing, objectReferences, exclusions: Object.entries(platformSpecific).filter(([, rule]) => rule.excludes.includes(platform)).map(([path, rule]) => ({ path, reason: rule.reason })) };
   }
   return report;
 }

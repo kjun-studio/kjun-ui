@@ -8,9 +8,8 @@ import {
 type FixtureGroupProps = Omit<KjunSwatchGroupProps, 'id' | 'className' | 'style'>;
 
 // The Vue 3 fixture uses the same section IDs, option data and log format.
-export function SwatchGroupCases({ K, native = false }: {
+export function SwatchGroupCases({ K }: {
   K: { KjunSwatchGroup: ComponentType<FixtureGroupProps> };
-  native?: boolean;
 }) {
   const { KjunSwatchGroup } = K;
   const [values, setValues] = useState({
@@ -37,7 +36,7 @@ export function SwatchGroupCases({ K, native = false }: {
       </div>
       <div data-testid="wrap" style={{ width: wrapWidth }}>
         <KjunSwatchGroup ariaLabel={groupLabels.wrap} options={wrapOptions} value={values.wrap} onValueChange={pick('wrap')}
-          add={{ ...add, expanded, controls: native ? undefined : addPanelId, onPress: () => { add.onPress(); setExpanded(value => !value); } }} />
+          add={{ ...add, expanded, controls: addPanelId, onPress: () => { add.onPress(); setExpanded(value => !value); } }} />
         <div id={addPanelId} hidden={!expanded}>색 추가 패널</div>
       </div>
       <div data-testid="emoji">
