@@ -60,6 +60,21 @@
 }
 .kjun-button[data-variant="link"]:is(:hover, [data-focus-visible], :focus-visible):not(:disabled, [aria-busy="true"]) { text-decoration-thickness: var(--_kjun-geometry-dimension-value2); }
 .kjun-button[data-variant="link"]:active:not(:disabled, [aria-busy="true"]) { color: var(--_kjun-button-link-active, var(--_kjun-color-brand-active)); }
+/* A neutral text action for secondary steps ("비밀번호 찾기"): text-secondary ink, no underline until hover or focus. */
+.kjun-button[data-variant="text"] {
+  background: transparent; color: var(--_kjun-button-link, var(--_kjun-color-text-secondary));
+  text-decoration: none; text-decoration-thickness: var(--_kjun-geometry-dimension-value2);
+  text-underline-offset: var(--_kjun-geometry-dimension-value2);
+}
+.kjun-button[data-variant="text"]:is(:hover, [data-focus-visible], :focus-visible, :active):not(:disabled, [aria-busy="true"]) {
+  color: var(--_kjun-button-link, var(--_kjun-color-text)); text-decoration-line: underline;
+}
+/* inline: a link or text action inside running text takes the paragraph's size and line height and flows with it. */
+.kjun-button[data-inline] {
+  display: inline; height: auto; min-height: 0; min-width: 0; padding: 0; border-radius: 0;
+  font-size: inherit; line-height: inherit; vertical-align: baseline; white-space: normal;
+}
+.kjun-button[data-inline] > .kjun-button-label { display: inline; }
 .kjun-button[data-variant="ghost"],
 .kjun-button[data-variant="danger-ghost"] {
   background: transparent;
@@ -109,12 +124,12 @@
   background: var(--_kjun-color-button-secondary);
   color: var(--_kjun-color-text-disabled);
 }
-.kjun-button[data-disabled="true"]:is([data-variant="ghost"], [data-variant="danger-ghost"], [data-variant="link"]) {
+.kjun-button[data-disabled="true"]:is([data-variant="ghost"], [data-variant="danger-ghost"], [data-variant="link"], [data-variant="text"]) {
   background: transparent;
 }
 /* Bare ghost actions read only by their ink, so disabled ones also take the disabled opacity to sit clearly apart
    from an enabled ghost (text-secondary ink). */
-.kjun-button[data-disabled="true"]:is([data-variant="ghost"], [data-variant="danger-ghost"]) {
+.kjun-button[data-disabled="true"]:is([data-variant="ghost"], [data-variant="danger-ghost"], [data-variant="text"]) {
   opacity: var(--_kjun-state-opacity-disabled);
 }
 .kjun-button-label { display: inline-flex; align-items: center; }
@@ -499,6 +514,9 @@ fieldset.kjun-form-group { border: 0; padding: 0; margin-inline: 0; margin-top: 
   .kjun-button[data-variant="ghost"]:hover:not(:disabled, [aria-busy="true"]):not(:active),
   .kjun-button[data-variant="danger-ghost"]:hover:not(:disabled, [aria-busy="true"]):not(:active) {
     background: transparent;
+  }
+  .kjun-button[data-variant="text"]:hover:not(:disabled, [aria-busy="true"]):not(:active, :focus-visible, [data-focus-visible]) {
+    color: var(--_kjun-button-link, var(--_kjun-color-text-secondary)); text-decoration-line: none;
   }
   .kjun-button[data-variant="danger"]:hover:not(:disabled, [aria-busy="true"]):not(:active) {
     background: var(--_kjun-color-danger);

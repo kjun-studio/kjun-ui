@@ -77,7 +77,11 @@ export interface KjunButtonProps
   suffixIconFilled?: boolean;
   ariaLabel?: string;
   spinOnLoading?: boolean;
+  /** For link and text actions inside running text: the action takes the paragraph's font size and line height and
+   * flows on its line. Other variants ignore it. */
+  inline?: boolean;
 }
+const roundLabelStyle = { display: "block", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" } as const;
 export const KjunButton = forwardRef<HTMLButtonElement, KjunButtonProps>(
   function KjunButton(
     props,
@@ -104,6 +108,7 @@ export const KjunButton = forwardRef<HTMLButtonElement, KjunButtonProps>(
       onClick,
       type = "button",
       wrap: ownWrap = false,
+      inline: ownInline = false,
       ...rest
     } = props;
     // Card header actions wrap long labels, like a button given wrap.
@@ -120,7 +125,9 @@ export const KjunButton = forwardRef<HTMLButtonElement, KjunButtonProps>(
     const prefixIcon = prefixNode || !!prefixName, suffixIcon = suffixNode || !!suffixName;
     const iconOnly = !hasContent && !!(prefixIcon || suffixIcon || busy);
     // A circle with a short label alone (a day number, a count) is a round button as wide as its height: no label minimum or inset.
-    const roundLabel = shape === "circle" && hasContent && !prefixIcon && !suffixIcon && !block && variant !== "link";
+    // link and text actions are a bare line of text: no height, inset or radius of their own.
+    const textual = variant === "link" || variant === "text", inline = textual && ownInline;
+    const roundLabel = shape === "circle" && hasContent && !prefixIcon && !suffixIcon && !block && !textual;
     const navigation = useContext(TopNavigationContext);
     const height = Math.max(tokens.button.heights[size], navigation?.controlSize ?? 0);
     const iconSize = navigation?.iconSize ?? tokens.button.iconSizes[size];
@@ -147,6 +154,7 @@ export const KjunButton = forwardRef<HTMLButtonElement, KjunButtonProps>(
         data-size={size}
         data-disabled={disabled}
         data-wrap={wrap || undefined}
+        data-inline={inline || undefined}
         aria-label={ariaLabel || rest["aria-label"]}
         // A loading button stays focusable (a keyboard user keeps their place) and refuses presses itself.
         disabled={disabled}
@@ -159,14 +167,15 @@ export const KjunButton = forwardRef<HTMLButtonElement, KjunButtonProps>(
           // A width set by the caller (fixed square controls) wins over the label minimum.
           minWidth: hasContent && !block && !roundLabel && style?.width == null ? tokens.button.minWidths[size] : undefined,
           padding: iconOnly || roundLabel ? 0 : `0 ${suffixIcon ? iconSide : paddingX}px 0 ${prefixIcon ? iconSide : paddingX}px`,
-          ...typeStyle(tokens.button.typography[size]),
+          // An inline action keeps only the button weight; size and line height come from the paragraph.
+          ...(inline ? { fontWeight: tokens.button.typography[size].fontWeight } : typeStyle(tokens.button.typography[size])),
           borderRadius: pill ? tokens.shape.pill : tokens.button.radii[size],
           gap: hasContent ? tokens.button.contentGaps[size] : 0,
           ...((navigation || wrap) && !roundLabel ? {
             height: 'auto', maxWidth: '100%',
             paddingBlock: Math.max(0, (height - contentHeight) / 2),
           } : {}),
-          ...(variant === "link" ? { height: "auto", minHeight: 0, minWidth: undefined, width: undefined, padding: 0, borderRadius: 0 } : {}),
+          ...(textual ? { height: "auto", minHeight: 0, minWidth: undefined, width: undefined, padding: 0, borderRadius: 0 } : {}),
           ...style,
         }}
         onClick={(e) => {
@@ -184,7 +193,8 @@ export const KjunButton = forwardRef<HTMLButtonElement, KjunButtonProps>(
             size={iconSize}
           />
         ))}
-        <span className="kjun-button-label" style={{ opacity: overlayLoading ? 0 : 1 }}>{children}</span>
+        {/* A round label too long for the circle shortens to an ellipsis inside it, as on Native. */}
+        <span className="kjun-button-label" style={{ opacity: overlayLoading ? 0 : 1, ...(roundLabel ? roundLabelStyle : {}) }}>{children}</span>
         {suffixIcon && (busy && !prefixIcon ? loader : suffixNode ? media(suffix, busy && prefixIcon) : (
           <KjunIcon
             name={suffixName!}

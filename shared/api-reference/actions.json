@@ -14,7 +14,8 @@
       "spinOnLoading",
       "type",
       "wrap",
-      "shape"
+      "shape",
+      "inline"
     ],
     "react": [
       "variant",
@@ -41,7 +42,8 @@
       "onKeyDown",
       "onClick",
       "wrap",
-      "shape"
+      "shape",
+      "inline"
     ],
     "native": [
       "children",
@@ -62,7 +64,8 @@
       "onPress",
       "disabled",
       "wrap",
-      "shape"
+      "shape",
+      "inline"
     ]
   },
   "KjunPressable": {

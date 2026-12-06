@@ -58,7 +58,7 @@ for (const platform of ['react', 'vue3', 'native']) {
   test(`${platform}: all button variants suppress hover and press while disabled or busy`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openFixture(page, platform, '', 'button-design');
-    for (const variant of ['primary', 'secondary', 'ghost', 'danger', 'danger-ghost', 'success', 'warning']) {
+    for (const variant of ['primary', 'secondary', 'ghost', 'danger', 'danger-ghost', 'success', 'warning', 'text']) {
       await configure(page, { variant, disabled: false, loading: false });
       await expect(button(page)).toBeEnabled();
       await page.mouse.move(0, 0);
@@ -101,11 +101,41 @@ for (const platform of ['react', 'vue3', 'native']) {
     }
     // A disabled link stays a bare line of text: no neutral fill behind it. Bare ghost actions also take the disabled
     // opacity, so they sit clearly apart from an enabled ghost.
-    for (const variant of ['primary', 'secondary', 'danger', 'success', 'warning', 'ghost', 'danger-ghost', 'link']) {
+    for (const variant of ['primary', 'secondary', 'danger', 'success', 'warning', 'ghost', 'danger-ghost', 'link', 'text']) {
       await configure(page, { variant, disabled: true, loading: false });
-      await expect(button(page)).toHaveCSS('opacity', variant.includes('ghost') ? '0.5' : '1');
-      await paint(variant.includes('ghost') || variant === 'link' ? 'rgba(0, 0, 0, 0)' : 'rgb(216, 224, 232)');
+      await expect(button(page)).toHaveCSS('opacity', variant.includes('ghost') || variant === 'text' ? '0.5' : '1');
+      await paint(variant.includes('ghost') || variant === 'link' || variant === 'text' ? 'rgba(0, 0, 0, 0)' : 'rgb(216, 224, 232)');
       await expect.poll(() => ink(page)).toBe('rgb(136, 153, 170)');
+    }
+  });
+
+  test(`${platform}: text is a bare neutral action that underlines on hover`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openFixture(page, platform, '', 'button-design');
+    await configure(page, { variant: 'text', disabled: false, loading: false });
+    await page.mouse.move(0, 0);
+    const look = () => button(page).evaluate(el => {
+      const label = el.querySelector('span, [dir="auto"]') || el, box = el.getBoundingClientRect();
+      return { height: Math.round(box.height), color: getComputedStyle(label).color,
+        underline: [el, label].some(node => getComputedStyle(node).textDecorationLine.includes('underline')) };
+    });
+    // appColors: text-secondary #445566 at rest, text #0B1723 on hover; one 20px text line, no button height.
+    await expect.poll(look).toEqual({ height: 20, color: 'rgb(68, 85, 102)', underline: false });
+    await button(page).hover();
+    await expect.poll(look).toEqual({ height: 20, color: 'rgb(11, 23, 35)', underline: true });
+  });
+
+  test(`${platform}: inline link and text take the paragraph's size and line height`, async ({ page }) => {
+    await openFixture(page, platform, '', 'button-design');
+    const actions = page.getByTestId('inline').getByRole('button');
+    await expect(actions).toHaveCount(2);
+    for (const name of ['환불 정책', '나중에']) {
+      const action = page.getByTestId('inline').getByRole('button', { name });
+      const type = await action.evaluate(el => {
+        const label = el.querySelector('span') || el, style = getComputedStyle(label);
+        return { size: style.fontSize, line: style.lineHeight };
+      });
+      expect(type).toEqual({ size: '16px', line: '24px' });
     }
   });
 

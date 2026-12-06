@@ -19,9 +19,11 @@ export interface ExampleContext {
   error?: boolean;
   settings?: Record<string, any>;
 }
+// Button heights by size (tokens.button.heights), so a comparison row can give every cell the tallest button's height.
+export const buttonRowHeight = (sizes: string[]) => Math.max(...sizes.map(size => ({ xs: 24, sm: 32, md: 40, lg: 48, xl: 56 } as Record<string, number>)[size] ?? 40));
 export const buttonComparisons: Record<string, { caption: string; label?: string; props?: Record<string, any>; prefixNode?: Record<string, any> }[]> = {
   "크기": ["xs", "sm", "md", "lg", "xl"].map(size => ({ caption: size, label: "저장", props: { size } })),
-  "변형": ["primary", "secondary", "ghost", "danger", "danger-ghost", "success", "warning", "link"].map(variant => ({ caption: variant, label: variant.includes("danger") ? "삭제" : variant === "link" ? "자세히 보기" : "계속하기", props: { variant } })),
+  "변형": ["primary", "secondary", "ghost", "danger", "danger-ghost", "success", "warning", "link", "text"].map(variant => ({ caption: variant, label: variant.includes("danger") ? "삭제" : variant === "link" ? "자세히 보기" : variant === "text" ? "비밀번호 찾기" : "계속하기", props: { variant } })),
   "라벨·아이콘": [
     { caption: "짧은 문구", label: "저장" }, { caption: "한글", label: "변경 사항 저장" },
     { caption: "영문", label: "Save changes" },

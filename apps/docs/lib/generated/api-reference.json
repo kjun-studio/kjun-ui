@@ -28889,11 +28889,11 @@
         "props": [
           {
             "name": "variant",
-            "type": "\"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\"",
+            "type": "\"text\" | \"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\"",
             "required": false,
             "default": "\"primary\"",
             "description": "",
-            "summary": "시각적 강조 방식을 선택합니다. 허용값은 타입을 따릅니다.",
+            "summary": "행동의 중요도와 의미입니다. primary·secondary·ghost·danger·danger-ghost·success·warning은 높이와 채움이 있는 버튼, link와 text는 높이·여백 없이 글자만 있는 행동입니다. link는 brand 색에 늘 밑줄이 있고, text는 text-secondary 색이며 hover·포커스·누르는 동안에만 밑줄과 text 색이 됩니다. text는 \"비밀번호 찾기\"처럼 brand 색이 필요 없는 보조 행동에 씁니다.",
             "source": "packages/vue3/src/button.tsx"
           },
           {
@@ -29005,6 +29005,15 @@
             "source": "packages/vue3/src/button.tsx"
           },
           {
+            "name": "inline",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "For link and text actions inside running text: the action takes the paragraph's font size and line height and\nflows on its line. Other variants ignore it.",
+            "summary": "link·text를 본문 문장 안에 둘 때 씁니다. 글자 크기와 줄 높이를 둘러싼 문단에서 받고, 굵기만 버튼 값을 씁니다. 웹은 문장의 기준선에 맞춰 한 덩어리로 놓이고(긴 글자는 그 안에서 줄바꿈), Native는 부모 Text 안에 넣으면 중첩 Text로 그립니다. 다른 변형에서는 무시합니다.",
+            "source": "packages/vue3/src/button.tsx"
+          },
+          {
             "name": "type",
             "type": "\"button\" | \"submit\" | \"reset\"",
             "required": false,
@@ -29052,11 +29061,11 @@
         "props": [
           {
             "name": "variant",
-            "type": "\"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\" | undefined",
+            "type": "\"text\" | \"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\" | undefined",
             "required": false,
             "default": "\"primary\"",
             "description": "",
-            "summary": "시각적 강조 방식을 선택합니다. 허용값은 타입을 따릅니다.",
+            "summary": "행동의 중요도와 의미입니다. primary·secondary·ghost·danger·danger-ghost·success·warning은 높이와 채움이 있는 버튼, link와 text는 높이·여백 없이 글자만 있는 행동입니다. link는 brand 색에 늘 밑줄이 있고, text는 text-secondary 색이며 hover·포커스·누르는 동안에만 밑줄과 text 색이 됩니다. text는 \"비밀번호 찾기\"처럼 brand 색이 필요 없는 보조 행동에 씁니다.",
             "source": "packages/react/src/button.tsx"
           },
           {
@@ -29177,6 +29186,15 @@
             "source": "packages/react/src/button.tsx"
           },
           {
+            "name": "inline",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "false",
+            "description": "For link and text actions inside running text: the action takes the paragraph's font size and line height and\nflows on its line. Other variants ignore it.",
+            "summary": "link·text를 본문 문장 안에 둘 때 씁니다. 글자 크기와 줄 높이를 둘러싼 문단에서 받고, 굵기만 버튼 값을 씁니다. 웹은 문장의 기준선에 맞춰 한 덩어리로 놓이고(긴 글자는 그 안에서 줄바꿈), Native는 부모 Text 안에 넣으면 중첩 Text로 그립니다. 다른 변형에서는 무시합니다.",
+            "source": "packages/react/src/button.tsx"
+          },
+          {
             "name": "type",
             "type": "\"submit\" | \"reset\" | \"button\" | undefined",
             "required": false,
@@ -29294,11 +29312,11 @@
           },
           {
             "name": "variant",
-            "type": "\"secondary\" | \"danger\" | \"success\" | \"warning\" | \"primary\" | \"ghost\" | \"danger-ghost\" | \"link\" | undefined",
+            "type": "\"text\" | \"secondary\" | \"danger\" | \"success\" | \"warning\" | \"primary\" | \"ghost\" | \"danger-ghost\" | \"link\" | undefined",
             "required": false,
             "default": "\"primary\"",
             "description": "",
-            "summary": "시각적 강조 방식을 선택합니다. 허용값은 타입을 따릅니다.",
+            "summary": "행동의 중요도와 의미입니다. primary·secondary·ghost·danger·danger-ghost·success·warning은 높이와 채움이 있는 버튼, link와 text는 높이·여백 없이 글자만 있는 행동입니다. link는 brand 색에 늘 밑줄이 있고, text는 text-secondary 색이며 hover·포커스·누르는 동안에만 밑줄과 text 색이 됩니다. text는 \"비밀번호 찾기\"처럼 brand 색이 필요 없는 보조 행동에 씁니다.",
             "source": "packages/native/src/button.tsx"
           },
           {
@@ -29416,6 +29434,15 @@
             "default": "refresh 아이콘이면 true",
             "description": "",
             "summary": "로딩 중 앞 아이콘 회전 여부입니다. 생략하면 prefixIcon이 refresh인지에 따라 결정합니다.",
+            "source": "packages/native/src/button.tsx"
+          },
+          {
+            "name": "inline",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "false",
+            "description": "For link and text actions inside running text: placed inside a parent Text, the action is a nested Text that takes\nthe paragraph's font size and line height and flows on its line. Other variants ignore it.",
+            "summary": "link·text를 본문 문장 안에 둘 때 씁니다. 글자 크기와 줄 높이를 둘러싼 문단에서 받고, 굵기만 버튼 값을 씁니다. 웹은 문장의 기준선에 맞춰 한 덩어리로 놓이고(긴 글자는 그 안에서 줄바꿈), Native는 부모 Text 안에 넣으면 중첩 Text로 그립니다. 다른 변형에서는 무시합니다.",
             "source": "packages/native/src/button.tsx"
           },
           {
@@ -32458,7 +32485,7 @@
           },
           {
             "name": "variant",
-            "type": "\"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\"",
+            "type": "\"text\" | \"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\"",
             "required": false,
             "default": "secondary",
             "description": "",
@@ -32599,7 +32626,7 @@
           },
           {
             "name": "variant",
-            "type": "\"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\" | undefined",
+            "type": "\"text\" | \"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\" | undefined",
             "required": false,
             "default": "secondary",
             "description": "",
@@ -32814,7 +32841,7 @@
           },
           {
             "name": "variant",
-            "type": "\"secondary\" | \"danger\" | \"success\" | \"warning\" | \"primary\" | \"ghost\" | \"danger-ghost\" | \"link\" | undefined",
+            "type": "\"text\" | \"secondary\" | \"danger\" | \"success\" | \"warning\" | \"primary\" | \"ghost\" | \"danger-ghost\" | \"link\" | undefined",
             "required": false,
             "default": "secondary",
             "description": "",
@@ -33031,7 +33058,7 @@
           },
           {
             "name": "variant",
-            "type": "\"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\"",
+            "type": "\"text\" | \"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\"",
             "required": false,
             "default": "\"ghost\"",
             "description": "",
@@ -33336,7 +33363,7 @@
           },
           {
             "name": "variant",
-            "type": "\"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\" | undefined",
+            "type": "\"text\" | \"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\" | undefined",
             "required": false,
             "default": "\"ghost\"",
             "description": "",
@@ -33542,7 +33569,7 @@
           },
           {
             "name": "variant",
-            "type": "\"secondary\" | \"danger\" | \"success\" | \"warning\" | \"primary\" | \"ghost\" | \"danger-ghost\" | \"link\" | undefined",
+            "type": "\"text\" | \"secondary\" | \"danger\" | \"success\" | \"warning\" | \"primary\" | \"ghost\" | \"danger-ghost\" | \"link\" | undefined",
             "required": false,
             "default": "\"ghost\"",
             "description": "",

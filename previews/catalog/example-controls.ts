@@ -1,5 +1,6 @@
 import {
   buttonComparisons,
+  buttonRowHeight,
   formActionsComparisons,
   formActionsFill,
   inputComparisons,
@@ -41,17 +42,18 @@ export function renderControlExample(name: string, tools: ExampleTools): any {
   switch (name) {
     case "KjunButton": {
       const cases = buttonComparisons[String(settings.comparison)];
-      if (cases) return h("Group", {}, cases.map(item => h("Stack", {}, [
+      // Captions share one line; each button sits centred in a row as tall as the row's tallest button.
+      if (cases) return h("Group", { style: { alignItems: "flex-start" } }, cases.map(item => h("Stack", {}, [
         h("Text", { "data-caption": "" }, item.caption),
-        h("Group", {}, [h(name, { size: settings.size, variant: settings.variant, disabled, loading,
+        h("Group", { style: { minHeight: buttonRowHeight(cases.map(other => other.props?.size ?? settings.size)), flexDirection: "column", justifyContent: "center", alignItems: "flex-start" } }, [h(name, { size: settings.size, variant: settings.variant, disabled, loading,
           ...item.props, ...action(() => set("count", get("count", 0) + 1)),
         }, item.label, item.prefixNode ? { prefix: h("KjunIcon", item.prefixNode) } : {})]),
       ])));
       return h("Stack", {}, [h("Group", {}, [h(name, {
-        size: settings.size, variant: settings.variant, disabled, loading,
+        size: settings.size, variant: settings.variant, shape: settings.shape, disabled, loading,
         block: settings.block, ...(settings.iconOnly ? { prefixIcon: "plus", ariaLabel: "항목 추가" } : {}),
         ...action(() => set("count", get("count", 0) + 1)),
-      }, settings.iconOnly ? undefined : "계속하기")]),
+      }, settings.iconOnly ? undefined : settings.shape === "circle" ? "7" : "계속하기")]),
       h("Text", {}, get("count", 0) ? get("count", 0) + "번 실행했습니다" : "버튼을 눌러보세요")]);
     }
     case "KjunIcon":

@@ -14,7 +14,7 @@ export const componentGuides = {
     rows: [
       [
         'variant',
-        'primary | secondary | ghost | danger | danger-ghost | success | warning',
+        'primary | secondary | ghost | danger | danger-ghost | success | warning | link | text',
         'primary',
         '행동의 중요도와 의미',
       ],
@@ -22,6 +22,7 @@ export const componentGuides = {
       ['loading', 'boolean', 'false', '최소 400ms 표시하며 중복 실행 차단'],
       ['disabled', 'boolean', 'false', '실행 차단, 비활성 표현'],
       ['block', 'boolean', 'false', '가용 너비 전체 사용'],
+      ['inline', 'boolean', 'false', 'link·text를 본문 글꼴로 문장 안에 배치'],
       ['prefixIcon / suffixIcon', 'string', '—', '앞·뒤 아이콘 이름'],
       ['ariaLabel', 'string', '—', '아이콘 전용 버튼의 접근성 이름'],
       ['spinOnLoading', 'boolean', '자동', 'refresh 아이콘의 로딩 회전 여부'],

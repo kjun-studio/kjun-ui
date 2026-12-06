@@ -157,6 +157,9 @@ export interface KjunButtonProps
   suffixIconFilled?: boolean;
   ariaLabel?: string;
   spinOnLoading?: boolean;
+  /** For link and text actions inside running text: placed inside a parent Text, the action is a nested Text that takes
+   * the paragraph's font size and line height and flows on its line. Other variants ignore it. */
+  inline?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 /**
@@ -182,6 +185,7 @@ export function KjunButton(input: KjunButtonProps) {
   suffixIconFilled,
   ariaLabel,
   spinOnLoading,
+  inline: ownInline = false,
   style,
   onPress,
   ...rest
@@ -211,12 +215,14 @@ export function KjunButton(input: KjunButtonProps) {
   const prefixIcon = prefixNode || !!prefixName, suffixIcon = suffixNode || !!suffixName;
   const iconOnly = !hasContent && !!(prefixIcon || suffixIcon || busy);
   // A circle with a short label alone (a day number, a count) is a round button as wide as its height: no label minimum or inset.
-  const roundLabel = shape === "circle" && hasContent && !prefixIcon && !suffixIcon && !block && variant !== "link";
+  const link = variant === "link", text = variant === "text";
+  // link and text actions are a bare line of text: no height, inset or radius of their own.
+  const textual = link || text, inline = textual && ownInline;
+  const roundLabel = shape === "circle" && hasContent && !prefixIcon && !suffixIcon && !block && !textual;
   const positive = ["primary", "danger", "success", "warning"].includes(
     variant
   );
-  const link = variant === "link";
-  const ink = link ? brandCard ? c.onBrand : c.brand : variant === "danger-ghost" ? c.danger : variant === "primary" && brandCard ? c.brandActionText : positive
+  const ink = textual && brandCard ? c.onBrand : link ? c.brand : variant === "danger-ghost" ? c.danger : variant === "primary" && brandCard ? c.brandActionText : positive
     ? ({ primary: c.onBrand, danger: c.onDanger, success: c.onSuccess, warning: c.onWarning } as Record<string, typeof c.inverse>)[variant]
     : variant === "secondary"
     ? c.text
@@ -242,8 +248,9 @@ export function KjunButton(input: KjunButtonProps) {
   const paint = (pressed: boolean, hovered: boolean) => {
     const expanded = !disclosure && props.accessibilityState?.expanded;
     // Disabled actions share one neutral paint so no variant reads as a paler tone of itself.
-    if (disabled) return { background: variant === "ghost" || variant === "danger-ghost" || link ? "transparent" : c.buttonSecondary, ink: c.textDisabled };
+    if (disabled) return { background: variant === "ghost" || variant === "danger-ghost" || textual ? "transparent" : c.buttonSecondary, ink: c.textDisabled };
     if (link) return { background: "transparent", ink: brandCard ? c.onBrand : pressed ? c.brandActive : c.brand };
+    if (text) return { background: "transparent", ink: brandCard ? c.onBrand : !busy && (pressed || hovered) ? c.text : c.textSecondary };
     if (busy || (!pressed && !hovered && !expanded)) return { background: base, ink };
     pressed = pressed || !!expanded;
     const background = variant === "primary" ? brandCard ? pressed ? c.brandActionActive : c.brandActionHover : pressed ? c.brandActive : c.brandHover
@@ -257,7 +264,20 @@ export function KjunButton(input: KjunButtonProps) {
     return { background, ink: variant === "ghost" ? c.text : variant === "danger-ghost" && pressed ? c.dangerDark : ink };
   };
   // A link button is only as tall as its text line, so its touch area grows to the 44px minimum around it.
-  const hit = Math.max(0, (tokens.native.minimumTouchTarget - (link ? tokens.button.typography[size].lineHeightPx : height)) / 2);
+  const hit = Math.max(0, (tokens.native.minimumTouchTarget - (textual ? tokens.button.typography[size].lineHeightPx : height)) / 2);
+  if (inline) {
+    // Inside a parent Text the action is a nested Text, so it takes the paragraph's size and line height and wraps with it.
+    const color = paint(false, false).ink;
+    return (
+      <FontText accessibilityRole="button" accessibilityLabel={ariaLabel || props.accessibilityLabel} testID={props.testID}
+        accessibilityState={{ ...props.accessibilityState, disabled: !!disabled || busy, busy }}
+        {...(Platform.OS === "web" ? { "aria-disabled": disabled || busy || undefined } : {})}
+        onPress={disabled || busy ? undefined : event => onPress?.(event as never)} suppressHighlighting
+        style={{ color, fontWeight: tokens.button.typography[size].fontWeight,
+          ...(disabled && text ? { opacity: tokens.states.opacity.disabled } : {}),
+          ...(link ? { textDecorationLine: "underline" as const } : {}) }}>{children}</FontText>
+    );
+  }
   return (
     <Pressable
       {...props}
@@ -304,9 +324,9 @@ export function KjunButton(input: KjunButtonProps) {
               navigation && (prefixIcon || suffixIcon || !hasContent) ? iconSize : 0)) / 2),
             ...(formActions?.stacked ? { width: '100%' as const, alignSelf: 'stretch' as const } : {}),
           } : {}),
-          // Bare ghost actions read only by their ink, so disabled ones also take the disabled opacity, as on the web.
-          ...(disabled && (variant === "ghost" || variant === "danger-ghost") ? { opacity: tokens.states.opacity.disabled } : {}),
-          ...(link ? { height: undefined, minHeight: 0, minWidth: undefined, width: undefined, paddingHorizontal: 0, paddingLeft: 0, paddingRight: 0, borderRadius: 0 } : {}),
+          // Bare ghost and text actions read only by their ink, so disabled ones also take the disabled opacity, as on the web.
+          ...(disabled && (variant === "ghost" || variant === "danger-ghost" || text) ? { opacity: tokens.states.opacity.disabled } : {}),
+          ...(textual ? { height: undefined, minHeight: 0, minWidth: undefined, width: undefined, paddingHorizontal: 0, paddingLeft: 0, paddingRight: 0, borderRadius: 0 } : {}),
         },
         style,
       ]}
@@ -321,7 +341,7 @@ export function KjunButton(input: KjunButtonProps) {
             ...typeStyle(tokens.button.typography[size]),
             color, opacity: overlayLoading ? 0 : 1,
             // A link is underlined at rest, like KjunExternalLink, so it reads as one in body text of the same colour.
-            ...(link ? { textDecorationLine: 'underline' as const } : {}),
+            ...(link || (text && !disabled && !busy && (pressed || hovered)) ? { textDecorationLine: 'underline' as const } : {}),
             ...(multiline || navigation ? { flexShrink: 1, minWidth: 0, textAlign: 'center' as const } : {}),
           }}><ButtonInkContext.Provider value={color}>{children}</ButtonInkContext.Provider></FontText>}
           {!!suffixIcon && <View style={{ opacity: busy && prefixIcon ? 0 : 1 }}>

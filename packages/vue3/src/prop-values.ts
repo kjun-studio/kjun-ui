@@ -33,7 +33,7 @@ export const kjunPropValues = Object.freeze({
     shape: Object.freeze(["circle","default","pill"] as const),
     size: Object.freeze(["xs","sm","md","lg","xl"] as const),
     type: Object.freeze(["button","reset","submit"] as const),
-    variant: Object.freeze(["danger","danger-ghost","ghost","link","primary","secondary","success","warning"] as const),
+    variant: Object.freeze(["danger","danger-ghost","ghost","link","primary","secondary","success","text","warning"] as const),
   }),
   KjunButtonGroup: Object.freeze({
     size: Object.freeze(["xs","sm","md","lg","xl"] as const),
@@ -214,7 +214,7 @@ export const kjunPropValues = Object.freeze({
     placement: Object.freeze(["bottom-end","bottom-start","top-end","top-start"] as const),
     size: Object.freeze(["xs","sm","md","lg","xl"] as const),
     tooltipPlacement: Object.freeze(["bottom","left","right","top"] as const),
-    variant: Object.freeze(["danger","danger-ghost","ghost","link","primary","secondary","success","warning"] as const),
+    variant: Object.freeze(["danger","danger-ghost","ghost","link","primary","secondary","success","text","warning"] as const),
   }),
   KjunModal: Object.freeze({
     confirmVariant: Object.freeze(["danger","primary","success"] as const),
@@ -267,7 +267,7 @@ export const kjunPropValues = Object.freeze({
     shape: Object.freeze(["circle","default","pill"] as const),
     size: Object.freeze(["xs","sm","md","lg","xl"] as const),
     tooltipPlacement: Object.freeze(["bottom","left","right","top"] as const),
-    variant: Object.freeze(["danger","danger-ghost","ghost","link","primary","secondary","success","warning"] as const),
+    variant: Object.freeze(["danger","danger-ghost","ghost","link","primary","secondary","success","text","warning"] as const),
   }),
   KjunScrollFade: Object.freeze({
     direction: Object.freeze(["horizontal","vertical"] as const),

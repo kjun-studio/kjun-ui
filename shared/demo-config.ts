@@ -7,7 +7,7 @@ export interface DemoConfig {
   component: ComponentName;
   palette: PaletteName;
   size: "xs" | "sm" | "md" | "lg" | "xl" | "full";
-  variant: "primary" | "secondary" | "ghost" | "danger" | "danger-ghost" | "success" | "warning";
+  variant: "primary" | "secondary" | "ghost" | "danger" | "danger-ghost" | "success" | "warning" | "link" | "text";
   loading: boolean;
   disabled: boolean;
   error: boolean;
@@ -34,7 +34,7 @@ export function parseConfig(input: unknown): DemoConfig {
     component: ["button", "input", "modal"],
     palette: Object.keys(paletteLabels),
     size: ["xs", "sm", "md", "lg", "xl", "full"],
-    variant: ["primary", "secondary", "ghost", "danger", "danger-ghost", "success", "warning"],
+    variant: ["primary", "secondary", "ghost", "danger", "danger-ghost", "success", "warning", "link", "text"],
   };
   for (const [key, values] of Object.entries(enums))
     if (!values.includes(data[key] as string)) throw Error("지원하지 않는 " + key);

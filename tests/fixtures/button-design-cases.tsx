@@ -16,7 +16,9 @@ export const buttonItems = [
 ];
 // A prefix node larger than the icon box: the button clips it to the box instead of growing.
 export const nodeStyle = { display: 'block', width: 20, height: 20, background: '#4285F4' };
-export function ButtonDesignCases({ Button, native = false }: { Button: ComponentType<any>; native?: boolean }) {
+// A paragraph whose size differs from the button type (md 14/20): an inline action takes 16/24 from it.
+export const paragraphStyle = { fontSize: 16, lineHeight: 24, color: '#17191C' };
+export function ButtonDesignCases({ Button, native = false, Paragraph }: { Button: ComponentType<any>; native?: boolean; Paragraph?: ComponentType<any> }) {
   const [config, setConfig] = useState({ size: 'md', variant: 'primary', disabled: false, loading: location.search.includes('loading'), block: false });
   const [count, setCount] = useState(0);
   useLayoutEffect(() => { Object.assign(window, { configureButton: (next: object) => setConfig(old => ({ ...old, ...next })) }); }, []);
@@ -25,6 +27,9 @@ export function ButtonDesignCases({ Button, native = false }: { Button: Componen
       <Button {...config} {...item.props} {...(item.node ? { prefix: <span data-node style={nodeStyle} /> } : {})} {...{ [native ? 'onPress' : 'onClick']: () => setCount(n => n + 1) }}>{item.label}</Button>
       {!config.block && <Button variant="ghost" size={config.size}>취소</Button>}
     </div>)}
+    <div data-testid="inline" style={{ width: 300 }}>{Paragraph
+      ? <Paragraph style={paragraphStyle}>결제 전에 <Button variant="link" inline>환불 정책</Button>을 확인하고 <Button variant="text" inline>나중에</Button> 진행합니다.</Paragraph>
+      : <p style={{ ...paragraphStyle, lineHeight: '24px', margin: 0 }}>결제 전에 <Button variant="link" inline>환불 정책</Button>을 확인하고 <Button variant="text" inline>나중에</Button> 진행합니다.</p>}</div>
     <output data-testid="events">{count}</output>
     <output data-testid="config" hidden>{JSON.stringify(config)}</output>
   </div>;

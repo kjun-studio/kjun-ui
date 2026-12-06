@@ -86,10 +86,14 @@ const kjunButtonProps = {
   suffixIconFilled: { type: Boolean, default: false },
   ariaLabel: { type: String, default: undefined },
   spinOnLoading: { type: Boolean, default: undefined },
+  /** For link and text actions inside running text: the action takes the paragraph's font size and line height and
+   * flows on its line. Other variants ignore it. */
+  inline: { type: Boolean, default: false },
   type: { type: String as PropType<"button" | "submit" | "reset">, default: "button" },
 } as const;
 export type KjunButtonProps = ExtractPublicPropTypes<typeof kjunButtonProps>;
 
+const roundLabelStyle = { display: "block", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" } as const;
 export const KjunButton = defineComponent({
   name: "KjunButton",
   props: kjunButtonProps,
@@ -112,7 +116,9 @@ export const KjunButton = defineComponent({
       const prefixIcon = prefixNode || !!props.prefixIcon, suffixIcon = suffixNode || !!props.suffixIcon;
       const iconOnly = !content && !!(prefixIcon || suffixIcon || loading);
       // A circle with a short label alone (a day number, a count) is a round button as wide as its height: no label minimum or inset.
-      const roundLabel = props.shape === "circle" && content && !prefixIcon && !suffixIcon && !props.block && props.variant !== "link";
+      // link and text actions are a bare line of text: no height, inset or radius of their own.
+      const textual = props.variant === "link" || props.variant === "text", inline = textual && props.inline;
+      const roundLabel = props.shape === "circle" && content && !prefixIcon && !suffixIcon && !props.block && !textual;
       const height = Math.max(tokens.button.heights[s], navigation?.controlSize ?? 0);
       const iconSize = navigation?.iconSize ?? tokens.button.iconSizes[s];
       const contentHeight = Math.max(content ? tokens.button.typography[s].lineHeightPx : 0,
@@ -135,6 +141,7 @@ export const KjunButton = defineComponent({
           data-variant={props.variant}
           data-size={s}
           data-wrap={props.wrap || cardActions || undefined}
+          data-inline={inline || undefined}
           data-disabled={String(props.disabled)}
           aria-label={props.ariaLabel || undefined}
           // A loading button stays focusable (a keyboard user keeps their place) and refuses presses itself.
@@ -148,11 +155,12 @@ export const KjunButton = defineComponent({
             // A width set by the caller (fixed square controls) wins over the label minimum.
             minWidth: content && !props.block && !roundLabel && appWidth == null ? tokens.button.minWidths[s] : undefined,
             padding: iconOnly || roundLabel ? 0 : `0 ${suffixIcon ? iconSide : paddingX}px 0 ${prefixIcon ? iconSide : paddingX}px`,
-            ...typeStyle(tokens.button.typography[s]),
+            // An inline action keeps only the button weight; size and line height come from the paragraph.
+            ...(inline ? { fontWeight: tokens.button.typography[s].fontWeight } : typeStyle(tokens.button.typography[s])),
             borderRadius: props.shape !== "default" || inheritedShape?.value === "pill" ? tokens.shape.pill : tokens.button.radii[s],
             gap: content ? tokens.button.contentGaps[s] : 0,
           }, (navigation || props.wrap || cardActions) && !roundLabel && { height: "auto", maxWidth: "100%", paddingBlock: Math.max(0, (height - contentHeight) / 2) },
-            props.variant === "link" && { height: "auto", minHeight: 0, minWidth: 0, width: "auto", padding: 0, borderRadius: 0 })}
+            textual && { height: "auto", minHeight: 0, minWidth: 0, width: "auto", padding: 0, borderRadius: 0 })}
           onClick={(event: MouseEvent) => {
             // While loading the click does nothing, a submit button included. It still bubbles, like any click.
             if (loading) { event.preventDefault(); return; }
@@ -161,7 +169,8 @@ export const KjunButton = defineComponent({
         >
           {loading && prefixIcon && !spinPrefix && loader()}
           {before && (prefixNode ? media(prefixSlot) : <KjunIcon name={props.prefixIcon!} filled={!loading && props.prefixIconFilled} spin={loading} size={iconSize} />)}
-          <span class="kjun-button-label" style={{ opacity: overlayLoading ? 0 : 1 }}>{children}</span>
+          {/* A round label too long for the circle shortens to an ellipsis inside it, as on Native. */}
+          <span class="kjun-button-label" style={{ opacity: overlayLoading ? 0 : 1, ...(roundLabel ? roundLabelStyle : {}) }}>{children}</span>
           {suffixIcon && (loading && !prefixIcon ? loader() : suffixNode ? media(suffixSlot, loading && prefixIcon) : (
             <KjunIcon name={props.suffixIcon!} filled={!loading && props.suffixIconFilled}
               style={{ opacity: loading && prefixIcon ? 0 : 1 }} size={iconSize} />

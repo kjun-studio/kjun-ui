@@ -502,6 +502,10 @@ set("RefreshButton", {
 
 set("Popover", { noPadding: { default:"false", summary:"기본 16px 패딩과 12px 콘텐츠 간격을 제거합니다. 직접 구성하는 콘텐츠에 사용합니다." } });
 set("Button", { loading: "진행 중인 작업을 표시합니다. 로딩 중에도 버튼은 포커스를 유지하고(aria-disabled·aria-busy) 누름·제출을 막습니다. 짧은 요청에서도 최소 400ms 동안 표시합니다. 실제 작업의 시작·완료는 소비자가 관리합니다." });
+set("Button", {
+  variant: { default: '"primary"', summary: "행동의 중요도와 의미입니다. primary·secondary·ghost·danger·danger-ghost·success·warning은 높이와 채움이 있는 버튼, link와 text는 높이·여백 없이 글자만 있는 행동입니다. link는 brand 색에 늘 밑줄이 있고, text는 text-secondary 색이며 hover·포커스·누르는 동안에만 밑줄과 text 색이 됩니다. text는 \"비밀번호 찾기\"처럼 brand 색이 필요 없는 보조 행동에 씁니다." },
+  inline: { default: "false", summary: "link·text를 본문 문장 안에 둘 때 씁니다. 글자 크기와 줄 높이를 둘러싼 문단에서 받고, 굵기만 버튼 값을 씁니다. 웹은 문장의 기준선에 맞춰 한 덩어리로 놓이고(긴 글자는 그 안에서 줄바꿈), Native는 부모 Text 안에 넣으면 중첩 Text로 그립니다. 다른 변형에서는 무시합니다." },
+});
 set("Button", { wrap: { default:"false", summary:"긴 라벨을 줄바꿈합니다. 크기별 높이는 최소 높이가 되고, 버튼이 칸을 넘지 않고 세로로 늘어납니다." } });
 set("Button", {
   prefix: { type: "ReactNode", summary: "앞 아이콘 자리에 둘 노드입니다(다색 브랜드 로고, 작은 아바타). 크기별 아이콘 칸(md 16px)에 맞춰 가운데 놓고 넘치는 부분은 자릅니다. 여백·로딩 스피너 교체는 prefixIcon과 같고, prefixIcon보다 우선합니다. 비활성이면 웹은 회색·반투명, Native는 반투명으로 그립니다. Vue 3는 prefix 슬롯을 씁니다." },

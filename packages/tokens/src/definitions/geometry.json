@@ -59,7 +59,8 @@
       "danger-ghost",
       "success",
       "warning",
-      "link"
+      "link",
+      "text"
     ],
     "defaultSize": "md",
     "loadingMinimum": 400,
