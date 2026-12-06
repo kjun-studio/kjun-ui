@@ -50,6 +50,7 @@ const componentGroups = {
   distribution: files('distribution'),
   tiles: [...files('tiles', 'layout-primitives', 'card-layout', 'geometry-tokens'), ...visuals],
   'color-picker': files('color-picker', 'color-picker-variants'),
+  swatch: [...files('swatch-group', 'color-picker', 'geometry-tokens'), ...visuals],
   'file-upload': files('file-upload'),
   sparkline: files('sparkline-design', 'runtime-market', 'runtime-cards', 'size-contracts'),
   list: files('list-design', 'list-leading', 'list-section', 'list-reorder', 'list-link', 'list-value', 'list-details', 'list-expand', 'press-title', 'additions', 'adoption', 'requests', 'rounded'),

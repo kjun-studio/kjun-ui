@@ -79,6 +79,7 @@ export type {
 
 export { KjunCarousel } from "./carousel";
 export { KjunColorPicker, type KjunColorPickerProps, type KjunColorSwatch } from "./color-picker";
+export { KjunSwatchGroup, type KjunSwatchGroupProps, type KjunSwatchOption } from "./swatch-group";
 export { KjunFileUpload, type KjunFileUploadProps, type KjunUploadFile, type KjunUploadStatus, type KjunRejectedFile, type KjunRejectReason, type KjunUploadSize, type KjunUploadTrigger, type KjunUploadLayout } from "./file-upload";
 export type { KjunCarouselProps } from "./carousel";
 export { KjunSteps, type KjunStepsProps, type KjunStepItem, type KjunStepStatus, type KjunStepsCurrentStatus, type KjunStepsLayout, type KjunStepsSelectable } from "./steps";
