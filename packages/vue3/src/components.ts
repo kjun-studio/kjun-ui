@@ -38,6 +38,7 @@ export { KjunIconToggle, KjunCopyButton, KjunRefreshButton, KjunExternalLink, Kj
 export { KjunCarousel } from "./carousel";
 export { KjunSteps } from "./steps";
 export { KjunColorPicker } from "./color-picker";
+export { KjunSwatchGroup } from "./swatch-group";
 export { KjunFileUpload } from "./file-upload";
 export { KjunSplitPane } from "./split-pane";
 export { KjunZoneGauge } from "./zone-gauge";
