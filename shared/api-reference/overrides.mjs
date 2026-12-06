@@ -556,6 +556,7 @@ set("Drawer", {
 });
 set("Modal", { header: "제목 자리를 대신하는 내용입니다. 제목 태그(h2)가 아닌 상자에 넣으므로 버튼·배지를 함께 둘 수 있고, 제목 문장이 필요하면 앱이 h2 등을 직접 넣습니다. 대화상자 이름은 이 영역으로 연결합니다." }, "react");
 set("Modal", { ariaDescribedBy: "대화상자를 설명하는 요소의 id입니다(React Native Web의 aria-describedby). 기기에서는 ariaDescription을 쓰세요." }, "native");
+set("Modal", { role: { type: '"dialog" | "alertdialog"', default: '"dialog"', summary: '창의 역할입니다. 사용자에게 확인이나 답을 요구하는 창(삭제 확인·경고)은 "alertdialog"로 두어 화면 낭독기가 바로 알리게 합니다. Native는 React Native Web에서만 역할을 바꾸고, 기기에서는 대화상자로 읽습니다.' } });
 set("Drawer", { avoidKeyboard: { default:"true", summary:"화면 키보드가 패널을 가리지 않게 합니다. 아래 Drawer는 키보드 위로 올라가고 다른 위치는 높이를 줄입니다. 기기에서만 동작합니다." } }, "native");
 // 0.13.0 additions.
 set("Button RefreshButton", { shape: { default:'"default"', summary:'"circle"이면 버튼을 원형으로 그립니다. 폭은 크기별 높이와 같고 모서리는 완전히 둥급니다. 아이콘 하나만 있거나 날짜·개수처럼 한두 글자 라벨만 있을 때 씁니다. 라벨에 아이콘이 함께 있으면 폭을 유지합니다. "pill"은 글자가 있는 버튼의 모서리를 완전히 둥글게 하고 폭은 그대로 둡니다(둥근 작업 바 안의 버튼).' } });

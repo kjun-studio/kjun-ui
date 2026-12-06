@@ -92,8 +92,8 @@ const methods = [
       "확인 창을 요청합니다.",
       "호출 순서대로 대기열에 추가합니다.",
       "문자열 message 또는 ConfirmOptions",
-      "확인 완료 true / 취소·닫기·Provider 해제 false. onConfirm 실패 시 reject합니다.",
-      "소비자는 반환 Promise로 다음 업무를 처리합니다. onConfirm Promise가 끝날 때까지 진행 중 상태를 표시하며 중복 확인을 막습니다. 실패한 요청은 종료하고 다음 요청으로 진행합니다.",
+      "확인 완료 true / 취소·닫기·signal 중단·Provider 해제 false. reject하지 않습니다.",
+      "소비자는 반환 Promise로 다음 업무를 처리합니다. onConfirm Promise가 끝날 때까지 진행 중 상태를 표시하며 중복 확인을 막습니다. onConfirm이 실패하면 창에 오류를 보여 주고 다시 확인하거나 취소할 때까지 기다립니다. 창은 role=\"alertdialog\"이고, 열리면 확인 버튼(type danger면 취소 버튼)에 포커스가 갑니다.",
     ),
   ),
   method(
@@ -103,8 +103,19 @@ const methods = [
       "입력 창을 요청합니다.",
       "Confirm과 같은 대기열에 호출 순서대로 추가합니다.",
       "문자열 message 또는 PromptOptions",
-      "검증을 통과한 입력 문자열 / 취소·닫기·Provider 해제 null",
+      "검증을 통과한 입력 문자열 / 취소·닫기·signal 중단·Provider 해제 null",
       "입력 초안은 열린 창 내부 상태입니다. validator의 false·문자열 결과는 창을 유지하며 오류를 표시합니다. 빈 문자열 성공과 취소 null을 구분하세요.",
+    ),
+  ),
+  method(
+    "alert",
+    "(options: string | AlertOptions) => Promise<void>",
+    event(
+      "버튼 하나로 확인만 받는 알림 창을 요청합니다.",
+      "Confirm·Prompt와 같은 대기열에 호출 순서대로 추가합니다.",
+      "문자열 message 또는 AlertOptions(ConfirmOptions에서 cancelText를 뺀 옵션)",
+      "확인·Escape·바깥 누름·signal 중단·Provider 해제 모두 undefined로 끝납니다.",
+      "취소 버튼이 없습니다. 기본 제목은 \"알림\"(메시지 alertTitle)입니다. 데스크톱은 버튼이 오른쪽, 휴대폰은 전체 폭입니다. onConfirm이 있으면 끝날 때까지 로딩을 보이고, 실패하면 창에 오류를 보여 줍니다. 창은 role=\"alertdialog\"이고 열리면 버튼에 포커스가 갑니다.",
     ),
   ),
 ];
@@ -155,17 +166,17 @@ const options = [
     },
   ),
   option(
-    "ConfirmOptions.title / PromptOptions.title",
+    "ConfirmOptions.title / PromptOptions.title / AlertOptions.title",
     "string",
-    "Confirm: 확인 / Prompt: 입력",
+    "Confirm: 확인 / Prompt: 입력 / Alert: 알림",
     "창의 제목입니다.",
     { 사용: "현재 요청의 제목으로 표시합니다." },
   ),
-  option("ConfirmOptions.message / PromptOptions.message", "string", "—", "창의 설명입니다.", {
+  option("ConfirmOptions.message / PromptOptions.message / AlertOptions.message", "string", "—", "창의 설명입니다.", {
     사용: "서비스에 문자열을 직접 전달해도 message로 변환됩니다.",
   }),
   option(
-    "ConfirmOptions.type / PromptOptions.type",
+    "ConfirmOptions.type / PromptOptions.type / AlertOptions.type",
     "FeedbackTone",
     "—",
     "확인 버튼의 위험 강조 여부를 정합니다.",
@@ -174,7 +185,7 @@ const options = [
     },
   ),
   option(
-    "ConfirmOptions.confirmText / PromptOptions.confirmText",
+    "ConfirmOptions.confirmText / PromptOptions.confirmText / AlertOptions.confirmText",
     "string",
     '"확인"',
     "확인 버튼 문구입니다.",
@@ -188,7 +199,7 @@ const options = [
     { "기본 동작": "빈 문자열도 기본 문구로 대체합니다." },
   ),
   option(
-    "ConfirmOptions.onConfirm",
+    "ConfirmOptions.onConfirm / AlertOptions.onConfirm",
     "() => void | Promise<void>",
     "—",
     "확정 전에 실행할 비동기 작업입니다.",
@@ -196,11 +207,16 @@ const options = [
       "발생 시점": "확인 버튼 실행 시 호출합니다.",
       전달값: "없음",
       반환값:
-        "Promise이면 완료를 기다립니다. 완료 후 confirm은 true로 끝납니다. throw·reject하면 창을 닫지 않고 설명 아래에 오류 메시지(없으면 invalidInput)를 보여 주며, 사용자가 다시 확인하거나 취소(false)할 때까지 confirm Promise는 끝나지 않습니다.",
+        "Promise이면 완료를 기다립니다. 완료 후 confirm은 true, alert는 undefined로 끝납니다. throw·reject하면 창을 닫지 않고 설명 아래에 오류 메시지(없으면 invalidInput)를 보여 주며, 사용자가 다시 확인하거나 취소(false)할 때까지 confirm Promise는 끝나지 않습니다.",
       "상태 책임":
         "진행 중에는 닫기·취소를 제한합니다. Provider 해제 시에는 false로 정리하고 늦게 끝난 이전 요청이 다음 요청을 종료하지 않게 합니다.",
     },
   ),
+  option("ConfirmOptions.signal / PromptOptions.signal / AlertOptions.signal", "AbortSignal", "—", "앱이 요청을 바깥에서 닫습니다.", {
+    "발생 시점": "signal이 abort되면 창이 보이는 중이든 대기열에 있든 바로 끝납니다. 이미 abort된 signal이면 창을 열지 않습니다.",
+    반환값: "confirm은 false, prompt는 null, alert는 undefined로 끝납니다(취소와 같음). onConfirm이 실행 중이어도 닫힙니다.",
+    사용: "화면 이동이나 다른 곳에서 데이터가 바뀌어 더 이상 물을 필요가 없을 때 씁니다. 이미 끝난 요청에는 영향이 없습니다.",
+  }),
   option("PromptOptions.initialValue", "string", '""', "입력 창의 초기 문자열입니다.", {
     "상태 책임": "현재 창의 입력 초안은 내부에서 관리합니다. 외부 제어형 value가 아닙니다.",
     사용: "창이 열리면 전체 선택되어 바로 덮어쓸 수 있습니다(이름 바꾸기).",
@@ -259,8 +275,8 @@ const ownership = [
   "토스트 닫기: 닫기 버튼 외에 터치로 옆으로 밀어 닫을 수 있고, 민 방향으로 이어서 사라집니다. 자동으로 닫히지 않는 알림(duration 0)은 closable이 false여도 닫기 버튼을 둡니다. 오류만 role=alert로 바로 읽히고 나머지는 role=status로 말이 끝난 뒤 읽힙니다. iOS VoiceOver에는 알림이 나타날 때 읽어 줍니다.",
   "토스트 위치: KjunFeedbackProvider의 placement(\"top\" 기본·\"bottom\")로 화면 위나 아래에 쌓습니다. 넓은 웹 화면은 오른쪽, 좁은 화면과 Native는 전체 폭입니다. 토스트는 KjunProvider의 safeArea(웹은 없으면 env(safe-area-inset-*))만큼 가장자리에서 더 떨어지고, offset으로 하단 내비게이션 높이처럼 거리를 더 둘 수 있습니다.",
   "실제 저장·검증·성공 후 이동: 소비자가 콜백과 반환 Promise에서 처리합니다.",
-  "Provider 해제: 미완료 Confirm은 false, Prompt는 null로 정리하고 알림 타이머와 대기열을 제거합니다. controller로 받은 컨트롤러는 정리하지 않으며, Provider가 없는 동안 부른 요청은 다음에 마운트되는 Provider가 표시합니다.",
-  "컴포넌트 밖 호출: 모듈에서 const feedback = createKjunFeedback()을 한 번 만들고 <KjunFeedbackProvider controller={feedback}>에 넘기면 같은 confirm·prompt·toast를 일반 함수에서 부를 수 있습니다. 한 컨트롤러를 동시에 두 Provider에 넘기지 마세요(개발 모드 경고).",
+  "Provider 해제: 미완료 Confirm은 false, Prompt는 null, Alert는 undefined로 정리하고 알림 타이머와 대기열을 제거합니다. controller로 받은 컨트롤러는 정리하지 않으며, Provider가 없는 동안 부른 요청은 다음에 마운트되는 Provider가 표시합니다.",
+  "컴포넌트 밖 호출: 모듈에서 const feedback = createKjunFeedback()을 한 번 만들고 <KjunFeedbackProvider controller={feedback}>에 넘기면 같은 confirm·prompt·alert·toast를 일반 함수에서 부를 수 있습니다. 한 컨트롤러를 동시에 두 Provider에 넘기지 마세요(개발 모드 경고).",
 ];
 export default Object.fromEntries(
   ["vue3", "react", "native"].map((platform) => [

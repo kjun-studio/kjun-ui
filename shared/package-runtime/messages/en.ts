@@ -16,6 +16,7 @@ export const kjunMessagesEn: KjunMessages = {
   showNotifications: "Show all notifications",
   collapseNotifications: "Collapse notifications",
   confirmTitle: "Confirm",
+  alertTitle: "Notice",
   promptTitle: "Input",
   invalidInput: "Please check your input.",
   typeToConfirm: (value: string) => `Type ${value} to confirm`,

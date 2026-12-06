@@ -16,6 +16,7 @@ export const kjunMessagesKo = {
   showNotifications: "알림 모두 보기",
   collapseNotifications: "알림 접기",
   confirmTitle: "확인",
+  alertTitle: "알림",
   promptTitle: "입력",
   invalidInput: "입력 내용을 확인하세요.",
   typeToConfirm: (value: string) => `확인을 위해 ${value} 입력`,

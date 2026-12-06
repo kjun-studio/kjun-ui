@@ -18,12 +18,13 @@ type KjunFeedback,
 import {
 useCallback,
 useEffect,
+useId,
 useRef,
 useState,
 useSyncExternalStore,
 type ReactNode,
 } from "react";
-import { View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
+import { Platform, View, useWindowDimensions, type StyleProp, type ViewStyle } from "react-native";
 import { KjunInput } from "./input";
 import { KjunTextarea } from "./textarea";
 import { KText } from "./internal";
@@ -50,14 +51,34 @@ function FeedbackDialog({
   const m = useKjunMessages();
   const { colors } = useKjunStyles(), window = useWindowDimensions();
   const { options, value, error, busy, ready, edit, cancel, submit } = useFeedbackDialog(controller, request, m);
-  const prompt = request.kind === "prompt", danger = options.type === "danger", spec = tokens.extensions.feedbackDialog;
-  const title = options.title || (prompt ? m.promptTitle : m.confirmTitle);
+  const prompt = request.kind === "prompt", alert = request.kind === "alert", danger = options.type === "danger", spec = tokens.extensions.feedbackDialog;
+  const title = options.title || (prompt ? m.promptTitle : alert ? m.alertTitle : m.confirmTitle);
+  const ids = "kjun-feedback-" + useId().replace(/:/g, ""), messageId = options.message ? ids + "-message" : undefined, errorId = ids + "-error";
+  // Focus starts on the safe choice, as on the web: Cancel when the action is dangerous, otherwise the confirm button.
+  // Keyboard focus exists on React Native Web only; native screen readers start at the title.
+  const cancelBox = useRef<View>(null), confirmBox = useRef<View>(null);
+  useEffect(() => {
+    if (Platform.OS !== "web" || !open || prompt) return;
+    const box = danger && !alert ? cancelBox : confirmBox;
+    // The window mounts its content and moves focus to its first control a few frames after it opens;
+    // take over once that focus arrives (or after about a second and a quarter).
+    let frame = 0, tries = 0;
+    const step = () => {
+      const target = (box.current as unknown as HTMLElement | null)?.querySelector<HTMLElement>('[role="button"],button');
+      const current = document.activeElement, dialog = target?.closest('[role="alertdialog"]');
+      if (target && current === target) return;
+      if (target && ((dialog && current && dialog.contains(current)) || tries > 75)) { target.focus({ preventScroll: true }); return; }
+      if (++tries < 90) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [open, prompt, alert, danger]);
   // Phones: the two choices split the width with large targets (like Web).
   const narrow = window.width <= tokens.responsive.modal, buttonSize = narrow ? "lg" : "md";
   const required = options.requiredValue != null ? splitAround(m.typeToConfirm(options.requiredValue), options.requiredValue) : null;
   const label = { ...typeStyle("label"), color: colors.text };
   const errorLine = (text: string) => (
-    <KText accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ ...typeStyle("caption"), color: colors.danger, marginTop: spec.messageGap }}>{text}</KText>
+    <KText nativeID={errorId} accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ ...typeStyle("caption"), color: colors.danger, marginTop: spec.messageGap }}>{text}</KText>
   );
   const field = {
     autoFocus: true, value, maxLength: options.maxLength, placeholder: options.placeholder,
@@ -76,15 +97,18 @@ function FeedbackDialog({
       // Like Web: one small surface, no header or footer bands and no close button.
       size="sm"
       ariaLabel={title}
+      // Confirm and alert ask the user to answer or acknowledge; a prompt is a small form.
+      role={prompt ? "dialog" : "alertdialog"}
       // A confirm's message describes the dialog; a prompt's describes its field instead.
       ariaDescription={prompt ? undefined : [options.message, error].filter(Boolean).join(" ") || undefined}
+      ariaDescribedBy={prompt ? undefined : [messageId, error ? errorId : undefined].filter(Boolean).join(" ") || undefined}
       showHeader={false}
       closeOnEsc={!busy}
       closeOnOverlay={!busy}
     >
       <KText accessibilityRole="header" style={{ ...typeStyle("sectionTitle"), color: colors.text }}>{title}</KText>
       {!!options.message && (danger ? (
-        <View style={{ flexDirection: "row", gap: spec.warningGap, marginTop: spec.warningPadding, padding: spec.warningPadding,
+        <View nativeID={messageId} style={{ flexDirection: "row", gap: spec.warningGap, marginTop: spec.warningPadding, padding: spec.warningPadding,
           borderRadius: spec.warningRadius, backgroundColor: textTint(colors.danger, "tintControl", colors.dangerBg) }}>
           <View style={{ height: typeStyle("body").lineHeight, justifyContent: "center" }}>
             <KjunIcon name="alert-circle" size={tokens.extensions.form.messageIconSize} color={colors.danger} filled />
@@ -92,7 +116,7 @@ function FeedbackDialog({
           <KText style={{ ...typeStyle("body"), color: colors.text, flex: 1 }}>{options.message}</KText>
         </View>
       ) : (
-        <KText style={{ ...typeStyle("body"), color: colors.textSecondary, marginTop: spec.messageGap }}>{options.message}</KText>
+        <KText nativeID={messageId} style={{ ...typeStyle("body"), color: colors.textSecondary, marginTop: spec.messageGap }}>{options.message}</KText>
       ))}
       {!prompt && !!error && errorLine(error)}
       {prompt && (
@@ -118,10 +142,12 @@ function FeedbackDialog({
         </View>
       )}
       <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: tokens.dimension.value8, marginTop: spec.actionsGap }}>
-        <View style={narrow ? { flex: 1 } : undefined}>
-          <KjunButton variant="secondary" size={buttonSize} block={narrow} disabled={busy} onPress={cancel}>{options.cancelText || m.cancel}</KjunButton>
-        </View>
-        <View style={narrow ? { flex: 1 } : undefined}>
+        {!alert && (
+          <View ref={cancelBox} style={narrow ? { flex: 1 } : undefined}>
+            <KjunButton variant="secondary" size={buttonSize} block={narrow} disabled={busy} onPress={cancel}>{options.cancelText || m.cancel}</KjunButton>
+          </View>
+        )}
+        <View ref={confirmBox} style={narrow ? { flex: 1 } : undefined}>
           <KjunButton variant={danger ? "danger" : "primary"} size={buttonSize} block={narrow} loading={busy} disabled={!ready} onPress={submit}>{options.confirmText || m.confirm}</KjunButton>
         </View>
       </View>
@@ -194,7 +220,7 @@ export function KjunFeedbackProvider({ children, style, controller: controllerPr
   );
 }
 export type {
-ConfirmOptions,KjunFeedback,PromptOptions,ToastOptions
+AlertOptions,ConfirmOptions,KjunFeedback,PromptOptions,ToastOptions
 } from "@kjun-ui/tokens";
 
 /** An app-owned feedback API that plain functions can call; pass it to KjunFeedbackProvider controller. */

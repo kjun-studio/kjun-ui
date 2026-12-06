@@ -44,7 +44,7 @@ for (const platform of ['react', 'vue3', 'native']) {
       w.feedbackContract.confirm({ title: '동기화', message: '서버와 맞춥니다.', onConfirm: async () => { if (++w.attempts === 1) throw new Error('연결이 끊겼습니다'); } })
         .then((value: unknown) => w.feedbackResults.push(value), (error: unknown) => w.feedbackResults.push('rejected'));
     });
-    const dialog = page.getByRole('dialog', { name: '동기화' });
+    const dialog = page.getByRole('alertdialog', { name: '동기화' });
     if (platform !== 'native') await expect(dialog).toHaveAccessibleDescription('서버와 맞춥니다.');
     await dialog.getByRole('button', { name: '확인' }).click();
     await expect(dialog.getByText('연결이 끊겼습니다')).toBeVisible();
@@ -76,8 +76,63 @@ for (const platform of ['react', 'vue3', 'native']) {
     await page.setViewportSize({ width: 390, height: 800 });
     await start(page, platform);
     await page.evaluate(() => { (window as any).feedbackContract.confirm({ title: '저장할까요?' }); });
-    const dialog = page.getByRole('dialog', { name: '저장할까요?' });
+    const dialog = page.getByRole('alertdialog', { name: '저장할까요?' });
     for (const name of ['취소', '확인']) expect(Math.round((await dialog.getByRole('button', { name }).boundingBox())!.height)).toBe(48);
+    // The large size, not only its height: the label reads at the lg font size on every platform.
+    const label = await dialog.getByRole('button', { name: '확인' }).evaluate(element => {
+      const leaf = [...element.querySelectorAll('*')].find(node => !node.children.length && node.textContent?.trim()) ?? element;
+      return getComputedStyle(leaf).fontSize;
+    });
+    expect(label).toBe('16px');
+  });
+
+  test(`${platform}: confirm is an alertdialog that opens on its safe choice`, async ({ page }) => {
+    await start(page, platform);
+    await page.evaluate(() => { const w = window as any; w.feedbackContract.confirm({ title: '저장할까요?' }).then((v: unknown) => w.feedbackResults.push(v)); });
+    const save = page.getByRole('alertdialog', { name: '저장할까요?' });
+    await expect(save.getByRole('button', { name: '확인' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => results(page)).toEqual([true]);
+    await page.evaluate(() => { const w = window as any; w.feedbackContract.confirm({ title: '삭제할까요?', type: 'danger', confirmText: '삭제' }).then((v: unknown) => w.feedbackResults.push(v)); });
+    const remove = page.getByRole('alertdialog', { name: '삭제할까요?' });
+    await expect(remove.getByRole('button', { name: '취소' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => results(page)).toEqual([true, false]);
+    // A prompt stays a plain dialog.
+    await page.evaluate(() => { (window as any).feedbackContract.prompt({ title: '이름' }); });
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: '이름' }).getByRole('textbox')).toBeFocused();
+  });
+
+  test(`${platform}: alert has one button, acknowledges by button or Escape and fills the width on phones`, async ({ page }) => {
+    await start(page, platform);
+    await page.evaluate(() => { const w = window as any; w.feedbackContract.alert('변경 사항이 반영됩니다.').then((v: unknown) => w.feedbackResults.push(v ?? 'done')); });
+    const notice = page.getByRole('alertdialog', { name: '알림' });
+    await expect(notice.getByRole('button')).toHaveCount(1);
+    await expect(notice.getByRole('button', { name: '확인' })).toBeFocused();
+    if (platform !== 'native') await expect(notice).toHaveAccessibleDescription('변경 사항이 반영됩니다.');
+    await page.keyboard.press('Escape');
+    await expect.poll(() => results(page)).toEqual(['done']);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.evaluate(() => { const w = window as any; w.feedbackContract.alert({ title: '저장했습니다', confirmText: '닫기' }).then((v: unknown) => w.feedbackResults.push(v ?? 'done')); });
+    const saved = page.getByRole('alertdialog', { name: '저장했습니다' });
+    const box = (await saved.getByRole('button', { name: '닫기' }).boundingBox())!;
+    expect(Math.round(box.height)).toBe(48);
+    expect(Math.round(box.width)).toBe(318);
+    await saved.getByRole('button', { name: '닫기' }).click();
+    await expect.poll(() => results(page)).toEqual(['done', 'done']);
+  });
+
+  test(`${platform}: an aborted signal closes the shown request as a cancel`, async ({ page }) => {
+    await start(page, platform);
+    await page.evaluate(() => {
+      const w = window as any; w.abort = new AbortController();
+      w.feedbackContract.confirm({ title: '이동 전 확인', signal: w.abort.signal }).then((v: unknown) => w.feedbackResults.push(v));
+    });
+    await expect(page.getByRole('alertdialog', { name: '이동 전 확인' })).toBeVisible();
+    await page.evaluate(() => (window as any).abort.abort());
+    await expect.poll(() => results(page)).toEqual([false]);
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
   });
 
   test(`${platform}: a prompt onConfirm failure stays in the dialog as the field error`, async ({ page }) => {

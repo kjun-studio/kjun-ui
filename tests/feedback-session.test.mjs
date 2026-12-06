@@ -53,3 +53,17 @@ test('character counts follow what the user sees', () => {
   assert.equal(graphemeCount('한글'), 2);
   assert.equal(graphemeCount('👍🏽'), 1);
 });
+
+test('an alert is always ready, acknowledges on Escape or the button, and keeps a failed onConfirm in the dialog', async () => {
+  const dismissed = harness('alert', {});
+  assert.equal(dismissed.session.ready(dismissed.state()), true);
+  dismissed.session.cancel();
+  assert.deepEqual(dismissed.settled, [[undefined, undefined]]);
+  let attempts = 0;
+  const { session, settled, state } = harness('alert', { onConfirm: async () => { if (++attempts === 1) throw new Error('끊김'); } });
+  await session.submit();
+  assert.equal(state().error, '끊김');
+  assert.deepEqual(settled, []);
+  await session.submit();
+  assert.deepEqual(settled, [[undefined, undefined]]);
+});

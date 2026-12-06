@@ -28,7 +28,7 @@ for (const platform of ['react', 'vue3']) {
     await openFixture(page, platform, '?component=KjunFeedbackProvider', 'catalog', 'production', true);
     await tabTo(page, page.getByRole('button', { name: 'Confirm 요청', exact: true }));
     await page.keyboard.press('Enter');
-    const dialog = page.getByRole('dialog').last();
+    const dialog = page.getByRole('alertdialog').last();
     await expect(dialog).toBeVisible();
     // Stands in for a Toast that is still leaving the dialog's feedback outlet: present, but inert.
     await dialog.evaluate(el => { const leaving = document.createElement('div'); leaving.inert = true; leaving.innerHTML = '<button type="button">알림 닫기</button>'; el.append(leaving); });

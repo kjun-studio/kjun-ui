@@ -22,7 +22,7 @@ async function start(page: Page, platform: string) {
 for (const platform of ['react', 'vue3', 'native']) {
   test(`${platform} feedback prevents duplicate async submission and resets dialog state for the next request`, async ({ page }) => {
     await start(page, platform);
-    const confirm = page.getByRole('dialog', { name: '저장 확인', exact: true });
+    const confirm = page.getByRole('alertdialog', { name: '저장 확인', exact: true });
     const button = confirm.getByRole('button', { name: '확인', exact: true });
     // Same-tick events exercise the guard before the framework commits the busy render.
     await button.evaluate(element => {
@@ -51,13 +51,14 @@ for (const platform of ['react', 'vue3', 'native']) {
 
   test(`${platform} feedback ignores late confirmation completion after provider disposal`, async ({ page }) => {
     await start(page, platform);
-    await page.getByRole('dialog', { name: '저장 확인', exact: true })
+    await page.getByRole('alertdialog', { name: '저장 확인', exact: true })
       .getByRole('button', { name: '확인', exact: true }).click();
     await expect.poll(() => page.evaluate(() => (window as any).confirmCalls)).toBe(1);
     await page.evaluate(() => (window as any).unmountContract());
     await expect.poll(() => results(page)).toEqual([false, null]);
     await page.evaluate(async () => { (window as any).finishConfirm(); await Promise.resolve(); });
     expect(await results(page)).toEqual([false, null]);
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 }

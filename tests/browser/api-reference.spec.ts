@@ -99,9 +99,9 @@ for (const platform of platforms) {
       w.feedbackContract.prompt({ title: '입력 검증', validator: (v: string) => v.length > 1 || '두 글자 이상' }).then((v: unknown) => w.results.push(v));
     });
     // A failed confirm stays open with its error; cancelling then resolves false.
-    await page.getByRole('dialog').getByRole('button', { name: '확인', exact: true }).click();
-    await expect(page.getByRole('dialog').getByText('저장 실패', { exact: true })).toBeVisible();
-    await page.getByRole('dialog').getByRole('button', { name: '취소', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: '확인', exact: true }).click();
+    await expect(page.getByRole('alertdialog').getByText('저장 실패', { exact: true })).toBeVisible();
+    await page.getByRole('alertdialog').getByRole('button', { name: '취소', exact: true }).click();
     await expect(page.getByRole('dialog', { name: '입력 검증', exact: true })).toBeVisible();
     // An empty prompt keeps confirm off; a short value shows the validator's error.
     await expect(page.getByRole('dialog').getByRole('button', { name: '확인', exact: true })).toBeDisabled();

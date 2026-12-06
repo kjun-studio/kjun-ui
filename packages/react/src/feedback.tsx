@@ -33,6 +33,15 @@ export function useKjunFeedback(): KjunFeedback {
   return value;
 }
 type Controller = ReturnType<typeof createFeedbackController>;
+// Phones: the dialog's buttons split the width at the large size (like Native).
+const narrowQuery = () => `(width <= ${tokens.responsive.modal}px)`;
+const subscribeNarrow = (change: () => void) => {
+  if (typeof matchMedia !== "function") return () => {};
+  const media = matchMedia(narrowQuery());
+  media.addEventListener("change", change);
+  return () => media.removeEventListener("change", change);
+};
+const useNarrowDialog = () => useSyncExternalStore(subscribeNarrow, () => typeof matchMedia === "function" && matchMedia(narrowQuery()).matches, () => false);
 function RequiredLabel({ text, value }: { text: string; value: string }) {
   const [before, quoted, after] = splitAround(text, value);
   return <>{before}<strong>{quoted}</strong>{after}</>;
@@ -48,8 +57,9 @@ function FeedbackDialog({
 }) {
   const m = useKjunMessages();
   const { options, value, error, busy, ready, edit, cancel, submit } = useFeedbackDialog(controller, request, m);
-  const prompt = request.kind === "prompt", danger = options.type === "danger";
-  const title = options.title || (prompt ? m.promptTitle : m.confirmTitle);
+  const prompt = request.kind === "prompt", alert = request.kind === "alert", danger = options.type === "danger";
+  const title = options.title || (prompt ? m.promptTitle : alert ? m.alertTitle : m.confirmTitle);
+  const buttonSize = useNarrowDialog() ? "lg" : "md";
   const ids = "kjun-feedback-" + useId().replace(/:/g, ""), field = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   // Renaming: the starting text opens selected, so typing replaces it.
   useEffect(() => { if (open && prompt && options.initialValue) field.current?.select(); }, [open, prompt, options.initialValue]);
@@ -67,6 +77,8 @@ function FeedbackDialog({
       // One small surface: no header or footer bands and no close button; Cancel and Escape dismiss it.
       size="sm"
       ariaLabel={title}
+      // Confirm and alert ask the user to answer or acknowledge; a prompt is a small form.
+      role={prompt ? "dialog" : "alertdialog"}
       // A confirm's message describes the dialog; a prompt's describes its field instead.
       ariaDescribedBy={prompt ? undefined : [messageId, error ? errorId : undefined].filter(Boolean).join(" ") || undefined}
       showHeader={false}
@@ -104,8 +116,9 @@ function FeedbackDialog({
           </div>
         )}
         <div className="kjun-feedback-dialog-actions">
-          <KjunButton variant="secondary" disabled={busy} onClick={cancel}>{options.cancelText || m.cancel}</KjunButton>
-          <KjunButton variant={danger ? "danger" : "primary"} loading={busy} disabled={!ready} onClick={submit}>{options.confirmText || m.confirm}</KjunButton>
+          {/* Focus starts on the safe choice: Cancel when the action is dangerous, otherwise the confirm button. */}
+          {!alert && <KjunButton variant="secondary" size={buttonSize} autoFocus={!prompt && danger} disabled={busy} onClick={cancel}>{options.cancelText || m.cancel}</KjunButton>}
+          <KjunButton variant={danger ? "danger" : "primary"} size={buttonSize} autoFocus={!prompt && (alert || !danger)} loading={busy} disabled={!ready} onClick={submit}>{options.confirmText || m.confirm}</KjunButton>
         </div>
       </div>
     </KjunModal>
@@ -175,7 +188,7 @@ export function KjunFeedbackProvider({ children, controller: controllerProp, pla
   );
 }
 export type {
-ConfirmOptions,KjunFeedback,PromptOptions,ToastOptions
+AlertOptions,ConfirmOptions,KjunFeedback,PromptOptions,ToastOptions
 } from "@kjun-ui/tokens";
 
 /** An app-owned feedback API that plain functions can call; pass it to KjunFeedbackProvider controller. */

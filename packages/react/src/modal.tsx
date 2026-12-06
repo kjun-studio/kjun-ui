@@ -119,6 +119,8 @@ export interface KjunModalProps {
   ariaLabel?: string;
   /** Id of the element that describes the dialog (e.g. its message), read after its name. */
   ariaDescribedBy?: string;
+  /** "alertdialog" for a window that asks the user to confirm or acknowledge something (a confirmation, a warning). */
+  role?: "dialog" | "alertdialog";
   /** Read after the exit finishes; a missing target falls back to the opener or parent window. */
   returnFocus?: FocusReturn;
 }
@@ -152,6 +154,7 @@ export function KjunModal({
   children,
   ariaLabel,
   ariaDescribedBy,
+  role = "dialog",
   returnFocus,
 }: KjunModalProps) {
   const m = useKjunMessages();
@@ -210,6 +213,7 @@ export function KjunModal({
           aria-label={explicitLabel || (labelledByHeading ? undefined : title.trim() || m.dialog)}
           aria-labelledby={labelledByHeading ? id : undefined}
           aria-describedby={ariaDescribedBy}
+          role={role}
         >
           {showHeader && (titled || closable) && (
             <div className="kjun-modal-header" data-bare={titled ? undefined : ""}>

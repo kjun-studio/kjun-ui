@@ -96,17 +96,19 @@ assign("Table", [toggle("sortable", "정렬 허용", true), toggle("selectable",
 controls.KjunTable.unshift(...tableControls);
 assign("DataState", [size, toggle("preserveContent", "이전 콘텐츠 유지", true), toggle("skeleton", "스켈레톤", true), toggle("empty", "빈 상태"), choice("queryState", "조회 상태", ["정상", "최초 로딩", "최초 실패", "조건 변경", "동일 조건 갱신", "갱신 실패"]), field("loadingText", "로딩 문구", "로딩 중..."), field("refreshingText", "갱신 문구", "갱신 중..."), field("emptyText", "빈 상태 문구", "데이터가 없습니다"), field("emptyDescription", "빈 상태 설명", ""), field("emptyIcon", "빈 상태 아이콘", ""), field("emptyActionText", "빈 상태 행동", ""), field("retryText", "재시도 문구", "다시 시도")]);
 controls.KjunFeedbackProvider = [
-  choice("service", "서비스", ["전체", "Toast", "Confirm", "Prompt"]),
+  choice("service", "서비스", ["전체", "Toast", "Confirm", "Prompt", "Alert"]),
   { ...field("title", "Toast 제목", "저장 완료"), when: { service: ["전체", "Toast"] } },
   { ...field("message", "Toast 메시지", "저장했습니다"), when: { service: ["전체", "Toast"] } },
   { ...field("confirmTitle", "Confirm 제목", "변경을 저장할까요?"), when: { service: ["전체", "Confirm"] } },
   { ...field("confirmMessage", "Confirm 메시지", "확인하면 변경 사항을 저장합니다."), when: { service: ["전체", "Confirm"] } },
   { ...field("promptTitle", "Prompt 제목", "목록 이름 입력"), when: { service: ["전체", "Prompt"] } },
   { ...field("promptMessage", "Prompt 메시지", "두 글자 이상의 이름을 입력하세요."), when: { service: ["전체", "Prompt"] } },
+  { ...field("alertTitle", "Alert 제목", "저장했습니다"), when: { service: ["전체", "Alert"] } },
+  { ...field("alertMessage", "Alert 메시지", "변경 사항이 모든 기기에 반영됩니다."), when: { service: ["전체", "Alert"] } },
   choice("tone", "종류", ["success", "info", "warning", "danger"]),
   { ...number("duration", "알림 유지 시간(ms)", 0, 10000), when: { service: ["전체", "Toast"] } },
   { ...toggle("closable", "알림 닫기", true), when: { service: ["전체", "Toast"] } },
-  { ...field("confirmText", "확인 문구", "확인"), when: { service: ["전체", "Confirm", "Prompt"] } },
+  { ...field("confirmText", "확인 문구", "확인"), when: { service: ["전체", "Confirm", "Prompt", "Alert"] } },
   { ...field("cancelText", "취소 문구", "취소"), when: { service: ["전체", "Confirm", "Prompt"] } },
   { ...choice("confirmAction", "확인 처리", ["즉시 완료", "비동기 완료", "비동기 실패"]), when: { service: ["전체", "Confirm"] } },
   { ...field("initialValue", "입력 시작값", ""), when: { service: ["전체", "Prompt"] } },
@@ -160,7 +162,7 @@ const extras: Record<string, ExamplePreset[]> = {
   KjunFormGroup: [preset("required", "필수 입력", { required: true }), preset("long", "긴 라벨·도움말", { label: long, hint: long }), preset("error", "검증 오류", { errorMessage: "내용을 입력해 주세요." }), preset("label-end", "라벨 끝 글자 수", { labelEnd: true })],
   KjunTable: [...tableDesignPresets, preset("selection", "선택·확장", {}, { selected: [], expanded: ["a"] }), preset("long", "긴 셀", { data: "long" }), preset("empty", "빈 데이터", { data: "empty" }), preset("error", "오류", { error: true }), { ...preset("narrow", "좁은 화면"), narrow: true }],
   KjunDataState: [preset("initial", "최초 로딩", { queryState: "최초 로딩" }), preset("spinner", "스피너 로딩", { queryState: "최초 로딩", skeleton: false }), preset("empty", "빈 결과", { empty: true }), preset("empty-action", "빈 결과·행동", { empty: true, emptyIcon: "search", emptyDescription: "조건을 바꾸거나 초기화해 다시 조회하세요.", emptyActionText: "조건 초기화" }), preset("changed", "조건 변경", { queryState: "조건 변경" }), preset("refresh", "동일 조건 갱신", { queryState: "동일 조건 갱신" }), preset("failure", "갱신 실패·재시도", { queryState: "갱신 실패" }), { ...preset("long-retry", "긴 재시도·좁은 화면", { queryState: "최초 실패", retryText: "네트워크 연결을 확인한 후 다시 시도하기" }), narrow: true }, { ...preset("long-refresh", "긴 갱신·좁은 화면", { queryState: "동일 조건 갱신", refreshingText: "최신 문서와 세부 정보를 업데이트하고 있습니다" }), narrow: true }],
-  KjunFeedbackProvider: [preset("success", "성공 알림", { service: "Toast", duration: 3000 }), preset("persistent", "직접 닫는 알림", { service: "Toast", duration: 0 }), preset("confirm", "확인·취소", { service: "Confirm" }), preset("async", "비동기 확인", { service: "Confirm", confirmAction: "비동기 완료" }), preset("failure", "비동기 실패", { service: "Confirm", confirmAction: "비동기 실패" }), preset("validation", "입력 검증", { service: "Prompt" })],
+  KjunFeedbackProvider: [preset("success", "성공 알림", { service: "Toast", duration: 3000 }), preset("persistent", "직접 닫는 알림", { service: "Toast", duration: 0 }), preset("confirm", "확인·취소", { service: "Confirm" }), preset("async", "비동기 확인", { service: "Confirm", confirmAction: "비동기 완료" }), preset("failure", "비동기 실패", { service: "Confirm", confirmAction: "비동기 실패" }), preset("validation", "입력 검증", { service: "Prompt" }), preset("alert", "알림 확인", { service: "Alert" })],
 };
 for (const name of ["GuideSettingsForm", "GuideSearchToolbar", "GuideAssetList"]) extras[name] = [preset("long", "긴 콘텐츠", { content: "긴 콘텐츠" }), { ...preset("narrow", "좁은 화면"), narrow: true }];
 Object.assign(controls, extensionControls, foundationControls, iconControls);

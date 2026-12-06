@@ -27,7 +27,11 @@ export interface ConfirmOptions {
   cancelText?: string;
   /** Runs before the dialog closes; an error it throws stays in the dialog, so the user can retry or cancel. */
   onConfirm?: () => void | Promise<void>;
+  /** Closes the request from outside (a route change, data changed elsewhere): it ends as if cancelled, even while onConfirm runs. */
+  signal?: AbortSignal;
 }
+/** A message the user only acknowledges: one button, no cancel. Escape and the backdrop acknowledge it too. */
+export interface AlertOptions extends Omit<ConfirmOptions, "cancelText"> {}
 export interface PromptOptions extends Omit<ConfirmOptions, "onConfirm"> {
   /** Starting text; it opens fully selected so typing replaces it (renaming). */
   initialValue?: string;
@@ -71,8 +75,8 @@ export interface ToastPromiseMessages<T> {
 }
 export interface FeedbackRequest {
   id: number;
-  kind: "confirm" | "prompt";
-  options: ConfirmOptions | PromptOptions;
+  kind: "confirm" | "prompt" | "alert";
+  options: ConfirmOptions | PromptOptions | AlertOptions;
 }
 export interface KjunFeedback {
   toast: {
@@ -92,7 +96,11 @@ export interface KjunFeedback {
   };
   confirm(options: string | ConfirmOptions): Promise<boolean>;
   prompt(options: string | PromptOptions): Promise<string | null>;
+  /** One-button notice; resolves once it is acknowledged (or closed by its signal). */
+  alert(options: string | AlertOptions): Promise<void>;
 }
+/** What a request ends with when it is cancelled, dismissed or the controller goes away. */
+const cancelValue = (kind: FeedbackRequest["kind"]) => kind === "confirm" ? false : kind === "prompt" ? null : undefined;
 function developmentMode() {
   try { return !!process.env.NODE_ENV && process.env.NODE_ENV !== "production"; } catch { return false; }
 }
@@ -276,35 +284,53 @@ export function createFeedbackController({ external = false } = {}) {
     );
     emit();
   };
+  // Removes an aborted signal's listener once its request ends.
+  const detachSignal = new Map<number, () => void>();
   const enqueue = <T>(
     kind: FeedbackRequest["kind"],
-    value: string | ConfirmOptions | PromptOptions
+    value: string | ConfirmOptions | PromptOptions | AlertOptions
   ): Promise<T> => {
-    if (disposed)
-      return Promise.resolve((kind === "confirm" ? false : null) as T);
+    const options = typeof value === "string" ? { message: value } : value;
+    if (disposed || options.signal?.aborted)
+      return Promise.resolve(cancelValue(kind) as T);
     warnUnattached();
-    const request = {
-      id: ++sequence,
-      kind,
-      options: typeof value === "string" ? { message: value } : value,
-    };
+    const request = { id: ++sequence, kind, options };
     const result = new Promise<T>((resolve, reject) =>
       resolvers.set(request.id, { resolve, reject })
     );
     pending.push(request);
+    if (options.signal) {
+      const signal = options.signal;
+      const abort = () => {
+        if (current?.id === request.id) return settle(cancelValue(kind), undefined, request.id);
+        const at = pending.findIndex((item) => item.id === request.id);
+        if (at < 0) return;
+        pending.splice(at, 1);
+        const handler = resolvers.get(request.id);
+        resolvers.delete(request.id);
+        detachSignal.get(request.id)?.();
+        handler?.resolve(cancelValue(kind));
+        emit();
+      };
+      signal.addEventListener("abort", abort, { once: true });
+      detachSignal.set(request.id, () => { signal.removeEventListener("abort", abort); detachSignal.delete(request.id); });
+    }
     if (!current) current = pending.shift()!;
     emit();
     return result;
   };
   const settle = (
-    value: boolean | string | null,
+    value: boolean | string | null | undefined,
     error?: unknown,
     requestId = current?.id
   ) => {
     if (!current || current.id !== requestId) return;
     const handler = resolvers.get(current.id);
     resolvers.delete(current.id);
-    error === undefined ? handler?.resolve(value) : handler?.reject(error);
+    detachSignal.get(current.id)?.();
+    // An alert resolves with nothing, whatever closed it.
+    const result = current.kind === "alert" ? undefined : value;
+    error === undefined ? handler?.resolve(result) : handler?.reject(error);
     current = pending.shift() || null;
     emit();
   };
@@ -338,6 +364,7 @@ export function createFeedbackController({ external = false } = {}) {
     },
     confirm: (value) => enqueue<boolean>("confirm", value),
     prompt: (value) => enqueue<string | null>("prompt", value),
+    alert: (value) => enqueue<void>("alert", value),
   };
   return {
     api,
@@ -386,8 +413,9 @@ export function createFeedbackController({ external = false } = {}) {
         if (request)
           resolvers
             .get(request.id)
-            ?.resolve(request.kind === "confirm" ? false : null);
+            ?.resolve(cancelValue(request.kind));
       resolvers.clear();
+      detachSignal.forEach((detach) => detach());
       pending.length = 0;
       current = null;
       timers.forEach(clearTimeout);

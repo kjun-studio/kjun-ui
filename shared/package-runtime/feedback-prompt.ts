@@ -27,10 +27,10 @@ export function graphemeCount(text: string) {
 }
 
 export interface FeedbackDialogState { value: string; error: string; busy: boolean }
-type Settle = (value: string | boolean | null, reason?: unknown, id?: number) => void;
+type Settle = (value: string | boolean | null | undefined, reason?: unknown, id?: number) => void;
 interface SessionController { getSnapshot(): { current?: { id: number } | null }; settle: Settle }
 interface SessionOptions {
-  kind: "confirm" | "prompt";
+  kind: "confirm" | "prompt" | "alert";
   id: number;
   options: Record<string, unknown> & {
     validator?: (value: string) => boolean | string | Promise<boolean | string>;
@@ -80,7 +80,8 @@ export function createFeedbackSession({ kind, id, options, controller, messages,
     cancel() {
       if (working || !active()) return;
       session.dispose();
-      controller.settle(prompt ? null : false, undefined, id);
+      // An alert has no cancel: Escape or the backdrop acknowledge it.
+      controller.settle(prompt ? null : kind === "alert" ? undefined : false, undefined, id);
     },
     async submit() {
       const state = get();
@@ -97,7 +98,7 @@ export function createFeedbackSession({ kind, id, options, controller, messages,
           controller.settle(state.value, undefined, id);
         } else {
           await options.onConfirm?.();
-          controller.settle(true, undefined, id);
+          controller.settle(kind === "alert" ? undefined : true, undefined, id);
         }
       } catch (reason) {
         set({ error: feedbackErrorText(reason, messages), busy: false });

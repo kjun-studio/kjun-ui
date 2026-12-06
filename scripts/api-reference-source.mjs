@@ -147,7 +147,7 @@ export function feedbackApiMembers() {
         .getProperties()
         .map((p) => "toast." + p.name),
     ],
-    options: ["ToastOptions", "ConfirmOptions", "PromptOptions"].flatMap((name) =>
+    options: ["ToastOptions", "ConfirmOptions", "PromptOptions", "AlertOptions"].flatMap((name) =>
       props(name).map((p) => name + "." + p.name),
     ),
   };

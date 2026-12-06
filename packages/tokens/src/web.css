@@ -440,10 +440,9 @@ fieldset.kjun-form-group { border: 0; padding: 0; margin-inline: 0; margin-top: 
   gap: var(--_kjun-geometry-dimension-value8);
   margin-top: var(--_kjun-extension-feedback-dialog-actions-gap);
 }
-/* Phones: the two choices split the width with large targets. */
+/* Phones: the choices split the width; the dialog picks the large button size there (an alert's one button fills it). */
 @media (width <= token(responsive.modal)) {
-  /* Buttons set their height inline, so the large target needs to win over it. */
-  .kjun-feedback-dialog-actions > .kjun-button { flex: 1; height: var(--_kjun-geometry-button-heights-lg) !important; }
+  .kjun-feedback-dialog-actions > .kjun-button { flex: 1; }
 }
 .kjun-modal-footer {
   padding: var(--_kjun-geometry-modal-header-padding-y) var(--_kjun-geometry-modal-padding);

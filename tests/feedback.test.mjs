@@ -113,3 +113,19 @@ test('toasts beyond the limit wait behind the shown ones with their time paused,
  assert.deepEqual(c.getSnapshot().toasts.map(t=>t.message),['lasting','first','second','third'],'a waiting toast keeps its time; the shown fourth expired');
  c.api.toast.success('compact',{compact:true});assert.equal(c.getSnapshot().toasts.at(-1).compact,true);assert.equal('showProgress' in c.getSnapshot().toasts.at(-1),false);c.dispose();
 });
+test('alert resolves with nothing however it closes, and queues like confirm and prompt',async()=>{
+ const c=createFeedbackController();const first=c.api.alert('saved'),second=c.api.alert({title:'t',message:'m'});
+ assert.equal(c.getSnapshot().current.kind,'alert');assert.equal(c.getSnapshot().current.options.message,'saved');
+ c.settle(true);assert.equal(await first,undefined);c.settle(false);assert.equal(await second,undefined);
+ const third=c.api.alert('gone');c.dispose();assert.equal(await third,undefined);assert.equal(await c.api.alert('after'),undefined);
+});
+test('an aborted signal ends the request as cancelled, whether it is shown, queued or already aborted',async()=>{
+ const c=createFeedbackController();const a=new AbortController(),b=new AbortController();
+ const shown=c.api.confirm({message:'shown',signal:a.signal}),queued=c.api.prompt({message:'queued',signal:b.signal}),last=c.api.alert({message:'last',signal:b.signal});
+ b.abort();assert.equal(await queued,null);assert.equal(await last,undefined);assert.equal(c.getSnapshot().current.options.message,'shown');
+ a.abort();assert.equal(await shown,false);assert.equal(c.getSnapshot().current,null);
+ assert.equal(await c.api.confirm({signal:AbortSignal.abort()}),false);assert.equal(c.getSnapshot().current,null);
+ // A settled request ignores a later abort, and the next request is untouched.
+ const d=new AbortController();const done=c.api.confirm({signal:d.signal});const next=c.api.confirm('next');c.settle(true);assert.equal(await done,true);d.abort();
+ assert.equal(c.getSnapshot().current.options.message,'next');c.settle(true);assert.equal(await next,true);c.dispose();
+});

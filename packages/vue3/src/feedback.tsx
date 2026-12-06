@@ -1,7 +1,7 @@
 import type { ToastPlacement } from "../../../shared/package-runtime/toast-placement";
 import { ToastStack, usePresentedToasts } from "./toast-stack";
 import { useKjunMessages } from "./runtime/messages";
-import { computed, inject, nextTick, onBeforeUnmount, provide, reactive, ref, shallowRef, watch,
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, watch,
   type InjectionKey, type PropType, type SlotsType, type VNodeChild } from "vue";
 import { defineComponent } from "./runtime/component";
 import { createFeedbackController, feedbackControllerOf, tokens, type ConfirmOptions, type FeedbackRequest, type KjunFeedback, type PromptOptions } from "@kjun-ui/tokens";
@@ -35,6 +35,17 @@ function usePresentedRequest(current: () => FeedbackRequest | null, reduced: () 
   return computed(() => ({ request: request.value, open: !!request.value && current()?.id === request.value.id }));
 }
 
+// Phones: the dialog's buttons split the width at the large size (like React and Native).
+function useNarrowDialog() {
+  const query = `(width <= ${tokens.responsive.modal}px)`;
+  const narrow = ref(typeof matchMedia === "function" && matchMedia(query).matches);
+  let media: MediaQueryList | undefined;
+  const sync = () => { narrow.value = !!media?.matches; };
+  onMounted(() => { if (typeof matchMedia !== "function") return; media = matchMedia(query); sync(); media.addEventListener("change", sync); });
+  onBeforeUnmount(() => media?.removeEventListener("change", sync));
+  return narrow;
+}
+
 const FeedbackDialog = defineComponent({
   name: "KjunFeedbackDialog",
   props: { controller: { type: Object as PropType<Controller>, required: true }, request: { type: Object as PropType<FeedbackRequest>, required: true }, open: { type: Boolean, required: true } },
@@ -46,20 +57,22 @@ const FeedbackDialog = defineComponent({
     const session = createFeedbackSession({ kind: props.request.kind, id: props.request.id, options: options as never, controller: props.controller,
       messages: m.value, get: () => state, set: (patch) => Object.assign(state, patch) });
     onBeforeUnmount(session.dispose);
-    const prompt = props.request.kind === "prompt", ids = useKjunId("kjun-feedback-");
+    const prompt = props.request.kind === "prompt", alert = props.request.kind === "alert", ids = useKjunId("kjun-feedback-");
+    const narrow = useNarrowDialog();
     const field = ref<{ el?: HTMLInputElement | HTMLTextAreaElement | null } | null>(null);
     // Renaming: the starting text opens selected, so typing replaces it.
     watch(() => props.open, open => { if (open && prompt && options.initialValue) nextTick(() => field.value?.el?.select()); }, { immediate: true });
     return () => {
-      const title = options.title || (prompt ? m.value.promptTitle : m.value.confirmTitle), danger = options.type === "danger";
+      const title = options.title || (prompt ? m.value.promptTitle : alert ? m.value.alertTitle : m.value.confirmTitle), danger = options.type === "danger";
+      const buttonSize = narrow.value ? "lg" : "md";
       const required = options.requiredValue != null ? splitAround(m.value.typeToConfirm(options.requiredValue), options.requiredValue) : null;
       const messageId = options.message ? ids + "-message" : undefined, errorId = ids + "-error";
       const describe = (...list: (string | false | undefined)[]) => list.filter(Boolean).join(" ") || undefined;
-      const shared = { id: ids + "-input", autofocus: true, maxlength: options.maxLength, placeholder: options.placeholder,
+      const shared = { id: ids + "-input", autofocus: true, maxLength: options.maxLength, placeholder: options.placeholder,
         inputmode: options.inputMode, autocomplete: options.autoComplete, "onUpdate:modelValue": session.edit };
       return (
         <KjunModal open={props.open} {...{ "onUpdate:open": (open: boolean) => { if (!open) session.cancel(); } }}
-          size="sm" ariaLabel={title} ariaDescribedBy={prompt ? undefined : describe(messageId, !!state.error && errorId)}
+          size="sm" ariaLabel={title} role={prompt ? "dialog" : "alertdialog"} ariaDescribedBy={prompt ? undefined : describe(messageId, !!state.error && errorId)}
           showHeader={false} closeOnEsc={!state.busy} closeOnOverlay={!state.busy}>
           <div class="kjun-feedback-dialog">
             <h2>{title}</h2>
@@ -77,7 +90,7 @@ const FeedbackDialog = defineComponent({
                   {options.maxLength != null && <span class="kjun-feedback-dialog-count" aria-hidden="true">{graphemeCount(state.value)} / {options.maxLength}</span>}
                 </div>
                 {options.multiline ? <>
-                  <KjunTextarea ref={field} modelValue={state.value} error={!!state.error} maxLength={options.maxLength}
+                  <KjunTextarea ref={field} modelValue={state.value} error={!!state.error}
                     {...{ ...shared, "aria-describedby": describe(messageId, !!state.error && errorId), onSubmit: session.submit }} />
                   {state.error && <p id={errorId} class="kjun-feedback-dialog-error" role="alert">{state.error}</p>}
                 </> : (
@@ -87,8 +100,9 @@ const FeedbackDialog = defineComponent({
               </div>
             )}
             <div class="kjun-feedback-dialog-actions">
-              <KjunButton variant="secondary" disabled={state.busy} onClick={session.cancel}>{options.cancelText || m.value.cancel}</KjunButton>
-              <KjunButton variant={danger ? "danger" : "primary"} loading={state.busy} disabled={!session.ready(state)} onClick={session.submit}>{options.confirmText || m.value.confirm}</KjunButton>
+              {/* Focus starts on the safe choice: Cancel when the action is dangerous, otherwise the confirm button. */}
+              {!alert && <KjunButton variant="secondary" size={buttonSize} {...{ autofocus: !prompt && danger || undefined }} disabled={state.busy} onClick={session.cancel}>{options.cancelText || m.value.cancel}</KjunButton>}
+              <KjunButton variant={danger ? "danger" : "primary"} size={buttonSize} {...{ autofocus: !prompt && (alert || !danger) || undefined }} loading={state.busy} disabled={!session.ready(state)} onClick={session.submit}>{options.confirmText || m.value.confirm}</KjunButton>
             </div>
           </div>
         </KjunModal>
@@ -144,4 +158,4 @@ export const KjunFeedbackProvider = defineComponent({
     );
   },
 });
-export type { ConfirmOptions, KjunFeedback, PromptOptions, ToastOptions, ToastDismissReason, ToastPromiseMessages } from "@kjun-ui/tokens";
+export type { AlertOptions, ConfirmOptions, KjunFeedback, PromptOptions, ToastOptions, ToastDismissReason, ToastPromiseMessages } from "@kjun-ui/tokens";

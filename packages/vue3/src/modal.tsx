@@ -124,6 +124,8 @@ const kjunModalProps = {
   ariaLabel: { type: String, default: undefined },
   /** Id of the element that describes the dialog (e.g. its message), read after its name. */
   ariaDescribedBy: { type: String, default: undefined },
+  /** "alertdialog" for a window that asks the user to confirm or acknowledge something (a confirmation, a warning). */
+  role: { type: String as PropType<"dialog" | "alertdialog">, default: "dialog" },
   /** Read after the exit finishes; a missing target falls back to the opener or parent window. */
   returnFocus: focusReturnProp,
 } as const;
@@ -171,7 +173,7 @@ export const KjunModal = defineComponent({
               height: props.height || (props.size === "full" ? "calc(100dvh - 2 * var(--_kjun-geometry-modal-mobile-inset))" : undefined),
             }}>
               <DismissButton onDismiss={close} />
-              <section ref={(node: unknown) => { dialog.value = node as HTMLElement | null; rootRef(node); }} class="kjun-modal-dialog" role="dialog" tabindex={-1}
+              <section ref={(node: unknown) => { dialog.value = node as HTMLElement | null; rootRef(node); }} class="kjun-modal-dialog" role={props.role} tabindex={-1}
                 aria-label={explicitLabel || (labelledByHeading ? undefined : props.title.trim() || m.value.dialog)} aria-labelledby={labelledByHeading ? id : undefined} aria-describedby={props.ariaDescribedBy}>
                 {props.showHeader && (titled || props.closable) && (
                   <div class="kjun-modal-header" data-bare={titled ? undefined : ""}>

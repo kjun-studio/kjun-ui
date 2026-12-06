@@ -267,6 +267,7 @@
       "footerSize",
       "ariaLabel",
       "ariaDescribedBy",
+      "role",
       "returnFocus",
       "form"
     ],
@@ -298,6 +299,7 @@
       "children",
       "ariaLabel",
       "ariaDescribedBy",
+      "role",
       "onAfterClose",
       "returnFocus",
       "form"
@@ -331,7 +333,8 @@
       "ariaLabel",
       "ariaDescription",
       "onAfterClose",
-      "ariaDescribedBy"
+      "ariaDescribedBy",
+      "role"
     ]
   },
   "KjunPopover": {

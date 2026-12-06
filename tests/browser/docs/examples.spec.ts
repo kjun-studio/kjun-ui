@@ -129,15 +129,15 @@ for (const platform of Object.keys(platforms) as (keyof typeof platforms)[]) {
     await expect(page.getByRole('switch', { name: '비활성', exact: true })).toHaveCount(0);
     await choose(page, '프리셋', '확인·취소');
     await requestConfirm();
-    await frame.getByRole('dialog').getByRole('button', { name: '취소', exact: true }).click();
+    await frame.getByRole('alertdialog').getByRole('button', { name: '취소', exact: true }).click();
     await openExampleSettings(page);
     await page.locator('.example-events > summary').click();
     await expect(page.locator('.example-events')).toContainText('false');
     await choose(page, '프리셋', '비동기 실패');
     await requestConfirm();
-    await frame.getByRole('dialog').getByRole('button', { name: '확인', exact: true }).click();
+    await frame.getByRole('alertdialog').getByRole('button', { name: '확인', exact: true }).click();
     // A failed onConfirm keeps the dialog open with its error (0.19.0) instead of rejecting.
-    await expect(frame.getByRole('dialog').last()).toContainText('실패');
+    await expect(frame.getByRole('alertdialog').last()).toContainText('실패');
   });
 }
 test('compact canvas, unsupported controls, failure fallback, IME, and event history cap', async ({ page }) => {

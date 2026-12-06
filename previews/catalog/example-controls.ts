@@ -463,17 +463,16 @@ export function renderControlExample(name: string, tools: ExampleTools): any {
             title: settings.title, duration: settings.duration, closable: settings.closable,
           }))] : []),
         ...(["전체", "Confirm"].includes(settings.service) ? [button("Confirm 요청", async () => {
-          try {
-            const confirmed = await feedback.confirm({ title: settings.confirmTitle, message: settings.confirmMessage,
-              type: settings.tone, confirmText: settings.confirmText, cancelText: settings.cancelText,
-              onConfirm: async () => {
-                if (settings.confirmAction !== "즉시 완료") await new Promise(resolve => setTimeout(resolve, 600));
-                if (settings.confirmAction === "비동기 실패") throw Error("저장에 실패했습니다");
-              },
-            });
-            message(String(confirmed));
-            return confirmed;
-          } catch (error) { message(String(error)); return { error: String(error) }; }
+          // A failed onConfirm stays in the dialog as its error; the promise ends only with true or false.
+          const confirmed = await feedback.confirm({ title: settings.confirmTitle, message: settings.confirmMessage,
+            type: settings.tone, confirmText: settings.confirmText, cancelText: settings.cancelText,
+            onConfirm: async () => {
+              if (settings.confirmAction !== "즉시 완료") await new Promise(resolve => setTimeout(resolve, 600));
+              if (settings.confirmAction === "비동기 실패") throw Error("저장에 실패했습니다");
+            },
+          });
+          message(String(confirmed));
+          return confirmed;
         })] : []),
         ...(["전체", "Prompt"].includes(settings.service) ? [button("Prompt 요청", async () => {
           const result = await feedback.prompt({ title: settings.promptTitle, message: settings.promptMessage,
@@ -485,6 +484,11 @@ export function renderControlExample(name: string, tools: ExampleTools): any {
           });
           message(String(result));
           return result;
+        })] : []),
+        ...(["전체", "Alert"].includes(settings.service) ? [button("Alert 요청", async () => {
+          await feedback.alert({ title: settings.alertTitle, message: settings.alertMessage, type: settings.tone, confirmText: settings.confirmText });
+          message("확인함");
+          return "acknowledged";
         })] : []),
       ]);
     default:

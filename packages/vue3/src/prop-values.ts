@@ -219,6 +219,7 @@ export const kjunPropValues = Object.freeze({
   KjunModal: Object.freeze({
     confirmVariant: Object.freeze(["danger","primary","success"] as const),
     footerSize: Object.freeze(["sm","md","lg"] as const),
+    role: Object.freeze(["alertdialog","dialog"] as const),
     size: Object.freeze(["sm","md","lg","xl","full"] as const),
   }),
   KjunNumberInput: Object.freeze({

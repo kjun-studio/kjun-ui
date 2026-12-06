@@ -167,6 +167,8 @@ export interface KjunModalProps {
   ariaDescription?: string;
   /** Id of the element that describes the dialog (React Native Web aria-describedby). */
   ariaDescribedBy?: string;
+  /** "alertdialog" for a window that asks the user to confirm or acknowledge something (a confirmation, a warning). On React Native Web it sets the role; native screen readers read it as a dialog. */
+  role?: "dialog" | "alertdialog";
 }
 export function KjunModal({
   open,
@@ -198,6 +200,7 @@ export function KjunModal({
   ariaLabel,
   ariaDescription,
   ariaDescribedBy,
+  role = "dialog",
 }: KjunModalProps) {
   const m = useKjunMessages();
   confirmText ??= m.confirm;
@@ -279,7 +282,7 @@ export function KjunModal({
           accessibilityLabel={ariaLabel || title || m.dialog}
           accessibilityHint={ariaDescription}
           {...(Platform.OS === "web"
-            ? { role: "dialog", "aria-modal": true, ...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {}) }
+            ? { role, "aria-modal": true, ...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {}) }
             : {})}
           style={{ pointerEvents: open ? "auto" : "none",
             opacity: motion.opacity,

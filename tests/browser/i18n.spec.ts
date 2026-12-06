@@ -6,8 +6,7 @@ const region = (page: Page, id: string) => page.getByTestId('region-' + id);
 const dateText = (locale: string) => new Intl.DateTimeFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(2026, 9, 23));
 async function confirmButtons(page: Page, id: string) {
   await region(page, id).getByRole('button', { name: 'confirm ' + id }).click();
-  // React Native Web nests the named dialog inside the modal's own dialog root, so take the innermost match.
-  const dialog = page.getByRole('dialog').filter({ hasText: 'Proceed ' + id }).last();
+  const dialog = page.getByRole('alertdialog').filter({ hasText: 'Proceed ' + id }).last();
   await expect(dialog).toBeVisible();
   return dialog;
 }
