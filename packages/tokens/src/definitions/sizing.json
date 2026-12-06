@@ -329,6 +329,28 @@
       "indicatorRadius": { "$ref": "radius.radius9999" },
       "indicatorGap": { "$ref": "dimension.value2" }
     },
+    "swatchGroup": {
+      "size": {
+        "sm": { "$ref": "button.heights.sm" },
+        "md": { "$ref": "button.heights.md" },
+        "lg": { "$ref": "button.heights.lg" }
+      },
+      "iconSize": {
+        "sm": { "$ref": "iconSizes.default" },
+        "md": { "$ref": "iconSizes.default" },
+        "lg": { "$ref": "iconSizes.large" }
+      },
+      "textSize": {
+        "sm": { "$ref": "typography.label.fontSizePx" },
+        "md": { "$ref": "typography.bodyLg.fontSizePx" },
+        "lg": { "$ref": "typography.pageTitle.fontSizePx" }
+      },
+      "gap": { "$ref": "space.inline.sm" },
+      "rowGap": { "$ref": "dimension.value10" },
+      "ringWidth": { "$ref": "extensions.colorPicker.ringWidth" },
+      "ringGap": { "$ref": "extensions.colorPicker.ringGap" },
+      "addBorderWidth": { "$ref": "border.controlWidth" }
+    },
     "calendar": {
       "width": 312,
       "padding": { "$ref": "dimension.value12" },
