@@ -3,6 +3,10 @@
 // "" and NaN draw no badge (an empty pill reads as noise); 0 stays visible, as the documented contract promises.
 export type NavigationBadge = string | number | boolean;
 export const navigationBadgeMaximum = 99;
+/** How loud a badge is: "alert" (the default) is the danger pill, "neutral" a quiet grey count for plain totals. */
+export type NavigationBadgeTone = "alert" | "neutral";
+/** Bottom and floating bars: a count of 0 is nothing new, so it draws no badge and adds nothing to the name. */
+export const destinationBadge = (badge: NavigationBadge | null | undefined): NavigationBadge | undefined => badge === 0 || badge == null ? undefined : badge;
 
 const empty = (badge: NavigationBadge | null | undefined) =>
   badge == null || badge === false || badge === "" || (typeof badge === "number" && Number.isNaN(badge));

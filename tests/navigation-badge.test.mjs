@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { badgeCount, badgeSpoken, navigationBadge, navigationLabel } from '../shared/package-runtime/navigation-badge.ts';
+import { badgeCount, badgeSpoken, destinationBadge, navigationBadge, navigationLabel } from '../shared/package-runtime/navigation-badge.ts';
 
 test('empty text and NaN draw no badge, while 0 stays visible', () => {
   assert.deepEqual(navigationBadge(0), { dot: false, text: '0' });
@@ -30,4 +30,12 @@ test('badgeCount follows its own maximum', () => {
   assert.equal(badgeCount(1000, 999), '999+');
   assert.equal(badgeCount(0), null);
   assert.equal(badgeCount(undefined), null);
+});
+
+test('bottom and floating bars draw and read no badge for a count of 0', () => {
+  assert.equal(navigationBadge(destinationBadge(0)), null);
+  assert.equal(navigationLabel('장바구니', destinationBadge(0), '새 소식', n => `새 항목 ${n}개`), '장바구니');
+  assert.equal(destinationBadge(3), 3);
+  assert.equal(destinationBadge('0'), '0');
+  assert.equal(destinationBadge(true), true);
 });

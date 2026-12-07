@@ -122,10 +122,6 @@
 .kjun-side-navigation[data-rail-labels]{--_kjun-side-navigation-boundary-start:calc((var(--_kjun-extension-side-navigation-rail-item-width) - var(--_kjun-extension-side-navigation-rail-indicator-width)) / 2);--_kjun-side-navigation-boundary-width:var(--_kjun-extension-side-navigation-rail-indicator-width)}
 /* In a labelled rail the names under the icons stay a step lighter, and the current page's (or a row over it) takes full ink. */
 .kjun-side-navigation[data-rail-labels] .kjun-side-navigation-item:is([aria-current],[data-current-within]),.kjun-side-navigation[data-rail-labels] .kjun-side-navigation-item:not([aria-disabled=true],:disabled):active{color:var(--_kjun-color-text)}
-/* badgeTone="neutral": a plain total in a quiet grey pill (or a grey dot), so the alert pill keeps its weight for what
-   needs attention. A flyout lives outside the menu, so the rule is not scoped to it. */
-.kjun-navigation-badge[data-tone=neutral]{background:var(--_kjun-color-tertiary);color:var(--_kjun-color-text-secondary)}
-.kjun-navigation-badge[data-tone=neutral][data-dot]{background:var(--_kjun-color-text-tertiary)}
 /* Icons only, a parent or a group that opens something (in place after widening, or in a flyout) carries a small chevron
    on its icon's lower end corner, so it never looks like a link. The disc takes the fill under it, like a badge's ring. */
 .kjun-side-navigation-opens{position:absolute;inset-inline-end:calc(-1 * (var(--_kjun-extension-side-navigation-opens-marker-offset) + var(--_kjun-extension-side-navigation-opens-marker-size) / 2));bottom:calc(-1 * var(--_kjun-extension-side-navigation-opens-marker-offset));display:flex;align-items:center;justify-content:center;width:var(--_kjun-extension-side-navigation-opens-marker-size);height:var(--_kjun-extension-side-navigation-opens-marker-size);border-radius:50%;background:var(--_kjun-navigation-ring,var(--_kjun-color-surface));color:var(--_kjun-color-text-tertiary);pointer-events:none}

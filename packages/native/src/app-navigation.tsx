@@ -1,6 +1,6 @@
 import { useKjunMessages } from "../../../shared/package-runtime/messages-context";
 import { hasContent } from "../../../shared/package-runtime/content-presence";
-import { navigationBadge, navigationLabel, type NavigationBadge } from "../../../shared/package-runtime/navigation-badge";
+import { destinationBadge, navigationBadge, navigationLabel, type NavigationBadge, type NavigationBadgeTone } from "../../../shared/package-runtime/navigation-badge";
 import { shadowLayers } from "../../../shared/package-runtime/elevation";
 import { bottomNavigationLayout, navigationIconFilled, revealDelta, type NavigationIconStyle } from "../../../shared/package-runtime/bottom-navigation";
 import { isPlainNavigationClick } from "../../../shared/package-runtime/side-navigation";
@@ -59,12 +59,15 @@ export function KjunTopNavigation({ title, description, leading, actions, safeAr
   </TopNavigationContext.Provider>;
 }
 export interface NavigationDestination { key: string; label: string; href?: string; icon?: string;
-  /** A count or short text; true draws a dot. Numbers over 99 show 99+, and the accessible name keeps the value. */
-  badge?: NavigationBadge; disabled?: boolean }
+  /** A count or short text; true draws a dot. Numbers over 99 show 99+, and the accessible name keeps the value. 0 and "" draw nothing. */
+  badge?: NavigationBadge;
+  /** "neutral" draws the badge as a quiet grey count (a cart's items); keep "alert" (the default) for what needs attention. */
+  badgeTone?: NavigationBadgeTone; disabled?: boolean }
 // The ring that cuts a badge out of the icon is a border here (a box-shadow outside the box on Web), so the box grows by it.
 // On an icon it sits on the icon's top end corner; beside a text label it follows the text in the row, taking room.
 // Without a ring (the end of a side navigation row, where nothing is overlapped) it is the bare badge with no offset.
-export function NavigationBadgeMark({ badge, ring, iconSize }: { badge: NavigationDestination["badge"]; ring?: ColorValue; iconSize?: number }) {
+// "neutral" is a quiet grey pill (or a grey dot), as on Web.
+export function NavigationBadgeMark({ badge, ring, iconSize, tone }: { badge: NavigationDestination["badge"]; ring?: ColorValue; iconSize?: number; tone?: NavigationBadgeTone }) {
   const { colors } = useKjunStyles();
   const geometry = tokens.extensions.navigationBadge;
   const width = ring === undefined ? 0 : tokens.border.controlWidth;
@@ -79,8 +82,9 @@ export function NavigationBadgeMark({ badge, ring, iconSize }: { badge: Navigati
     } : { marginStart: ring === undefined ? 0 : geometry.offset - width, alignSelf: mark.dot ? "flex-start" as const : "center" as const }),
     minWidth: size + 2 * width, minHeight: size + 2 * width,
     paddingHorizontal: mark.dot ? 0 : geometry.paddingX, borderRadius: geometry.radius,
-    borderWidth: width, borderColor: ring, backgroundColor: colors.danger, alignItems: "center", justifyContent: "center",
-  }}>{!mark.dot && <KText style={{ ...typeStyle('caption'), fontWeight: typeStyle('control').fontWeight, fontVariant: ["tabular-nums"], color: colors.onDanger }}>{mark.text}</KText>}</View>;
+    borderWidth: width, borderColor: ring, alignItems: "center", justifyContent: "center",
+    backgroundColor: tone !== "neutral" ? colors.danger : mark.dot ? colors.textTertiary : colors.tertiary,
+  }}>{!mark.dot && <KText style={{ ...typeStyle('caption'), fontWeight: typeStyle('control').fontWeight, fontVariant: ["tabular-nums"], color: tone === "neutral" ? colors.textSecondary : colors.onDanger }}>{mark.text}</KText>}</View>;
 }
 type PressState = { pressed: boolean; hovered?: boolean };
 type Navigate = (key: string, event: GestureResponderEvent) => void;
@@ -139,12 +143,12 @@ function BottomDestination({ item, selected, parts, iconOnly, hasIcons, iconStyl
   // The badge ring follows the fill under it (hover or press), else the bar's surface, or the page background without one.
   const badge = (state: PressState, iconSize?: number) => {
     const fill = press(state);
-    return <NavigationBadgeMark badge={item.badge} ring={fill === "transparent" ? (surface ? colors.surface : colors.background) : fill} iconSize={iconSize} />;
+    return <NavigationBadgeMark badge={destinationBadge(item.badge)} tone={item.badgeTone} ring={fill === "transparent" ? (surface ? colors.surface : colors.background) : fill} iconSize={iconSize} />;
   };
   return <Pressable focusRingInset={geometry.pressInset} focusRingRadius={geometry.pressRadius}
     {...(Platform.OS === "web" ? { href: item.disabled ? undefined : item.href, "aria-current": selected ? "page" : undefined } : {})}
     accessibilityRole={Platform.OS === "web" && item.href ? "link" : "button"}
-    accessibilityLabel={navigationLabel(item.label, item.badge, m.newContent, m.newCount)}
+    accessibilityLabel={navigationLabel(item.label, destinationBadge(item.badge), m.newContent, m.newCount)}
     accessibilityState={{ selected, disabled: !!item.disabled }} disabled={item.disabled}
     onPress={pressDestination(item, selected, onNavigate, onReselect)}
     style={{ flex: 1, minWidth: 0, maxWidth: geometry.itemMaximumWidth, minHeight: iconOnly ? geometry.iconOnlyMinimumHeight : geometry.minimumHeight, alignItems: "center",
@@ -212,7 +216,7 @@ export function KjunFloatingNavigation({ items, value, ariaLabel, safeArea = tru
             onLayout={event => { const { x, width } = event.nativeEvent.layout; spots.current.set(item.key, { x, width }); if (selected) reveal(); }}
             {...(Platform.OS === "web" ? { href: item.disabled ? undefined : item.href, "aria-current": selected ? "page" : undefined } : {})}
             accessibilityRole={Platform.OS === "web" && item.href ? "link" : "button"}
-            accessibilityLabel={navigationLabel(item.label, item.badge, m.newContent, m.newCount)}
+            accessibilityLabel={navigationLabel(item.label, destinationBadge(item.badge), m.newContent, m.newCount)}
             accessibilityState={{ selected, disabled: !!item.disabled }} disabled={item.disabled}
             onPress={pressDestination(item, selected, onNavigate, onReselect)}
             style={(state: PressState) => ({ minWidth: geometry.itemSize, height: geometry.itemSize, borderRadius: geometry.radius,
@@ -222,8 +226,8 @@ export function KjunFloatingNavigation({ items, value, ariaLabel, safeArea = tru
               // The ring follows the fill under the badge (the inverted current item, hover or press).
               const ring = fill(state) === "transparent" ? colors.surface : fill(state);
               return item.icon
-                ? <View style={{ width: geometry.iconSize, height: geometry.iconSize }}><KjunIcon name={item.icon} filled={selected} size={geometry.iconSize} color={ink} /><NavigationBadgeMark badge={item.badge} ring={ring} iconSize={geometry.iconSize} /></View>
-                : <View style={{ flexDirection: "row", alignItems: "center" }}><KText style={{ ...typeStyle('control'), color: ink }}>{item.label}</KText><NavigationBadgeMark badge={item.badge} ring={ring} /></View>;
+                ? <View style={{ width: geometry.iconSize, height: geometry.iconSize }}><KjunIcon name={item.icon} filled={selected} size={geometry.iconSize} color={ink} /><NavigationBadgeMark badge={destinationBadge(item.badge)} tone={item.badgeTone} ring={ring} iconSize={geometry.iconSize} /></View>
+                : <View style={{ flexDirection: "row", alignItems: "center" }}><KText style={{ ...typeStyle('control'), color: ink }}>{item.label}</KText><NavigationBadgeMark badge={destinationBadge(item.badge)} tone={item.badgeTone} ring={ring} /></View>;
             }}
           </Pressable>;
         })}

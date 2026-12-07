@@ -334,6 +334,10 @@ button.kjun-avatar-group:disabled{cursor:not-allowed;opacity:var(--_kjun-state-o
   top:0; inset-inline-start:calc(100% - var(--_kjun-extension-navigation-badge-dot-overlap));
   min-width:0; min-height:0; width:var(--_kjun-extension-navigation-badge-dot-size); height:var(--_kjun-extension-navigation-badge-dot-size); padding:0;
 }
+/* badgeTone="neutral": a plain total in a quiet grey pill (or a grey dot), so the alert pill keeps its weight for what
+   needs attention. Shared by the bottom, floating and side navigation; a side flyout lives outside the menu, so it is not scoped. */
+.kjun-navigation-badge[data-tone=neutral]{background:var(--_kjun-color-tertiary);color:var(--_kjun-color-text-secondary)}
+.kjun-navigation-badge[data-tone=neutral][data-dot]{background:var(--_kjun-color-text-tertiary)}
 /* Without a surface the bar shows the page background, so the ring takes that colour instead. */
 .kjun-bottom-navigation[data-surface="false"] { --_kjun-navigation-ring: var(--_kjun-color-background); }
 /* The ring follows the fill under the badge, so hover and press do not show a surface-coloured halo. */

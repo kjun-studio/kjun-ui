@@ -1,10 +1,10 @@
-import { navigationBadge, navigationLabel, type NavigationBadge } from "./navigation-badge";
+import { navigationBadge, navigationLabel, type NavigationBadge, type NavigationBadgeTone } from "./navigation-badge";
 
 /** A small button at the end of a row or a group title, such as "New" or "More". It does not navigate; the press reaches
  * onAction (Vue: the action event) with the row's key and the action's key. */
 export interface SideNavigationAction { key: string; icon: string; label: string }
 /** How loud a badge is: "alert" (the default) is the danger pill, "neutral" a quiet grey count for plain totals. */
-export type SideNavigationBadgeTone = "alert" | "neutral";
+export type SideNavigationBadgeTone = NavigationBadgeTone;
 /** A destination in the side navigation: the bottom navigation's shape, so one list can feed both. */
 export interface SideNavigationDestination { key: string; label: string; href: string;
   /** Drawn on top-level rows only; a child row starts at its parent's label and draws no icon. */

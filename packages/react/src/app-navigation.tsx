@@ -1,6 +1,6 @@
 import { webSafeBottom, webSafeTop } from "../../../shared/package-runtime/safe-area";
 import { useKjunMessages } from "../../../shared/package-runtime/messages-context";
-import { navigationBadge, navigationLabel, type NavigationBadge } from "../../../shared/package-runtime/navigation-badge";
+import { destinationBadge, navigationBadge, navigationLabel, type NavigationBadge, type NavigationBadgeTone } from "../../../shared/package-runtime/navigation-badge";
 import { bottomNavigationLayout, floatingBarEdge, navigationIconFilled, revealDelta, type NavigationIconStyle } from "../../../shared/package-runtime/bottom-navigation";
 import { isPlainNavigationClick } from "../../../shared/package-runtime/side-navigation";
 export type { NavigationIconStyle };
@@ -28,18 +28,20 @@ export function KjunTopNavigation({ title, description, leading, actions, safeAr
 }
 export interface NavigationDestination { key: string; label: string; href: string; icon?: string;
   /** A count or short text; true draws a dot. Numbers over 99 show 99+, and the accessible name keeps the value. 0 and "" draw nothing. */
-  badge?: NavigationBadge; disabled?: boolean }
+  badge?: NavigationBadge;
+  /** "neutral" draws the badge as a quiet grey count (a cart's items); keep "alert" (the default) for what needs attention. */
+  badgeTone?: NavigationBadgeTone; disabled?: boolean }
 type Navigate = (key: string, event: MouseEvent<HTMLAnchorElement>) => void;
-function NavigationBadgeMark({ badge }: { badge: NavigationDestination["badge"] }) {
-  const mark = navigationBadge(badge);
-  return mark && <span className="kjun-navigation-badge" data-dot={mark.dot || undefined} aria-hidden="true">{mark.text}</span>;
+function NavigationBadgeMark({ item }: { item: NavigationDestination }) {
+  const mark = navigationBadge(destinationBadge(item.badge));
+  return mark && <span className="kjun-navigation-badge" data-dot={mark.dot || undefined} data-tone={item.badgeTone === "neutral" ? "neutral" : undefined} aria-hidden="true">{mark.text}</span>;
 }
 /** One destination link, shared by the bottom and floating bars. */
 function Destination({ item, selected, onNavigate, onReselect, children }: { item: NavigationDestination; selected: boolean; onNavigate?: Navigate; onReselect?: Navigate; children: ReactNode }) {
   const m = useKjunMessages();
   // A disabled destination keeps its link role and name (an <a> without href has neither) but leaves the tab order.
   return <a href={item.disabled ? undefined : item.href} role={item.disabled ? "link" : undefined} tabIndex={item.disabled ? -1 : undefined}
-    aria-label={navigationLabel(item.label, item.badge, m.newContent, m.newCount)} aria-disabled={item.disabled || undefined} aria-current={selected ? "page" : undefined}
+    aria-label={navigationLabel(item.label, destinationBadge(item.badge), m.newContent, m.newCount)} aria-disabled={item.disabled || undefined} aria-current={selected ? "page" : undefined}
     onClick={event => {
       if (item.disabled) { event.preventDefault(); return; }
       // A modified click opens a new tab or window, which the browser handles; only a plain click is the app's to route.
@@ -78,7 +80,7 @@ export function KjunBottomNavigation({ items, value, ariaLabel, safeArea = true,
   return <nav ref={bar} className="kjun-bottom-navigation" data-icons={layout.hasIcons || undefined} data-icon-style={iconStyle} data-labels={layout.iconOnly ? "false" : undefined} data-surface={surface ? undefined : "false"} data-sticky={sticky || undefined} aria-label={ariaLabel} style={{ paddingBottom: webSafeBottom(safeArea) }}>
     {items.map(item => {
       const selected = value === item.key, parts = layout.parts(item);
-      const badge = <NavigationBadgeMark badge={item.badge} />;
+      const badge = <NavigationBadgeMark item={item} />;
       return <Destination key={item.key} item={item} selected={selected} onNavigate={onNavigate} onReselect={onReselect}>
         {parts.iconBox && <span className="kjun-navigation-icon">{item.icon && <KjunIcon name={item.icon} filled={navigationIconFilled(iconStyle, selected)} size={tokens.extensions.bottomNavigation.iconSize} />}{badge}</span>}
         {parts.showLabel && <span className="kjun-navigation-label">{item.label}{!parts.badgeOnIcon && badge}</span>}
@@ -114,7 +116,7 @@ export function KjunFloatingNavigation({ items, value, ariaLabel, safeArea = tru
   return <nav ref={bar} className="kjun-floating-navigation" data-sticky={sticky || undefined} aria-label={ariaLabel} style={{ marginBottom: edge, bottom: sticky ? edge : undefined }}>
     {items.map(item => {
       const selected = value === item.key;
-      const badge = <NavigationBadgeMark badge={item.badge} />;
+      const badge = <NavigationBadgeMark item={item} />;
       return <Destination key={item.key} item={item} selected={selected} onNavigate={onNavigate} onReselect={onReselect}>
         {item.icon
           ? <span className="kjun-navigation-icon"><KjunIcon name={item.icon} filled={selected} size={geometry.iconSize} />{badge}</span>

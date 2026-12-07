@@ -71,8 +71,11 @@ export function generate(input: UsageInput) {
       break;
     }
     case 'KjunBottomNavigation':
-      content = b.group([b.node(name, { value: b.state('destination', 'home'), ...b.props('iconStyle', 'showLabels', 'keyboardVisible', 'hideOnKeyboard'),
-        items: b.data('items', [{ key: 'home', label: '홈', href: '#home', icon: 'home' }, { key: 'activity', label: s.long ? '모든 프로젝트 활동 내역' : '활동', href: '#activity', icon: 'list', badge: 3 }, { key: 'settings', label: '설정', href: '#settings', icon: 'settings' }]),
+      // badgeTone 'neutral' is a plain total in grey; the default alert pill stays for what needs attention. A count of 0 draws nothing.
+      content = b.group([b.node(name, { value: b.state('destination', 'home'), ...b.props('iconStyle', 'showLabels', 'surface', 'keyboardVisible', 'hideOnKeyboard'),
+        items: b.data('items', [{ key: 'home', label: '홈', href: '#home', icon: 'home' }, { key: 'activity', label: s.long ? '모든 프로젝트 활동 내역' : '활동', href: '#activity', icon: 'list', badge: 3 },
+          ...(s.badges ? [{ key: 'cart', label: '장바구니', href: '#cart', icon: 'shopping-cart', badge: 12, badgeTone: 'neutral' }, { key: 'profile', label: '내 정보', href: '#profile', icon: 'user', badge: true, badgeTone: 'neutral' }] : []),
+          { key: 'settings', label: '설정', href: '#settings', icon: 'settings', ...(s.disabled ? { disabled: true } : {}) }]),
         onNavigate: b.handler('navigate', 'key, event', (b.native ? '' : 'event.preventDefault();\n') + b.set('destination', 'key')),
       }), b.text(expr('"현재 위치: " + state.destination'))]);
       break;
