@@ -139,7 +139,7 @@ export function KjunListRow({ title, description: descriptionNode, badge, icon, 
   const looseChoice = choiceRow && selection.mode === "none";
   const pressableDetails = details && kind !== "static";
   // Like Web: a node description counts when it shows something; a second end line goes with a value beside the text.
-  const description = hasContent(descriptionNode), hasSub = hasContent(trailingDescription);
+  const hasDescription = hasContent(descriptionNode), hasSub = hasContent(trailingDescription);
   const subValue = hasContent(trailing) && hasSub && trailingPosition === "side" && !details;
   useEffect(() => warnListTrailingDescription({ given: hasSub, applies: subValue, hasTrailing: hasContent(trailing), details }), [hasSub, subValue, hasContent(trailing), details]);
   useEffect(() => warnListRowProps({ checked, selected, href, chevron, deviceLink, looseChoice, expanded, pressableDetails, current }), [checked !== undefined, selected !== undefined, !!href, chevron, deviceLink, looseChoice, expanded !== undefined, pressableDetails, current]);
@@ -158,14 +158,14 @@ export function KjunListRow({ title, description: descriptionNode, badge, icon, 
   const bleed = { marginVertical: listRowBleed(paddingY) };
   // Like Web's --_kjun-list-lift: a leading square taller than that band (lg) moves the band, and the ends with it, down
   // so the band, the square and the ends center on one line.
-  const end = (height: number) => description ? { alignSelf: "flex-start" as const, marginTop: lift + (band - height) / 2 } : bleed;
+  const end = (height: number) => hasDescription ? { alignSelf: "flex-start" as const, marginTop: lift + (band - height) / 2 } : bleed;
   const hasLeading = hasContent(leading), geometry = listLeadingGeometry({ size: leadingSize, custom: hasLeading, background: iconBackground != null, open }), leadingWidth = geometry.width, column = Math.max(geometry.column, sharedColumn);
   const glyph = icon ? <KjunIcon name={icon} size={geometry.iconSize} color={iconColor ?? (destructive ? colors.danger : open ? colors.text : colors.textSecondary)} /> : null;
   // On the muted fill an open row's square takes the surface, so it does not dissolve into the section's own fill.
   const tileColor = iconBackground ?? (open ? (destructive ? colors.dangerBg : muted ? colors.surface : colors.secondary) : undefined);
   const front = hasLeading ? content(leading) : glyph && geometry.tile ? <View accessible={false} style={{ width: leadingWidth, height: leadingWidth, borderRadius: open ? list.open.leadingRadius : list.iconBackgroundRadius, alignItems: "center", justifyContent: "center", backgroundColor: tileColor }}>{glyph}</View> : glyph;
-  const leadingHeight = Math.max(geometry.size ? leadingWidth : 0, description ? band : 0);
-  const lift = description && geometry.size ? Math.max(0, (leadingWidth - band) / 2) : 0;
+  const leadingHeight = Math.max(geometry.size ? leadingWidth : 0, hasDescription ? band : 0);
+  const lift = hasDescription && geometry.size ? Math.max(0, (leadingWidth - band) / 2) : 0;
   const switchHeight = tokens.extensions.switch.heights.md, endIcon = list.endIconSize;
   const titleBlock = hasContent(badge) ? <View style={{ flexDirection: "row", alignItems: "flex-start", gap: list.badgeGap, minWidth: 0 }}>
         <KText {...wordProps} numberOfLines={titleLines} style={{ ...titleType, ...words, flexShrink: 1, ...(destructive ? { color: colors.danger } : {}) }}>{title}</KText>
@@ -181,32 +181,32 @@ export function KjunListRow({ title, description: descriptionNode, badge, icon, 
     : side ? <View style={{ flexShrink: 1, minWidth: 0, marginLeft: "auto", alignItems: "flex-start" }}>{content(trailing, { ...trailingType, color: valueColor, textAlign: "left" })}</View>
     // Like Web's trailingDescription: the value keeps the title's line and the second line the first description line.
     // The value takes the title's type in the text color, unless the row is emphasized.
-    : subValue ? <View style={{ maxWidth: `${list.trailingMaxPercent}%`, alignItems: "flex-end", gap: list.descriptionGap, ...(description ? { alignSelf: "flex-start", minHeight: band, marginTop: lift } : {}) }}>
+    : subValue ? <View style={{ maxWidth: `${list.trailingMaxPercent}%`, alignItems: "flex-end", gap: list.descriptionGap, ...(hasDescription ? { alignSelf: "flex-start", minHeight: band, marginTop: lift } : {}) }}>
         <View style={{ minHeight: titleType.lineHeight, justifyContent: "center", alignItems: "flex-end" }}>{content(trailing, { ...(emphasized ? { ...trailingType, color: valueColor } : { ...titleType, color: colors.text }), textAlign: "right" })}</View>
         {content(trailingDescription, { ...descriptionType, color: colors.textTertiary, textAlign: "right" })}
       </View>
-    : <View style={{ maxWidth: `${list.trailingMaxPercent}%`, alignItems: "flex-end", justifyContent: "center", ...(onTitle ? { flexShrink: 0, minHeight: titleType.lineHeight } : description ? { alignSelf: "flex-start", minHeight: band, marginTop: lift } : {}) }}>{content(trailing, { ...trailingType, color: valueColor, textAlign: "right" })}</View>);
+    : <View style={{ maxWidth: `${list.trailingMaxPercent}%`, alignItems: "flex-end", justifyContent: "center", ...(onTitle ? { flexShrink: 0, minHeight: titleType.lineHeight } : hasDescription ? { alignSelf: "flex-start", minHeight: band, marginTop: lift } : {}) }}>{content(trailing, { ...trailingType, color: valueColor, textAlign: "right" })}</View>);
   const parts = <>
     {front && <View style={{ minWidth: column, ...(geometry.size ? { width: column } : {}), flexShrink: 0, minHeight: leadingHeight, alignItems: "center", justifyContent: "center",
-      ...(description ? { alignSelf: "flex-start" } : bleed) }}>{front}</View>}
+      ...(hasDescription ? { alignSelf: "flex-start" } : bleed) }}>{front}</View>}
     <View style={side ? { flexGrow: 0, flexShrink: 0, maxWidth: `${list.details.titleMaxPercent}%` } : { flex: 1, minWidth: 0, ...(lift ? { alignSelf: "flex-start", marginTop: lift } : {}) }}>
       {/* Like Web: a badge follows the title and centers on its first line; a long title wraps before it. */}
       {onTitle ? <View style={{ flexDirection: "row", alignItems: "flex-start", gap, minWidth: 0 }}><View style={{ flex: 1, minWidth: 0 }}>{titleBlock}</View>{endValue}</View> : titleBlock}
       {below && endValue}
-      {description && <KText {...wordProps} numberOfLines={descriptionLines} style={{ marginTop: list.descriptionGap, color: colors.textSecondary, ...descriptionType, ...words }}>{descriptionNode}</KText>}
+      {hasDescription && <KText {...wordProps} numberOfLines={descriptionLines} style={{ marginTop: list.descriptionGap, color: colors.textSecondary, ...descriptionType, ...words }}>{descriptionNode}</KText>}
       {hasContent(children) && <View style={{ marginTop: list.descriptionGap }}>{content(children)}</View>}
     </View>
     {!onTitle && !below && endValue}
     {endMark === "spinner" ? <View style={end(endIcon)}><KjunSpinnerGlyph size={endIcon} color={colors.textTertiary} /></View>
       : endMark === "mark" ? <View style={end(list.markSize)}><ChoiceMark checkbox={kind === "checkbox"} on={!!selected} /></View>
-      : endMark === "check" && <View style={description ? end(endIcon) : undefined}><KjunIcon name="check" size={endIcon} color={colors.brand} /></View>}
+      : endMark === "check" && <View style={hasDescription ? end(endIcon) : undefined}><KjunIcon name="check" size={endIcon} color={colors.brand} /></View>}
     {/* A switch row is one switch control: the drawn switch is decoration and the row carries role and state. */}
     {toggle && <View accessible={false} aria-hidden importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
       // The row is the touch target, so the drawn switch keeps only its own height, like Web.
       style={{ pointerEvents: "none", height: switchHeight, justifyContent: "center", ...end(switchHeight) }}><SwitchMark on={!!checked} busy={busy} /></View>}
     {/* Like Web: an expandable row ends with a chevron that points down and turns over when open. */}
-    {expandable && endMark !== "spinner" && <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={[description ? end(endIcon) : undefined, expanded ? { transform: [{ rotate: "180deg" }] } : null]}><KjunIcon name="chevron-down" size={endIcon} color={colors.textTertiary} /></View>}
-    {chevron && !expandable && endMark !== "spinner" && <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={description ? end(endIcon) : undefined}><KjunIcon name="chevron-right" size={endIcon} color={colors.textTertiary} /></View>}
+    {expandable && endMark !== "spinner" && <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={[hasDescription ? end(endIcon) : undefined, expanded ? { transform: [{ rotate: "180deg" }] } : null]}><KjunIcon name="chevron-down" size={endIcon} color={colors.textTertiary} /></View>}
+    {chevron && !expandable && endMark !== "spinner" && <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={hasDescription ? end(endIcon) : undefined}><KjunIcon name="chevron-right" size={endIcon} color={colors.textTertiary} /></View>}
   </>;
   // Like Web: a details row lines its label and value up on their first line, and a closing emphasized row (a total) keeps
   // a little more room above it.
@@ -247,7 +247,7 @@ export function KjunListRow({ title, description: descriptionNode, badge, icon, 
     {/* A disabled row disables its actions too, so the row never reads as partly available. */}
     {(hasContent(actions) || movable) && <View {...(disabled && Platform.OS === "web" ? { inert: true } : {})} style={{ pointerEvents: disabled ? "none" : "auto", maxWidth: `${list.actionsMaxPercent}%`, flexDirection: "row", flexWrap: "wrap", gap: list.actionsGap, paddingRight: actionsPadding,
       // Like Web: with a description, actions center on the title and first description line instead of a long row's middle.
-      ...(description ? { alignSelf: "flex-start", alignItems: "center", alignContent: "center", minHeight: band, marginTop: paddingY + lift } : {}), opacity: disabled ? tokens.states.opacity.disabled : 1 }}>{content(actions)}{movable && <ReorderControls value={value!} name={nodeText(title) || ariaLabel || ""} />}</View>}
+      ...(hasDescription ? { alignSelf: "flex-start", alignItems: "center", alignContent: "center", minHeight: band, marginTop: paddingY + lift } : {}), opacity: disabled ? tokens.states.opacity.disabled : 1 }}>{content(actions)}{movable && <ReorderControls value={value!} name={nodeText(title) || ariaLabel || ""} />}</View>}
   </>;
   const rule = divider && <Divider inset={inset} />;
   if (!expandable) return <View role={role} style={{ ...head, ...shape }}>{row}{rule}</View>;

@@ -215,9 +215,9 @@ export function KjunButton(input: KjunButtonProps) {
   const prefixIcon = prefixNode || !!prefixName, suffixIcon = suffixNode || !!suffixName;
   const iconOnly = !hasContent && !!(prefixIcon || suffixIcon || busy);
   // A circle with a short label alone (a day number, a count) is a round button as wide as its height: no label minimum or inset.
-  const link = variant === "link", text = variant === "text";
+  const link = variant === "link", isTextVariant = variant === "text";
   // link and text actions are a bare line of text: no height, inset or radius of their own.
-  const textual = link || text, inline = textual && ownInline;
+  const textual = link || isTextVariant, inline = textual && ownInline;
   const roundLabel = shape === "circle" && hasContent && !prefixIcon && !suffixIcon && !block && !textual;
   const positive = ["primary", "danger", "success", "warning"].includes(
     variant
@@ -250,7 +250,7 @@ export function KjunButton(input: KjunButtonProps) {
     // Disabled actions share one neutral paint so no variant reads as a paler tone of itself.
     if (disabled) return { background: variant === "ghost" || variant === "danger-ghost" || textual ? "transparent" : c.buttonSecondary, ink: c.textDisabled };
     if (link) return { background: "transparent", ink: brandCard ? c.onBrand : pressed ? c.brandActive : c.brand };
-    if (text) return { background: "transparent", ink: brandCard ? c.onBrand : !busy && (pressed || hovered) ? c.text : c.textSecondary };
+    if (isTextVariant) return { background: "transparent", ink: brandCard ? c.onBrand : !busy && (pressed || hovered) ? c.text : c.textSecondary };
     if (busy || (!pressed && !hovered && !expanded)) return { background: base, ink };
     pressed = pressed || !!expanded;
     const background = variant === "primary" ? brandCard ? pressed ? c.brandActionActive : c.brandActionHover : pressed ? c.brandActive : c.brandHover
@@ -274,7 +274,7 @@ export function KjunButton(input: KjunButtonProps) {
         {...(Platform.OS === "web" ? { "aria-disabled": disabled || busy || undefined } : {})}
         onPress={disabled || busy ? undefined : event => onPress?.(event as never)} suppressHighlighting
         style={{ color, fontWeight: tokens.button.typography[size].fontWeight,
-          ...(disabled && text ? { opacity: tokens.states.opacity.disabled } : {}),
+          ...(disabled && isTextVariant ? { opacity: tokens.states.opacity.disabled } : {}),
           ...(link ? { textDecorationLine: "underline" as const } : {}) }}>{children}</FontText>
     );
   }
@@ -325,7 +325,7 @@ export function KjunButton(input: KjunButtonProps) {
             ...(formActions?.stacked ? { width: '100%' as const, alignSelf: 'stretch' as const } : {}),
           } : {}),
           // Bare ghost and text actions read only by their ink, so disabled ones also take the disabled opacity, as on the web.
-          ...(disabled && (variant === "ghost" || variant === "danger-ghost" || text) ? { opacity: tokens.states.opacity.disabled } : {}),
+          ...(disabled && (variant === "ghost" || variant === "danger-ghost" || isTextVariant) ? { opacity: tokens.states.opacity.disabled } : {}),
           ...(textual ? { height: undefined, minHeight: 0, minWidth: undefined, width: undefined, paddingHorizontal: 0, paddingLeft: 0, paddingRight: 0, borderRadius: 0 } : {}),
         },
         style,
@@ -341,7 +341,7 @@ export function KjunButton(input: KjunButtonProps) {
             ...typeStyle(tokens.button.typography[size]),
             color, opacity: overlayLoading ? 0 : 1,
             // A link is underlined at rest, like KjunExternalLink, so it reads as one in body text of the same colour.
-            ...(link || (text && !disabled && !busy && (pressed || hovered)) ? { textDecorationLine: 'underline' as const } : {}),
+            ...(link || (isTextVariant && !disabled && !busy && (pressed || hovered)) ? { textDecorationLine: 'underline' as const } : {}),
             ...(multiline || navigation ? { flexShrink: 1, minWidth: 0, textAlign: 'center' as const } : {}),
           }}><ButtonInkContext.Provider value={color}>{children}</ButtonInkContext.Provider></FontText>}
           {!!suffixIcon && <View style={{ opacity: busy && prefixIcon ? 0 : 1 }}>

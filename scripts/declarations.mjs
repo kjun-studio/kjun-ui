@@ -28,7 +28,7 @@ export async function emitDeclarations(name, entry) {
 export function normalizeDeclaration(source, filename, extension, files) {
   const tree = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const rewrite = specifier => {
-    if (!specifier.startsWith('./') && !specifier.startsWith('../')) return specifier;
+    if (!/^\.\.?(?:\/|$)/.test(specifier)) return specifier;
     if (/\.(json|css)$/.test(specifier)) return specifier;
     const base = resolve(dirname(filename), specifier.replace(/(?:\.d)?\.(?:[cm]?ts|[cm]?js)$/, ''));
     const target = files.has(base + '.d.ts') ? base : files.has(base + '/index.d.ts') ? base + '/index' : base;
