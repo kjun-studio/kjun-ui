@@ -136,8 +136,8 @@ function BottomDestination({ item, selected, parts, iconOnly, hasIcons, iconStyl
 }) {
   const m = useKjunMessages(), { colors } = useKjunStyles();
   const geometry = tokens.extensions.bottomNavigation;
-  // Unselected destinations step back to the tertiary text role; disabled ones go one step further.
-  const ink = item.disabled ? colors.textDisabled : selected ? colors.brand : colors.navigationInactive;
+  // Unselected destinations step back to the tertiary text role; disabled ones keep it at the disabled opacity, as on Web.
+  const ink = selected && !item.disabled ? colors.brand : colors.navigationInactive;
   // Hover, press and keyboard focus share one shape: a rounded rectangle inset from the destination's edges.
   const press = ({ pressed, hovered }: PressState) => !item.disabled && (pressed || hovered) ? (pressed ? colors.active : colors.hover) : "transparent";
   // The badge ring follows the fill under it (hover or press), else the bar's surface, or the page background without one.
@@ -153,7 +153,7 @@ function BottomDestination({ item, selected, parts, iconOnly, hasIcons, iconStyl
     onPress={pressDestination(item, selected, onNavigate, onReselect)}
     style={{ flex: 1, minWidth: 0, maxWidth: geometry.itemMaximumWidth, minHeight: iconOnly ? geometry.iconOnlyMinimumHeight : geometry.minimumHeight, alignItems: "center",
       justifyContent: hasIcons && !iconOnly ? "flex-start" : "center", gap: geometry.itemGap,
-      paddingHorizontal: geometry.itemPaddingX, paddingVertical: geometry.itemPaddingY }}>
+      paddingHorizontal: geometry.itemPaddingX, paddingVertical: geometry.itemPaddingY, opacity: item.disabled ? tokens.states.opacity.disabled : 1 }}>
     {(state: PressState) => <>
       <View style={{ pointerEvents: "none", position: "absolute", top: geometry.pressInset, bottom: geometry.pressInset, left: geometry.pressInset, right: geometry.pressInset, borderRadius: geometry.pressRadius, backgroundColor: press(state) }} />
       {parts.iconBox && <View style={{ width: geometry.iconSize, height: geometry.iconSize, flexShrink: 0 }}>

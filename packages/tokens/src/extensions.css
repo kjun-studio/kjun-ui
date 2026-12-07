@@ -296,9 +296,11 @@ button.kjun-avatar-group:disabled{cursor:not-allowed;opacity:var(--_kjun-state-o
 .kjun-bottom-navigation[data-icons] .kjun-navigation-label:has(> .kjun-navigation-badge) { overflow:visible; }
 /* Icons alone: a lower bar with the icon centered; each destination keeps its label as its accessible name. */
 .kjun-bottom-navigation[data-labels="false"] > a { min-height:var(--_kjun-extension-bottom-navigation-icon-only-minimum-height); justify-content:center; }
-/* The selected destination takes the brand colour and the control weight; by default its icon also swaps to the filled glyph. */
+/* The selected destination takes the brand colour and the control weight; by default its icon also swaps to the filled glyph.
+   A disabled one keeps the unselected colour at the disabled opacity, as on the floating bar, so it reads apart from an
+   unselected destination (the text-disabled role sat within a step of navigation-inactive). */
 .kjun-bottom-navigation > a[aria-current] { color:var(--_kjun-color-brand); font-weight:var(--_kjun-type-control-weight); }
-.kjun-scope .kjun-bottom-navigation > a[aria-disabled="true"] { color:var(--_kjun-color-text-disabled); cursor:default; }
+.kjun-scope .kjun-bottom-navigation > a[aria-disabled="true"] { color:var(--_kjun-color-navigation-inactive); opacity:var(--_kjun-state-opacity-disabled); cursor:default; }
 .kjun-navigation-icon {
   position:relative; display:block; flex-shrink:0;
   width:var(--_kjun-extension-bottom-navigation-icon-size); height:var(--_kjun-extension-bottom-navigation-icon-size);
