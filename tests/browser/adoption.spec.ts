@@ -13,7 +13,7 @@ for (const platform of ['react', 'vue3', 'native']) {
 
     test('a confirm and a toast opened from a plain function show in the provider', async ({ page }) => {
       await section(page, 'external-feedback').getByRole('button', { name: 'open from function' }).click();
-      await expect(page.getByRole('dialog').filter({ hasText: 'Opened from a function' }).last()).toBeVisible();
+      await expect(page.getByRole('alertdialog').filter({ hasText: 'Opened from a function' }).last()).toBeVisible();
       await expect(page.getByText('Toast from a function', { exact: true })).toBeVisible();
     });
 
