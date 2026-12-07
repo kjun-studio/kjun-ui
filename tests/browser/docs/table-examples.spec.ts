@@ -130,7 +130,10 @@ for (const platform of ['vue3', 'react', 'native'] as const) {
             await expect(page.getByRole('button', { name: '브랜드 웹사이트 보기', exact: true })).toHaveCount(0);
             const first = (await page.getByText('브랜드 웹사이트', { exact: true }).boundingBox())!, second = (await page.getByText('고객센터 개편', { exact: true }).boundingBox())!;
             expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(1);
-          } else await expect(page.getByText('진행률', { exact: true })).toBeVisible();
+          } else {
+            const progressLabels = page.getByText('진행률', { exact: true }).filter({ visible: true });
+            await expect(progressLabels).toHaveCount(3);
+          }
           expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         }
         if (scenario.id === 'table-sticky-column') {
