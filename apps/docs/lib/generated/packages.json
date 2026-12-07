@@ -17,8 +17,8 @@
     "name": "@kjun-ui/vue3",
     "version": "0.24.0",
     "file": "kjun-ui-vue3-0.24.0.tgz",
-    "bytes": 896778,
-    "integrity": "sha512-0MLOmok9QbGiUEBSDc6SmAwmKybZQmZvFCGKpeJPhH1dmd9Oz7kKmfQX9ijAabGGtYUnZqUIe9eBFr26DoAq6A=="
+    "bytes": 896774,
+    "integrity": "sha512-hL4V7eq5IeFDeep3HVxny0o+sFFy0PGm1H9DLkeLRcmYPtZzgTZ6TvOQjqm5ZZCwIXQvTcj2rDddtWnuB3EOlg=="
   },
   {
     "name": "@kjun-ui/react",
@@ -31,7 +31,7 @@
     "name": "@kjun-ui/native",
     "version": "0.24.0",
     "file": "kjun-ui-native-0.24.0.tgz",
-    "bytes": 1385484,
-    "integrity": "sha512-0RH3lVvRplgO8TwmzBX1eYAx2nSqCQ6eLwIo/1qm9ezZQV6fFA92SrhvAr5szDwcIvCps4bBclOhvVbAuFn+8A=="
+    "bytes": 1385530,
+    "integrity": "sha512-HDdkMaC2bmEXpjayMFDCro2e6rVuu8H+UvyNO5zeCIALxhTwrBDkc8/18Cjin1D0MkZuK25vVRFRTc8SF+TG/g=="
   }
 ]
