@@ -1,37 +1,37 @@
 [
   {
     "name": "@kjun-ui/icons",
-    "version": "0.24.0",
-    "file": "kjun-ui-icons-0.24.0.tgz",
+    "version": "0.25.0",
+    "file": "kjun-ui-icons-0.25.0.tgz",
     "bytes": 1459751,
-    "integrity": "sha512-N8roFqqWRolA9eeJc4dMzBIggEsrDo3t+clPA4sHDRLx/k20TnptsQqTarjPct3VlcjqUnFiLgcMFbGbiAR4EQ=="
+    "integrity": "sha512-hmHkLq3/AX9HqaW8qIFaiio0NGR6ortHgUtm2coFtyPcg7Fj/xMGeaRJAStT0OlDFZoA1I8dq6/VaPPwZpIxug=="
   },
   {
     "name": "@kjun-ui/tokens",
-    "version": "0.24.0",
-    "file": "kjun-ui-tokens-0.24.0.tgz",
-    "bytes": 178006,
-    "integrity": "sha512-N1Da8Td2C+161yP65ou4wgG8rPFRYr1Lgj57bv9GUXFpYQusJhKIb8UtlJzoN2xgH19AU+ZoE4ypCDabeRC0mQ=="
+    "version": "0.25.0",
+    "file": "kjun-ui-tokens-0.25.0.tgz",
+    "bytes": 178007,
+    "integrity": "sha512-Jhp92C9kmVLoArYXE+JEqyFNejrZzCQewsaLyJuUIRak3mm7HVGdLMU4aHwtUJ1gnVu5eqM43vMdvHYZ5U8OBw=="
   },
   {
     "name": "@kjun-ui/vue3",
-    "version": "0.24.0",
-    "file": "kjun-ui-vue3-0.24.0.tgz",
-    "bytes": 896774,
-    "integrity": "sha512-hL4V7eq5IeFDeep3HVxny0o+sFFy0PGm1H9DLkeLRcmYPtZzgTZ6TvOQjqm5ZZCwIXQvTcj2rDddtWnuB3EOlg=="
+    "version": "0.25.0",
+    "file": "kjun-ui-vue3-0.25.0.tgz",
+    "bytes": 896773,
+    "integrity": "sha512-ihFYkdNOgW9LuF1ykT7D6hyPu7nA3eA9fzd1R0Ehxs4FD7aXRVk5lR80TQhD4RiEE5mrCbPKlsvdBiqKPoTZsw=="
   },
   {
     "name": "@kjun-ui/react",
-    "version": "0.24.0",
-    "file": "kjun-ui-react-0.24.0.tgz",
+    "version": "0.25.0",
+    "file": "kjun-ui-react-0.25.0.tgz",
     "bytes": 763936,
-    "integrity": "sha512-bqs5YBt1/FgvNz0BRJy20XHKuf+eZC1j+6KU9eu1Oq94j/nUHipsxWszHeGkjdICNStNhG75za8mS5W0r+enHQ=="
+    "integrity": "sha512-jTIn3Bj1Qx2UfEti26FKz2kqwgWW3thDXt/r1OUiRrc1Yedy4IP0QbUEz4gKibyIXndF7OIbaVftBpPdE8ZLtg=="
   },
   {
     "name": "@kjun-ui/native",
-    "version": "0.24.0",
-    "file": "kjun-ui-native-0.24.0.tgz",
+    "version": "0.25.0",
+    "file": "kjun-ui-native-0.25.0.tgz",
     "bytes": 1385530,
-    "integrity": "sha512-HDdkMaC2bmEXpjayMFDCro2e6rVuu8H+UvyNO5zeCIALxhTwrBDkc8/18Cjin1D0MkZuK25vVRFRTc8SF+TG/g=="
+    "integrity": "sha512-c96qUOFz2rnPdNOSQberLt3TTW0mT3FTRw+8qN6fGwN2xcsj+O1IZlRF5BeeewucZhRmq8KFcqLO4yMQHwIEog=="
   }
 ]

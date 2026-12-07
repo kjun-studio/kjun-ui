@@ -2,18 +2,26 @@
 
 KJUN UI 패키지(`@kjun-ui/icons`·`tokens`·`vue3`·`react`·`native`)는 같은 버전으로 함께 배포합니다. `@kjun-ui/vue2`는 0.5.x까지 함께 배포했습니다.
 
-## 미배포
+## 0.25.0 — 2026-12-08
+
+- **Toast 기본 시간 단축 (호환성 변경)**: 성공·정보 알림은 3초에서 2초, 경고는 4초에서 3초 뒤 닫힙니다. 오류는 계속 직접 닫을 때까지 남습니다. 이전 시간이 필요한 앱은 `duration`을 주세요(Vue 3·React·Native).
+- **BottomNavigation·FloatingNavigation 배지 0 (호환성 변경)**: 목적지 `badge`가 숫자 0이면 배지를 그리지 않고 접근성 이름에도 더하지 않습니다. 이전에는 빨간 "0"이 보였습니다. Tabs·SideNavigation은 그대로입니다(Vue 3·React·Native).
+- **확인창 역할과 기본 포커스 (호환성 변경)** — `KjunConfirmModal`과 새 알림 확인창은 웹에서 `alertdialog`로 읽습니다(Vue 3·React·Native Web). 일반 확인은 확인 버튼에, 위험한 확인은 취소 버튼에 먼저 포커스가 갑니다. 자동화에서 확인창을 찾을 때는 `alertdialog`를 사용하세요.
+- **Table 선택 유지 범위 (호환성 변경)** — 페이지네이션이 없는 표는 데이터에서 제거된 행을 내부 선택에서도 해제하고, 남은 선택 항목은 최신 행 데이터로 갱신합니다(Vue 3·React·Native). 선택 상태를 직접 관리하는 앱은 기존과 같이 `selected`로 전달합니다.
 
 - **ListRow `description` 노드**: 설명에 노드를 줄 수 있어 `KjunText variant="inherit" tone="danger"`처럼 짧은 상태 글자를 같은 설명 줄·글씨 안에 섞습니다(Vue 3는 `#description` 슬롯, Native는 글자 노드). 화면 낭독기는 글자를 행 설명으로 읽습니다. 문자열 사용은 그대로입니다.
 - **ListRow `trailingDescription`**: 끝 값 아래 둘째 줄(결제 뒤 잔액, 등락률)을 둡니다. 값은 제목 줄에 제목과 같은 글씨·본문색으로(강조 행은 큰 숫자 그대로), 둘째 줄은 첫 설명 줄에 맞추고 설명 글씨·3차 글자색으로 그리며 행 설명으로 함께 읽습니다. `trailingPosition="side"`, details 섹션 밖에서만 그리고 다른 경우 개발 모드에서 경고합니다(Vue 3·React·Native). docs에 "거래 내역" 예시를 더했습니다.
-- **Toast 기본 시간 단축 (호환성 변경)**: 성공·정보 알림은 3초에서 2초, 경고는 4초에서 3초 뒤 닫힙니다. 오류는 계속 직접 닫을 때까지 남습니다. 이전 시간이 필요한 앱은 `duration`을 주세요(Vue 3·React·Native).
 - **Toast `icon`**: 종류의 상태 아이콘 대신 등록된 아이콘 이름을 쓰거나 `false`로 아이콘 없이 보입니다. 색·기본 시간·읽는 방식은 종류를 따르고, 로딩 중에는 스피너가 보입니다. `toast.update`로도 바꿀 수 있습니다(Vue 3·React·Native).
 - **Toast `key` 교체 (수정)**: 같은 `key`로 부르면 이전 알림의 제목·행동·아이콘·`onDismiss`·로딩 상태를 이어받지 않고 새 내용으로 바뀝니다. `toast.loading` 뒤 같은 key의 `toast.success`가 스피너를 단 채 닫히거나, 정보 알림으로 바꾼 로딩이 닫히지 않던 문제를 고쳤습니다. `toast.promise`에 넘긴 함수가 바로 오류를 던져도 오류 알림으로 끝납니다.
 - **Toast 행동 버튼과 스택 (수정)**: 터치 화면에서 행동 버튼이 44px 누름 영역을 갖고, 누르는 동안 hover와 같은 보조 글자색이 됩니다(Native는 hover·눌림 표시 추가). Native에서 펼친 스택이 화면보다 길면 스크롤하고, Native Web에서는 Esc로 접힙니다. 넓은 화면의 Native 카드는 늘 400px을 채우지 않고 웹처럼 내용 폭(280~400px, 여러 장이면 가장 넓은 카드 폭)이 되며, 닫기 버튼이 있는 캡슐도 웹처럼 44px입니다(닫기 누름 영역은 hitSlop으로 44px 유지).
-- **BottomNavigation·FloatingNavigation 배지 0 (호환성 변경)**: 목적지 `badge`가 숫자 0이면 배지를 그리지 않고 접근성 이름에도 더하지 않습니다. 이전에는 빨간 "0"이 보였습니다. Tabs·SideNavigation은 그대로입니다(Vue 3·React·Native).
 - **BottomNavigation 비활성 목적지 (수정)**: 비활성 글자색 대신 미선택 색을 비활성 투명도(0.5)로 흐려, 선택하지 않은 목적지와 구분되게 합니다. FloatingNavigation과 같은 방식입니다(Vue 3·React·Native).
 - **BottomNavigation·FloatingNavigation `badgeTone`**: 목적지에 `badgeTone: "neutral"`을 주면 장바구니 개수처럼 급하지 않은 수치를 회색 배지로 보입니다. 기본 `"alert"`는 지금처럼 경고색입니다(SideNavigation과 같은 필드, Vue 3·React·Native).
-- **`KjunSwatchGroup` 추가**: 원형 견본에서 색, 아이콘, 이모지 또는 짧은 글자 하나를 고릅니다(Vue 3·React·Native). 고정 열 수와 자동 줄바꿈을 지원하며 필요한 경우 끝에 추가 버튼을 붙일 수 있습니다.
+- **`KjunSwatchGroup` 추가**: 원형 견본에서 색, 아이콘, 이모지 또는 짧은 글자 하나를 고릅니다(Vue 3·React·Native). 고정 열 수와 자동 줄바꿈을 지원하며 필요한 경우 끝에 추가 버튼을 붙일 수 있습니다. `shape="square"`로 사각 견본을 만들고 `option.image`로 이미지를 채울 수 있습니다. `add.variant="filled"`는 채운 추가 버튼을 표시합니다.
+- **`KjunButton` 텍스트 동작** — `variant="text"`로 기본 밑줄 없이 보조 텍스트 동작을 표시합니다. `text`와 `link`에 `inline`을 주면 문단의 글자 크기와 줄높이를 따릅니다. 원형 버튼의 긴 라벨은 웹에서도 말줄임합니다(Vue 3·React·Native).
+- **`feedback.alert`와 취소 신호** — 확인 버튼 하나로 알릴 때 `feedback.alert`를 사용합니다. `alert`·`confirm`·`prompt`에 `signal`을 넘겨 표시 중이거나 대기 중인 요청을 취소할 수 있습니다(Vue 3·React·Native).
+- **Table 열 고정과 범위 선택** — `column.sticky`로 표 앞쪽의 연속된 열을 가로 스크롤 중 고정합니다. 검색 결과가 없을 때의 문구는 `searchEmptyText`로 바꾸고, 검색 중에는 전체 선택이 검색 결과에 적용됨을 표시합니다. 웹에서는 Shift를 누르고 행 체크박스를 클릭해 선택 가능한 범위를 고릅니다. 정렬을 따로 지정하지 않은 숫자 열은 오른쪽에 맞춥니다.
+- **`KjunExecutionStatusBadge` 상태 확장** — `states`로 앱 상태를 추가하거나 내장 상태의 글자·색·점을 바꿉니다. `indicator`로 점을 표시할 상태 범위를 고릅니다(Vue 3·React·Native).
+- **Native TableCards 배치** — 행 동작과 이동 버튼을 카드 하단 끝에 모으고, 카드 레이아웃에 맞춰 필드 열을 배치합니다. 지표 레이아웃은 가운데 정렬하며 레이블과 스켈레톤은 웹과 같은 글자 역할을 사용합니다.
 
 ## 0.24.0 — 2026-12-04
 
