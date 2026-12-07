@@ -99,9 +99,12 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
               paddingVertical: cellPadding.y,
               ...sides(cellPadding.x, firstColumn(c), lastColumn(c, spans[c])),
               justifyContent: "center",
+              // Like Web's text-align: a cell drawn by a component (a price, a signed value) sits where the column aligns.
+              ...(spans[c] > 1 ? null : tableColumnAlign(col) === "right" ? { alignItems: "flex-end" } : col.align === "center" ? { alignItems: "center" } : null),
             },
-            // Like Web: a cell over two or more columns is centred and quieter.
-            cell(col, row, i, spans[c] > 1 ? "merged" : undefined), col.key))}
+            // Like Web: a cell over two or more columns is centred and quieter. A right or centred cell wraps its content,
+            // since some parts (KjunSignedValue) pin themselves to the start with alignSelf.
+            spans[c] === 1 && (tableColumnAlign(col) === "right" || col.align === "center") ? <View>{cell(col, row, i)}</View> : cell(col, row, i, spans[c] > 1 ? "merged" : undefined), col.key))}
         {expandable && (
           <View
             style={{

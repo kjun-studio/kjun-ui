@@ -362,13 +362,14 @@
 .kjun-table thead th[data-sticky-col] {
   background: linear-gradient(var(--_kjun-color-table-header-bg), var(--_kjun-color-table-header-bg)), var(--_kjun-color-surface);
 }
-/* A collapsed border does not move with a stuck cell, so a sticky cell draws its own bottom rule. */
-.kjun-table :is(td, th)[data-sticky-col] { --_kjun-table-sticky-rule: inset 0 calc(-1 * var(--_kjun-border-default-width)) 0 var(--_kjun-color-divider); box-shadow: var(--_kjun-table-sticky-rule); }
-.kjun-table thead th[data-sticky-col] { --_kjun-table-sticky-rule: inset 0 calc(-1 * var(--_kjun-border-default-width)) 0 var(--_kjun-color-border); }
-.kjun-table tr.kjun-table-summary > td[data-sticky-col] { --_kjun-table-sticky-rule: 0 0 transparent; }
+/* A collapsed border is drawn between rows and does not move with a stuck cell, so a table with sticky columns
+   separates its borders: every cell draws its own rule and the rules stay in line. The row before the total gives up
+   its rule, as the collapsed total rule would have covered it. */
+.kjun-table-scroll[data-sticky-columns] .kjun-table { border-collapse: separate; border-spacing: 0; }
+.kjun-table-scroll[data-sticky-columns] .kjun-table tbody:has(+ tfoot > tr.kjun-table-summary[data-kind="total"]) > tr:last-child > td { border-bottom: 0; }
 /* Once rows have moved under them, the last sticky column marks the edge with the border colour. */
 .kjun-table-scroll[data-scrolled-x] .kjun-table [data-sticky-edge] {
-  box-shadow: var(--_kjun-table-sticky-rule), inset calc(-1 * var(--_kjun-border-default-width)) 0 0 var(--_kjun-color-border);
+  box-shadow: inset calc(-1 * var(--_kjun-border-default-width)) 0 0 var(--_kjun-color-border);
 }
 /* A group's name and toggle stay at the start with the sticky columns. */
 .kjun-table-scroll[data-sticky-columns] .kjun-table-group-label {

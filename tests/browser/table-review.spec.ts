@@ -98,6 +98,8 @@ for (const platform of ['react', 'vue3', 'native']) {
     if (platform !== 'native') {
       await expect(table.locator('.kjun-table-scroll')).toHaveAttribute('data-scrolled-x', /.*/);
       await expect(table.locator('td[data-sticky-edge]').first()).toHaveText('보고서 1');
+      // Design r2 D2: a table with sticky columns separates its borders so every rule moves with its cell.
+      expect(await table.locator('table').evaluate(node => getComputedStyle(node).borderCollapse)).toBe('separate');
     }
   });
 }
