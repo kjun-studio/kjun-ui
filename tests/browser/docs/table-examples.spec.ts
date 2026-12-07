@@ -121,6 +121,18 @@ for (const platform of ['vue3', 'react', 'native'] as const) {
           await page.getByRole('button', { name: '행 확장 고객센터 개편', exact: true }).click();
           await expect(page.getByText(/문의 분류와 검색 화면/)).toBeVisible();
         }
+        if (scenario.id === 'table-card-rows' || scenario.id === 'table-card-tiles') {
+          // cardLayout: the owner reads under the title and the budget is the card's large value.
+          await expect(page.getByText('김서연', { exact: true })).toBeVisible();
+          await expect(page.getByText('4,800,000원', { exact: true })).toBeVisible();
+          if (scenario.id === 'table-card-tiles') {
+            // Tiles draw no row actions, and the example leaves the actions column out rather than warn.
+            await expect(page.getByRole('button', { name: '브랜드 웹사이트 보기', exact: true })).toHaveCount(0);
+            const first = (await page.getByText('브랜드 웹사이트', { exact: true }).boundingBox())!, second = (await page.getByText('고객센터 개편', { exact: true }).boundingBox())!;
+            expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(1);
+          } else await expect(page.getByText('진행률', { exact: true })).toBeVisible();
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        }
         if (scenario.id === 'table-cards') {
           // Section names are no longer drawn in cards (0.19.0); a gap separates the field groups.
           await expect(page.getByText('진행 현황', { exact: true })).toHaveCount(0);

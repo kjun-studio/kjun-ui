@@ -164,10 +164,14 @@ export const tableExample = (settings: Record<string, any>) => {
       { key: 'progress', label: '목표 달성', sortable: true, width: 140 },
     ];
   }
+  // Tiles draw no row actions, so the tile example leaves the actions column out instead of warning about it.
+  if (design === '프로젝트' && settings.cardLayout === 'tiles') tableColumns = tableColumns.filter(column => column.key !== 'actions');
   if (settings.stickyHeader && design === '문서 목록') data = Array.from({ length: 18 }, (_, index) => ({ ...tableDocumentRows[index % tableDocumentRows.length], id: 'document-' + index, name: tableDocumentRows[index % tableDocumentRows.length].name + ' · ' + (index + 1) }));
   data = settings.data === 'empty' ? [] : data.map(row => settings.data === 'long' ? { ...row, name: row.name + ' · 긴 한국어 이름과 설명을 함께 표시합니다' } : row);
   return { data, columns: tableColumns, project: design === '프로젝트', metrics: design === '수치 비교',
     ariaLabel: design === '기본' ? '예제 데이터' : design,
+    // Card shapes on a phone: the owner under the title and the budget large (rows: label-value lines; tiles: two a row).
+    card: design === '프로젝트' && settings.cardLayout && settings.cardLayout !== 'stacked' ? { cardLayout: settings.cardLayout, cardSubtitle: 'owner', cardHighlight: 'budget' } : {},
     cardSections: design === '프로젝트' ? [
       { key: 'people', label: '담당', columns: ['owner'], layout: 'stack' },
       { key: 'metrics', label: '진행 현황', columns: ['progress', 'budget'], layout: 'grid' },
@@ -374,3 +378,8 @@ export type ExampleTools = ReturnType<typeof createExampleTools>;
 export const cardTableRows = [{ id: "a", name: "서비스 소개서", owner: "김민서" }, { id: "b", name: "화면 설계서", owner: "이도윤" }, { id: "c", name: "운영 가이드", owner: "박서연" }];
 export const cardTableColumns = [{ key: "name", label: "문서", sortable: true }, { key: "owner", label: "작성자" }];
 export const cardMediaSource = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320"><rect width="800" height="320" fill="#e7edea"/><rect x="150" y="44" width="230" height="250" rx="16" fill="#fff"/><rect x="174" y="72" width="110" height="14" rx="7" fill="#34775e"/><path d="M174 118h182M174 148h182M174 178h130" stroke="#d9e3dd" stroke-width="10" stroke-linecap="round"/><rect x="410" y="88" width="240" height="186" rx="16" fill="#34775e"/><rect x="434" y="112" width="90" height="64" rx="8" fill="#d6e5bd"/><rect x="536" y="112" width="90" height="64" rx="8" fill="#a9cebe"/><path d="M434 210h168M434 236h106" stroke="#fff" stroke-opacity=".6" stroke-width="10" stroke-linecap="round"/></svg>');
+/** KjunExecutionStatusBadge's app states example: statuses the app adds beside the built-in eight. */
+export const executionAppStates = {
+  timed_out: { variant: 'danger', label: '시간 초과' },
+  paused: { variant: 'warning', label: '일시 정지', dot: true },
+} as const;

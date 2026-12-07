@@ -120,6 +120,7 @@ export const kjunPropValues = Object.freeze({
     weekStart: Object.freeze([0,1,2,3,4,5,6] as const),
   }),
   KjunExecutionStatusBadge: Object.freeze({
+    indicator: Object.freeze(["active","all","running"] as const),
     size: Object.freeze(["xs","sm","md","lg","xl"] as const),
   }),
   KjunExternalLink: Object.freeze({

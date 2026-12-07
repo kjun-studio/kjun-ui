@@ -50,7 +50,7 @@ export function tableUsageExample(input: UsageInput) {
     renderExpand: b.vue ? undefined : expr(`row => ${example.project ? '(' + detail + ')' : '"상세: " + row.name'}`),
     renderCell: !b.vue && cases.length ? expr(`(value, column, row) => {\n${cases.join('\n')}\nreturn column.type === "number" ? new Intl.NumberFormat("ko-KR").format(Number(value)) : value;\n}`) : undefined,
     renderSelectionToolbar: b.vue ? undefined : expr(`() => (${selection})`),
-    cardTitle: 'name', cardSections: example.cardSections, ariaLabel: example.ariaLabel,
+    cardTitle: 'name', cardSections: example.cardSections, ...example.card, ariaLabel: example.ariaLabel,
     error: s.error ? '조회 오류' : null, hasLoadedOnce: true,
     onSearch: report('search', 'query', '"프로젝트 검색: " + query'),
     onSortChange: report('sort', 'sort', '"정렬 " + sort.key + " " + sort.order'),

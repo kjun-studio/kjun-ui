@@ -11,7 +11,8 @@ type CSSProperties,
 type ReactNode
 } from "react";
 import { KjunIcon } from "./button";
-import { KjunBadge,type DisplaySize } from "./display";
+import { KjunBadge, type DisplaySize, type KjunBadgeProps } from "./display";
+import { executionStatusBadge, type KjunExecutionIndicator, type KjunExecutionStates, type KjunExecutionStatus } from "../../../shared/package-runtime/execution-status";
 import { KjunTooltip } from "./layers";
 import { signedText } from "./number-display";
 
@@ -196,36 +197,27 @@ export function KjunCollectionMark({
     />
   );
 }
-export const executionStates = {
-  queued: ["secondary", "statusQueued"],
-  starting: ["primary", "statusStarting"],
-  running: ["primary", "statusRunning"],
-  stopping: ["warning", "statusStopping"],
-  stopped: ["secondary", "statusStopped"],
-  completed: ["success", "statusCompleted"],
-  completed_with_errors: ["warning", "statusCompletedWithErrors"],
-  failed: ["danger", "statusFailed"],
-} as const;
-export interface KjunExecutionStatusBadgeProps {
-  status?: string | null;
+export interface KjunExecutionStatusBadgeProps extends Omit<KjunBadgeProps, "variant" | "dot" | "count" | "max" | "label" | "children"> {
+  /** A built-in status (queued … failed) or one of the app's own in states; unknown ones read "unknown", none reads "no runs yet". */
+  status?: KjunExecutionStatus | (string & {}) | null;
+  /** Words drawn instead of the status's own. */
   label?: string;
-  size?: DisplaySize;
+  /** The app's own states, or changes to built-in ones: tone, words and dot. */
+  states?: KjunExecutionStates;
+  /** Which states carry the dot: "running" (default), "active" (starting, running, stopping) or "all". */
+  indicator?: KjunExecutionIndicator;
 }
 export function KjunExecutionStatusBadge({
   status,
   label,
+  states,
+  indicator,
   size = "md",
+  ...props
 }: KjunExecutionStatusBadgeProps) {
   const m = useKjunMessages();
-  const state = status
-    ? executionStates[status as keyof typeof executionStates]
-    : undefined;
-  // A running job carries a dot, so it reads apart from queued at a glance.
-  return (
-    <KjunBadge variant={state?.[0] || "secondary"} size={size} dot={status === "running"}>
-      {label || (state ? m[state[1]] : undefined) || (status ? m.statusUnknown : m.statusNoRuns)}
-    </KjunBadge>
-  );
+  const badge = executionStatusBadge({ status, label, states, indicator }, m);
+  return <KjunBadge {...props} variant={badge.variant} size={size} dot={badge.dot}>{badge.text}</KjunBadge>;
 }
 export interface KjunSparklineProps {
   /** Values in time order. null, undefined and non-finite numbers are gaps: the line breaks there. */

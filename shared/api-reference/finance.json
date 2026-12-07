@@ -10,9 +10,9 @@
     "native": ["value", "variant", "signalThreshold", "decimals", "formatter"]
   },
   "KjunExecutionStatusBadge": {
-    "vue3": ["status", "label", "size"],
-    "react": ["status", "label", "size"],
-    "native": ["status", "label", "size"]
+    "vue3": ["status", "label", "size", "states", "indicator"],
+    "react": ["status", "label", "size", "states", "indicator", "autoFocus", "className", "id", "style", "onChange", "onKeyDown", "onClick"],
+    "native": ["status", "label", "size", "states", "indicator", "style", "accessibilityLabel", "testID"]
   },
   "KjunMarketCards": {
     "vue3": ["rows", "rowKey","activeKey", "queryKey", "resultKey", "loading", "error", "hasLoadedOnce", "interestKeys", "favoriteKeys", "pagination", "primaryLabel", "subMeta", "emptyMessage", "emptySubMessage", "skeleton", "loadingText", "loadingDelay", "showFooter", "calculatedAt", "footerNote", "totalCount", "unitLabel", "formatDate", "onRowClick", "onRetry", "columns", "metricConfig", "excludeKeys", "storageNamespace", "storage", "sortKey", "sortOrder", "emitSortOnMount", "currency", "changeMetricKey", "priceMetricKeys", "metricLoading", "formatMetric"],

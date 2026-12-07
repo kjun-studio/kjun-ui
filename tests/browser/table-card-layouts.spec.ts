@@ -57,6 +57,17 @@ for (const platform of ['react', 'vue3', 'native']) {
       await expect(page.getByText('2개', { exact: true })).toBeVisible();
     });
 
+    test('stacked: an odd last field keeps its column width and labels share one weight', async ({ page }) => {
+      await openFixture(page, platform, '?layout=stacked&extra=1', 'table-card-layouts');
+      // Like a two-column grid: the third field starts under the first and is no wider than it.
+      const first = await box(page, '72%'), third = await box(page, '12건');
+      expect(Math.abs(third.x - first.x)).toBeLessThanOrEqual(1);
+      const label = (text: string) => page.getByText(text, { exact: true }).first();
+      const width = async (text: string) => (await label(text).evaluate((node) => node.parentElement!.getBoundingClientRect().width));
+      expect(Math.abs((await width('작업')) - (await width('진행률')))).toBeLessThanOrEqual(2);
+      expect(await label('진행률').evaluate((node) => getComputedStyle(node).fontWeight)).toBe('400');
+    });
+
     test('rows: a label at the start and its value at the end of one line', async ({ page }) => {
       await openFixture(page, platform, '?layout=rows', 'table-card-layouts');
       const label = await box(page, '진행률'), value = await box(page, '72%'), title = await box(page, '브랜드 웹사이트');

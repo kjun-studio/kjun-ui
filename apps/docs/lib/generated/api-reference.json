@@ -1165,11 +1165,11 @@
         "props": [
           {
             "name": "status",
-            "type": "string | null",
+            "type": "(string & {}) | KjunExecutionStatus | null",
             "required": false,
             "default": "—",
-            "description": "",
-            "summary": "주문·체결 상태 코드입니다.",
+            "description": "A built-in status (queued … failed) or one of the app's own in states; unknown ones read \"unknown\", none reads \"no runs yet\".",
+            "summary": "실행 상태 코드입니다. 기본 8개(queued·starting·running·stopping·stopped·completed·completed_with_errors·failed)는 자동 완성되고, states에 등록한 앱 상태도 받습니다. 둘 다 아니면 \"알 수 없음\", 없으면 \"실행 이력 없음\"을 표시합니다.",
             "source": "packages/vue3/src/financial-display.tsx"
           },
           {
@@ -1177,8 +1177,8 @@
             "type": "string",
             "required": false,
             "default": "—",
-            "description": "",
-            "summary": "사용자에게 표시할 주된 라벨입니다.",
+            "description": "Words drawn instead of the status's own.",
+            "summary": "상태의 기본 문구 대신 표시할 문구입니다. states의 label보다 우선합니다.",
             "source": "packages/vue3/src/financial-display.tsx"
           },
           {
@@ -1187,7 +1187,25 @@
             "required": false,
             "default": "\"md\"",
             "description": "",
-            "summary": "이 컴포넌트의 크기 규격을 선택합니다.",
+            "summary": "배지 크기입니다. KjunBadge(기본 sm)와 달리 기본값이 md입니다. 표·목록 안에는 sm이나 xs를 권장합니다.",
+            "source": "packages/vue3/src/financial-display.tsx"
+          },
+          {
+            "name": "states",
+            "type": "Partial<Record<string, KjunExecutionStateSpec>>",
+            "required": false,
+            "default": "—",
+            "description": "The app's own states, or changes to built-in ones: tone, words and dot.",
+            "summary": "앱 고유 상태를 등록하거나 기본 상태를 바꿉니다. 키는 status 값이고 { variant, label, dot }를 받습니다. 빠진 항목은 기본 상태의 값을 쓰고, dot은 indicator보다 우선합니다.",
+            "source": "packages/vue3/src/financial-display.tsx"
+          },
+          {
+            "name": "indicator",
+            "type": "KjunExecutionIndicator",
+            "required": false,
+            "default": "\"running\"",
+            "description": "Which states carry the dot: \"running\" (default), \"active\" (starting, running, stopping) or \"all\".",
+            "summary": "점을 그릴 상태입니다. running은 실행 중만, active는 시작 중·실행 중·중단 중, all은 모든 상태에 톤 색 점을 그립니다. 점은 6px(lg·xl 8px)이고 글자와 4px 떨어집니다.",
             "source": "packages/vue3/src/financial-display.tsx"
           }
         ],
@@ -1200,11 +1218,11 @@
         "props": [
           {
             "name": "status",
-            "type": "string | null | undefined",
+            "type": "(string & {}) | KjunExecutionStatus | null | undefined",
             "required": false,
             "default": "—",
-            "description": "",
-            "summary": "주문·체결 상태 코드입니다.",
+            "description": "A built-in status (queued … failed) or one of the app's own in states; unknown ones read \"unknown\", none reads \"no runs yet\".",
+            "summary": "실행 상태 코드입니다. 기본 8개(queued·starting·running·stopping·stopped·completed·completed_with_errors·failed)는 자동 완성되고, states에 등록한 앱 상태도 받습니다. 둘 다 아니면 \"알 수 없음\", 없으면 \"실행 이력 없음\"을 표시합니다.",
             "source": "packages/react/src/financial-display.tsx"
           },
           {
@@ -1212,8 +1230,26 @@
             "type": "string | undefined",
             "required": false,
             "default": "—",
-            "description": "",
-            "summary": "사용자에게 표시할 주된 라벨입니다.",
+            "description": "Words drawn instead of the status's own.",
+            "summary": "상태의 기본 문구 대신 표시할 문구입니다. states의 label보다 우선합니다.",
+            "source": "packages/react/src/financial-display.tsx"
+          },
+          {
+            "name": "states",
+            "type": "Partial<Record<string, KjunExecutionStateSpec>> | undefined",
+            "required": false,
+            "default": "—",
+            "description": "The app's own states, or changes to built-in ones: tone, words and dot.",
+            "summary": "앱 고유 상태를 등록하거나 기본 상태를 바꿉니다. 키는 status 값이고 { variant, label, dot }를 받습니다. 빠진 항목은 기본 상태의 값을 쓰고, dot은 indicator보다 우선합니다.",
+            "source": "packages/react/src/financial-display.tsx"
+          },
+          {
+            "name": "indicator",
+            "type": "KjunExecutionIndicator | undefined",
+            "required": false,
+            "default": "\"running\"",
+            "description": "Which states carry the dot: \"running\" (default), \"active\" (starting, running, stopping) or \"all\".",
+            "summary": "점을 그릴 상태입니다. running은 실행 중만, active는 시작 중·실행 중·중단 중, all은 모든 상태에 톤 색 점을 그립니다. 점은 6px(lg·xl 8px)이고 글자와 4px 떨어집니다.",
             "source": "packages/react/src/financial-display.tsx"
           },
           {
@@ -1222,7 +1258,70 @@
             "required": false,
             "default": "\"md\"",
             "description": "",
-            "summary": "이 컴포넌트의 크기 규격을 선택합니다.",
+            "summary": "배지 크기입니다. KjunBadge(기본 sm)와 달리 기본값이 md입니다. 표·목록 안에는 sm이나 xs를 권장합니다.",
+            "source": "packages/react/src/financial-display.tsx"
+          },
+          {
+            "name": "autoFocus",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "마운트 시 기본 요소에 포커스를 요청합니다.",
+            "source": "packages/react/src/financial-display.tsx"
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "기본 웹 요소에 추가할 CSS 클래스입니다.",
+            "source": "packages/react/src/financial-display.tsx"
+          },
+          {
+            "name": "id",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "기본 요소 또는 연결할 필드의 식별자입니다.",
+            "source": "packages/react/src/financial-display.tsx"
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "기본 요소에 추가할 플랫폼 스타일입니다.",
+            "source": "packages/react/src/financial-display.tsx"
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLSpanElement, Element> | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "값 변경 또는 기본 요소의 change 이벤트를 전달합니다. 인자 타입을 확인하세요.",
+            "source": "packages/react/src/financial-display.tsx"
+          },
+          {
+            "name": "onKeyDown",
+            "type": "KeyboardEventHandler<HTMLSpanElement> | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "기본 웹 요소의 키보드 이벤트를 전달합니다.",
+            "source": "packages/react/src/financial-display.tsx"
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement> | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "기본 웹 요소의 클릭 이벤트를 전달합니다.",
             "source": "packages/react/src/financial-display.tsx"
           }
         ],
@@ -1235,11 +1334,11 @@
         "props": [
           {
             "name": "status",
-            "type": "string | null | undefined",
+            "type": "KjunExecutionStatus | (string & {}) | null | undefined",
             "required": false,
             "default": "—",
-            "description": "",
-            "summary": "주문·체결 상태 코드입니다.",
+            "description": "A built-in status (queued … failed) or one of the app's own in states; unknown ones read \"unknown\", none reads \"no runs yet\".",
+            "summary": "실행 상태 코드입니다. 기본 8개(queued·starting·running·stopping·stopped·completed·completed_with_errors·failed)는 자동 완성되고, states에 등록한 앱 상태도 받습니다. 둘 다 아니면 \"알 수 없음\", 없으면 \"실행 이력 없음\"을 표시합니다.",
             "source": "packages/native/src/financial-display.tsx"
           },
           {
@@ -1247,8 +1346,26 @@
             "type": "string | undefined",
             "required": false,
             "default": "—",
-            "description": "",
-            "summary": "사용자에게 표시할 주된 라벨입니다.",
+            "description": "Words drawn instead of the status's own.",
+            "summary": "상태의 기본 문구 대신 표시할 문구입니다. states의 label보다 우선합니다.",
+            "source": "packages/native/src/financial-display.tsx"
+          },
+          {
+            "name": "states",
+            "type": "Partial<Record<string, KjunExecutionStateSpec>> | undefined",
+            "required": false,
+            "default": "—",
+            "description": "The app's own states, or changes to built-in ones: tone, words and dot.",
+            "summary": "앱 고유 상태를 등록하거나 기본 상태를 바꿉니다. 키는 status 값이고 { variant, label, dot }를 받습니다. 빠진 항목은 기본 상태의 값을 쓰고, dot은 indicator보다 우선합니다.",
+            "source": "packages/native/src/financial-display.tsx"
+          },
+          {
+            "name": "indicator",
+            "type": "KjunExecutionIndicator | undefined",
+            "required": false,
+            "default": "\"running\"",
+            "description": "Which states carry the dot: \"running\" (default), \"active\" (starting, running, stopping) or \"all\".",
+            "summary": "점을 그릴 상태입니다. running은 실행 중만, active는 시작 중·실행 중·중단 중, all은 모든 상태에 톤 색 점을 그립니다. 점은 6px(lg·xl 8px)이고 글자와 4px 떨어집니다.",
             "source": "packages/native/src/financial-display.tsx"
           },
           {
@@ -1257,7 +1374,34 @@
             "required": false,
             "default": "\"md\"",
             "description": "",
-            "summary": "이 컴포넌트의 크기 규격을 선택합니다.",
+            "summary": "배지 크기입니다. KjunBadge(기본 sm)와 달리 기본값이 md입니다. 표·목록 안에는 sm이나 xs를 권장합니다.",
+            "source": "packages/native/src/financial-display.tsx"
+          },
+          {
+            "name": "style",
+            "type": "StyleProp<ViewStyle>",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "배지의 style입니다. 여백·정렬은 바깥 줄에, 채움은 배지에 적용합니다.",
+            "source": "packages/native/src/financial-display.tsx"
+          },
+          {
+            "name": "testID",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "테스트에서 배지를 찾는 ID입니다.",
+            "source": "packages/native/src/financial-display.tsx"
+          },
+          {
+            "name": "accessibilityLabel",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "A screen reader name that replaces the drawn text; label is the shorter way to set it.",
+            "summary": "그린 상태 문구 대신 화면 낭독기가 읽을 이름입니다.",
             "source": "packages/native/src/financial-display.tsx"
           }
         ],
@@ -8178,7 +8322,7 @@
           },
           {
             "name": "role",
-            "type": "\"caption\" | \"meta\" | \"captionStrong\" | \"controlSmall\" | \"body\" | \"bodyLong\" | \"label\" | \"labelStrong\" | \"control\" | \"bodyLg\" | \"input\" | \"cardTitle\" | \"controlLarge\" | \"sectionTitle\" | \"pageTitle\" | \"numberSm\" | \"numberMd\" | \"numberLg\" | \"displaySm\" | \"displayMd\" | \"displayLg\" | undefined",
+            "type": "\"label\" | \"caption\" | \"meta\" | \"captionStrong\" | \"controlSmall\" | \"body\" | \"bodyLong\" | \"labelStrong\" | \"control\" | \"bodyLg\" | \"input\" | \"cardTitle\" | \"controlLarge\" | \"sectionTitle\" | \"pageTitle\" | \"numberSm\" | \"numberMd\" | \"numberLg\" | \"displaySm\" | \"displayMd\" | \"displayLg\" | undefined",
             "required": false,
             "default": "—",
             "description": "Typography role of the text a \"line\" or \"text\" skeleton stands in for. Omitted, a line takes the surrounding\ntext's line height and a paragraph the body role.",
@@ -46101,12 +46245,12 @@
             "source": "packages/native/src/range-input.tsx"
           },
           {
-            "name": "min",
+            "name": "max",
             "type": "number | undefined",
             "required": false,
-            "default": "0",
+            "default": "100",
             "description": "",
-            "summary": "허용하는 최솟값입니다.",
+            "summary": "허용하는 최댓값입니다.",
             "details": [
               {
                 "label": "범위",
@@ -46117,12 +46261,12 @@
             "example": "/components/range-slider#preview"
           },
           {
-            "name": "max",
+            "name": "min",
             "type": "number | undefined",
             "required": false,
-            "default": "100",
+            "default": "0",
             "description": "",
-            "summary": "허용하는 최댓값입니다.",
+            "summary": "허용하는 최솟값입니다.",
             "details": [
               {
                 "label": "범위",

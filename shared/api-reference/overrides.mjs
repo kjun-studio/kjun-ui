@@ -452,6 +452,14 @@ set("PriceCell", {
   stale: "가격을 옅은 글자색으로 표시합니다. 색만 바뀌므로 '지연' 같은 뜻은 status 배지로 함께 알립니다.",
   value: "가격입니다. null이면 status가 있을 때 — 와 상태를, 없으면 불러오는 중으로 보고 스켈레톤과 화면 낭독기용 '로딩 중'(메시지 loading)을 표시합니다.",
 });
+set("ExecutionStatusBadge", {
+  status: "실행 상태 코드입니다. 기본 8개(queued·starting·running·stopping·stopped·completed·completed_with_errors·failed)는 자동 완성되고, states에 등록한 앱 상태도 받습니다. 둘 다 아니면 \"알 수 없음\", 없으면 \"실행 이력 없음\"을 표시합니다.",
+  label: "상태의 기본 문구 대신 표시할 문구입니다. states의 label보다 우선합니다.",
+  size: { default: '"md"', summary: "배지 크기입니다. KjunBadge(기본 sm)와 달리 기본값이 md입니다. 표·목록 안에는 sm이나 xs를 권장합니다." },
+  states: "앱 고유 상태를 등록하거나 기본 상태를 바꿉니다. 키는 status 값이고 { variant, label, dot }를 받습니다. 빠진 항목은 기본 상태의 값을 쓰고, dot은 indicator보다 우선합니다.",
+  indicator: { default: '"running"', summary: "점을 그릴 상태입니다. running은 실행 중만, active는 시작 중·실행 중·중단 중, all은 모든 상태에 톤 색 점을 그립니다. 점은 6px(lg·xl 8px)이고 글자와 4px 떨어집니다." },
+});
+set("ExecutionStatusBadge", { accessibilityLabel: "그린 상태 문구 대신 화면 낭독기가 읽을 이름입니다.", testID: "테스트에서 배지를 찾는 ID입니다.", style: "배지의 style입니다. 여백·정렬은 바깥 줄에, 채움은 배지에 적용합니다." }, "native");
 set("HeatmapCell", {
   value: "칸의 값입니다. null이거나 유한하지 않은 숫자면 채움 없이 — 를 표시합니다.",
   center: { default: "(min + max) / 2", summary: "diverging·price에서 색이 갈리는 기준점입니다. 기준보다 크면 success·상승색, 작으면 danger·하락색입니다. 양쪽은 같은 눈금(기준에서 min·max 가운데 먼 쪽까지의 거리)을 쓰므로 같은 진하기가 같은 크기를 뜻합니다. sequential에서는 쓰지 않습니다." },

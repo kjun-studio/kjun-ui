@@ -1104,7 +1104,7 @@
       "title": "ExecutionStatusBadge",
       "docs": "/components/execution-status-badge",
       "category": "finance",
-      "differences": "세 플랫폼에서 status·label·size로 표시를 구성합니다. 상태를 변경하는 이벤트는 없습니다.",
+      "differences": "세 플랫폼에서 status·label·size·states·indicator로 표시를 구성합니다. React·Native는 className·style·testID 같은 배지 루트 속성을, Vue는 class·style을 루트로 전달합니다. 상태를 변경하는 이벤트는 없습니다.",
       "platforms": {
         "vue3": {
           "status": "implemented",

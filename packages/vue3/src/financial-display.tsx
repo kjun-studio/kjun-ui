@@ -8,6 +8,7 @@ import { progressMarker, progressMarkerInset } from "../../../shared/package-run
 import { heatCell, progressCellState, type HeatCellColor, type HeatCellMode, type ProgressCellColor } from "../../../shared/package-runtime/data-cells";
 import { KjunIcon } from "./button";
 import { KjunBadge, type DisplaySize } from "./display";
+import { executionStatusBadge, type KjunExecutionIndicator, type KjunExecutionStates, type KjunExecutionStatus } from "../../../shared/package-runtime/execution-status";
 import { useKjunId } from "./input";
 import { signedText } from "./number-display";
 import { KjunTooltip } from "./popover";
@@ -170,35 +171,27 @@ export const KjunCollectionMark = defineComponent({
   },
 });
 
-export const executionStates = {
-  queued: ["secondary", "statusQueued"],
-  starting: ["primary", "statusStarting"],
-  running: ["primary", "statusRunning"],
-  stopping: ["warning", "statusStopping"],
-  stopped: ["secondary", "statusStopped"],
-  completed: ["success", "statusCompleted"],
-  completed_with_errors: ["warning", "statusCompletedWithErrors"],
-  failed: ["danger", "statusFailed"],
-} as const;
 const kjunExecutionStatusBadgeProps = {
-  status: { type: String as PropType<string | null>, default: undefined },
+  /** A built-in status (queued … failed) or one of the app's own in states; unknown ones read "unknown", none reads "no runs yet". */
+  status: { type: String as PropType<KjunExecutionStatus | (string & {}) | null>, default: undefined },
+  /** Words drawn instead of the status's own. */
   label: { type: String, default: undefined },
   size: { type: String as PropType<DisplaySize>, default: "md" },
+  /** The app's own states, or changes to built-in ones: tone, words and dot. */
+  states: { type: Object as PropType<KjunExecutionStates>, default: undefined },
+  /** Which states carry the dot: "running" (default), "active" (starting, running, stopping) or "all". */
+  indicator: { type: String as PropType<KjunExecutionIndicator>, default: "running" },
 } as const;
 export type KjunExecutionStatusBadgeProps = ExtractPublicPropTypes<typeof kjunExecutionStatusBadgeProps>;
+/** Like React: class, style and data-* fall through to the badge's root. */
 export const KjunExecutionStatusBadge = defineComponent({
   name: "KjunExecutionStatusBadge",
   props: kjunExecutionStatusBadgeProps,
   setup(props) {
     const m = useKjunMessages();
     return () => {
-      const state = props.status ? executionStates[props.status as keyof typeof executionStates] : undefined;
-      // A running job carries a dot, so it reads apart from queued at a glance.
-      return (
-        <KjunBadge variant={state?.[0] || "secondary"} size={props.size} dot={props.status === "running"}>
-          {props.label || (state ? m.value[state[1]] : undefined) || (props.status ? m.value.statusUnknown : m.value.statusNoRuns)}
-        </KjunBadge>
-      );
+      const badge = executionStatusBadge(props, m.value);
+      return <KjunBadge variant={badge.variant} size={props.size} dot={badge.dot}>{badge.text}</KjunBadge>;
     };
   },
 });

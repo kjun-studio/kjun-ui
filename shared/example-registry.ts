@@ -87,6 +87,7 @@ assign("KpiHero KpiRow SignedValue", [loading]);
 controls.KjunKpiRow.push(toggle("mobileSummary", "모바일 요약", true));
 controls.KjunSignedValue.push(toggle("stale", "오래된 값"));
 assign("PriceCell", [toggle("stale", "오래된 값")]);
+assign("ExecutionStatusBadge", [choice("indicator", "점 표시", ["running", "active", "all"]), toggle("appStates", "앱 고유 상태")]);
 assign("MarketSimpleList MarketTable MarketCards MarketListPanel", [loading, error]);
 controls.KjunMarketTable.push(toggle("flash", "가격 깜빡임"), toggle("wide", "열 여러 개"), toggle("active", "열린 행 표시"), toggle("divider", "행 구분선", true));
 assign("Select", [size, toggle("multiple", "복수 선택"), { ...choice("multipleDisplay", "복수 표시", ["count", "labels"]), when: { multiple: [true] } }, toggle("grouped", "옵션 그룹"), toggle("searchable", "검색", true), toggle("clearable", "지우기", true), disabled, toggle("readOnly", "읽기 전용"), loading, error]);
@@ -154,6 +155,7 @@ const extras: Record<string, ExamplePreset[]> = {
   KjunPagination: [preset("compact", "짧은 형태", { layout: "compact" }), preset("full", "번호 목록 고정", { layout: "full" }), preset("disabled", "불러오는 중 잠금", { disabled: true })],
   KjunMarketTable: [preset("flash", "가격 깜빡임", { flash: true }), { ...preset("sticky", "가로 스크롤 · 이름 고정", { wide: true }), narrow: true }, preset("active", "열린 행 표시", { active: true }), preset("no-divider", "행 구분선 없음", { divider: false })],
   KjunFilterGroup: [preset("count", "개수 표시", { count: true }), preset("scroll", "가로 스크롤", { scroll: true }), preset("count-scroll", "개수·가로 스크롤", { count: true, scroll: true })],
+  KjunExecutionStatusBadge: [preset("active", "진행 중 상태에 점", { indicator: "active" }), preset("all", "모든 상태에 점", { indicator: "all" }), preset("states", "앱 고유 상태", { appStates: true })],
   KjunSparkline: [preset("bar", "막대", { variant: "bar", data: "하락" }), preset("gaps", "끊긴 값", { data: "끊긴 값" }), preset("empty", "데이터 없음", { data: "없음" }), preset("stretch", "너비 채우기", { stretch: true })],
   KjunKpiRow: [preset("equal", "세 지표 동등 표시", { mobileSummary:false }), { ...preset("summary", "모바일 요약", { mobileSummary:true }), narrow:true }],
   KjunInput: [preset("sizes", "크기 비교", { comparison: "크기" }), preset("states", "상태 비교", { comparison: "상태" }), preset("affixes", "아이콘·단위 비교", { comparison: "아이콘·단위" }), preset("reveal-count", "보기·글자 수 비교", { comparison: "보기·글자 수" }), { ...preset("narrow", "좁은 화면 · 375px"), narrow: true }],

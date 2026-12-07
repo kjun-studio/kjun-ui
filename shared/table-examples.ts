@@ -11,6 +11,7 @@ export const tableControls: ExampleControl[] = [
   { key: 'stickyHeader', label: '고정 헤더', kind: 'boolean', default: false },
   { key: 'grouped', label: '묶음·합계', kind: 'boolean', default: false },
   { key: 'lockDone', label: '완료 행 선택 잠금', kind: 'boolean', default: false, when: { design: ['프로젝트'] } },
+  { key: 'cardLayout', label: '카드 모양', kind: 'choice', default: 'stacked', options: ['stacked', 'rows', 'tiles'], when: { design: ['프로젝트'], responsive: ['card'] } },
   { key: 'clientSearch', label: '표 안 검색', kind: 'boolean', default: false, when: { searchable: [true] } },
 ];
 const base: Settings = { selectable: false, expandable: false, searchable: false, responsive: 'none' };
@@ -26,5 +27,7 @@ export const tableDesignExamples: GuideCase[] = [
   { id: 'table-groups', label: '상태별 묶음과 합계', description: 'expandedGroups로 진행 중 그룹만 펼쳐 시작합니다. 전체 펼치기·접기와 묶음 머리의 화살표가 같은 상태를 갱신하며, 소계·합계는 유지합니다.', settings: { ...base, design: '프로젝트', grouped: true }, values: { expandedGroups: ['진행 중'] } },
   { id: 'table-list', label: '모바일 두 줄 목록 · 375px', description: '머리 행 없이 프로젝트 이름 아래 담당자를, 오른쪽에 예산과 상태를 둡니다. 좁은 화면에서 열을 비교하기보다 훑어보기에 맞습니다.', settings: { ...base, design: '프로젝트', responsive: 'list' }, viewportWidth: 375 },
   { id: 'table-cards', label: '모바일 카드 · 375px', description: '같은 프로젝트 데이터를 제목·상태·담당자·진행 현황으로 나눕니다. 행별 작업은 카드 하단에 둡니다.', settings: { ...base, design: '프로젝트', responsive: 'card' }, viewportWidth: 375 },
+  { id: 'table-card-rows', label: '모바일 카드 · 라벨-값 줄 · 375px', description: 'cardLayout="rows"는 필드마다 라벨을 왼쪽, 값을 오른쪽에 둔 한 줄로 그립니다. 담당자는 제목 아래, 예산은 크게 둡니다.', settings: { ...base, design: '프로젝트', responsive: 'card', cardLayout: 'rows' }, viewportWidth: 375 },
+  { id: 'table-card-tiles', label: '모바일 타일 · 375px', description: 'cardLayout="tiles"는 제목·담당자·상태·예산만 담은 작은 카드를 한 줄에 둘씩 놓습니다. 행 작업과 펼치기는 그리지 않으니 상세는 행 클릭으로 엽니다.', settings: { ...base, design: '프로젝트', responsive: 'card', cardLayout: 'tiles' }, viewportWidth: 375 },
 ];
 export const tableDesignPresets: ExamplePreset[] = tableDesignExamples.map(({ id, label, settings, values, viewportWidth }) => ({ id, label, settings, values, narrow: viewportWidth === 375 }));

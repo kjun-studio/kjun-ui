@@ -170,4 +170,5 @@ export type { ShadowLayer, ElevationRole, CardElevation } from "@kjun-ui/tokens"
 
 export { kjunMessagesKo, kjunMessagesEn, type KjunMessages } from "../../../shared/package-runtime/messages";
 export type { KjunSafeArea } from "../../../shared/package-runtime/safe-area";
+export type { KjunExecutionStatus, KjunExecutionStateSpec, KjunExecutionStates, KjunExecutionIndicator, KjunExecutionVariant } from "../../../shared/package-runtime/execution-status";
 export type { ToastPlacement } from "../../../shared/package-runtime/toast-placement";

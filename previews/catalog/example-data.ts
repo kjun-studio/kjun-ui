@@ -7,6 +7,7 @@ import {
   loadOptions,
   sparklineSample,
   type ExampleTools,
+  executionAppStates,
 } from "./example-tools";
 export function renderDataExample(name: string, tools: ExampleTools): any {
   const {
@@ -200,6 +201,7 @@ export function renderDataExample(name: string, tools: ExampleTools): any {
           responsive: settings.responsive,
           cardTitle: "name",
           cardSections: example.cardSections,
+          ...example.card,
           ariaLabel: example.ariaLabel,
           loading,
           error: error ? "조회 오류" : null,
@@ -317,14 +319,17 @@ export function renderDataExample(name: string, tools: ExampleTools): any {
         h(name, { kind: "favorite", active: true }),
         h(name, { kind: "interest", active: true }),
       ]);
-    case "KjunExecutionStatusBadge":
+    case "KjunExecutionStatusBadge": {
+      // appStates: the app's own statuses beside the built-in ones; indicator picks which carry the dot.
+      const states = settings.appStates ? executionAppStates : undefined;
       return h(
         "Group",
         {},
-        ["queued", "running", "completed", "failed"].map((status) =>
-          h(name, { status })
+        [...(settings.indicator !== "running" || settings.appStates ? ["queued", "starting", "running", "stopping"] : ["queued", "running"]), "completed", "failed", ...(settings.appStates ? ["timed_out", "paused"] : [])].map((status) =>
+          h(name, { status, indicator: settings.indicator === "running" ? undefined : settings.indicator, states })
         )
       );
+    }
     case "KjunSparkline": {
       // The same series the usage example shows: null marks a gap, and the baseline is the previous close.
       const spark = sparklineSample(String(settings.data ?? "상승"));

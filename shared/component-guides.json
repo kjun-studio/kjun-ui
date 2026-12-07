@@ -37,8 +37,8 @@
   "KjunExecutionStatusBadge": {
     "slug": "execution-status-badge",
     "description": "실행 상태와 사용자가 읽을 상태명을 함께 표시합니다.",
-    "interaction": "실행 상태 코드인 status를 전달합니다. 업무의 진행·완료 판단은 소비자가 하고 label로 기본 문구를 대체할 수 있습니다.",
-    "differences": "세 플랫폼에서 status·label·size로 표시를 구성합니다. 상태를 변경하는 이벤트는 없습니다.",
+    "interaction": "실행 상태 코드인 status를 전달합니다. 업무의 진행·완료 판단은 소비자가 하고 label로 기본 문구를, states로 앱 고유 상태의 색·문구·점을 정할 수 있습니다.",
+    "differences": "세 플랫폼에서 status·label·size·states·indicator로 표시를 구성합니다. React·Native는 className·style·testID 같은 배지 루트 속성을, Vue는 class·style을 루트로 전달합니다. 상태를 변경하는 이벤트는 없습니다.",
     "states": "실행 상태에 맞는 레이블과 의미 색상을 표시합니다. 상태 전환은 프로젝트가 제공한 값에 따라 반영됩니다."
   },
   "KjunFormSkeleton": {

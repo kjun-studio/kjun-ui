@@ -32,7 +32,7 @@ export function TableCards<Row extends object>(props: TableCardsProps<Row>) {
       {badges.map((col) => <View key={col.key}>{cell(col, row, i)}</View>)}
     </View>
   ) : null;
-  const label = (text: ReactNode) => <KText style={{ ...typeStyle("meta"), color: colors.textTertiary }}>{text}</KText>;
+  const label = (text: ReactNode) => <KText style={{ ...typeStyle("caption"), color: colors.textTertiary }}>{text}</KText>;
   // The card holds checkboxes and buttons, so it cannot be one accessible button; with onRowClick its title is that button.
   const heading = (row: Row, i: number, role: "title" | "tileTitle") => !title ? null : onRowClick ? (
     <Pressable accessibilityRole="button" accessibilityLabel={String(tableRowLabel(row, title.key, i))} onPress={() => onRowClick(row, i)}>
@@ -87,34 +87,49 @@ export function TableCards<Row extends object>(props: TableCardsProps<Row>) {
       {/* Sections carry no label or rule in a card; a gap separates them. */}
       {sections.map((section, index) => {
         const fields = cardFields(row, section);
-        const body = cardBody(section), rows = body === "rows";
-        return fields.length ? (
-          <View key={section.key || index}
-            style={{ marginTop: card.sectionGap, flexDirection: rows ? "column" : "row", flexWrap: rows ? "nowrap" : "wrap", gap: rows ? card.metricGap : card.sectionGap }}>
-            {fields.map(({ column: col, label: name, full }) => rows ? (
+        const body = cardBody(section), rows = body === "rows", metrics = body === "metrics";
+        if (!fields.length) return null;
+        if (rows) return (
+          <View key={section.key || index} style={{ marginTop: card.sectionGap, gap: card.metricGap }}>
+            {fields.map(({ column: col, label: name }) => (
               <View key={col.key} style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: card.gap }}>
                 {/* Like Web: a cell spanning other columns reads under its section's name, or under none. */}
                 {name ? label(name) : <View />}
                 <View style={{ flexShrink: 1, minWidth: 0 }}>{cell(col, row, i, "cardRowValue")}</View>
               </View>
-            ) : (
-              <View key={col.key} style={{
-                flexBasis: full || body === "stack" ? "100%" : body === "metrics" ? "30%" : "45%",
-                flexGrow: 1, minWidth: 0, gap: card.valueGap }}>
-                {name ? <KText style={{ ...typeStyle("meta"), color: colors.textTertiary, textAlign: section.labelAlign }}>{name}</KText> : null}
-                {cell(col, row, i, "cardValue")}
+            ))}
+          </View>
+        );
+        // Like Web's grid: fixed tracks a line (stack 1, grid 2, metrics 3), so a short last line keeps its field's width.
+        const per = body === "stack" ? 1 : metrics ? 3 : 2;
+        return (
+          <View key={section.key || index} style={{ marginTop: card.sectionGap, gap: card.sectionGap }}>
+            {fieldLines(fields, per).map((line, n) => (
+              <View key={n} style={{ flexDirection: "row", gap: card.sectionGap }}>
+                {line.map(({ column: col, label: name }) => (
+                  <View key={col.key} style={{ flex: 1, minWidth: 0, gap: card.valueGap, alignItems: metrics ? "center" : undefined }}>
+                    {name ? <KText style={{ ...typeStyle("caption"), color: colors.textTertiary, textAlign: section.labelAlign ?? (metrics ? "center" : undefined) }}>{name}</KText> : null}
+                    {cell(col, row, i, "cardValue")}
+                  </View>
+                ))}
+                {line.length === 1 && line[0].full ? null : Array.from({ length: per - line.length }, (_, k) => <View key={"empty" + k} style={{ flex: 1 }} />)}
               </View>
             ))}
           </View>
-        ) : null;
+        );
       })}
       {cardFooter ? (
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: card.gap,
           marginTop: card.footerGap, paddingTop: card.footerGap, borderTopWidth: tokens.border.defaultWidth, borderTopColor: colors.divider }}>
           {expandable ? expand(row, i) : <View />}
           {/* The wrapper holds the end edge; a KjunButton's own flex-start would otherwise pull it left. */}
-          {footerActions ? <View style={{ alignSelf: "center" }}>{cell(footerActions, row, i)}</View> : null}
-          {mover && !headerMover ? <View style={{ alignSelf: "center" }}>{mover(row, i)}</View> : null}
+          {/* Like Web: the row actions and the move buttons sit together at the end, not spread across the row. */}
+          {!!footerActions || (!!mover && !headerMover) ? (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: card.gap }}>
+              {footerActions ? <View style={{ alignSelf: "center" }}>{cell(footerActions, row, i)}</View> : null}
+              {mover && !headerMover ? <View style={{ alignSelf: "center" }}>{mover(row, i)}</View> : null}
+            </View>
+          ) : null}
         </View>
       ) : null}
       {expandable && state.expanded.includes(state.key(row, i)) ? (
@@ -195,23 +210,41 @@ function CardSkeleton<Row extends object>({ layout }: { layout: TableCardsProps<
       {subtitle ? <View style={{ marginTop: card.valueGap }}><KjunSkeleton type="line" role="caption" width="30%" /></View> : null}
       {highlight ? (
         <View style={{ marginTop: card.sectionGap, gap: card.valueGap }}>
-          <KjunSkeleton type="line" role="meta" width="20%" />
+          <KjunSkeleton type="line" role="caption" width="20%" />
           <KjunSkeleton type="line" role="numberLg" width="45%" />
         </View>
       ) : null}
       <View style={{ marginTop: card.sectionGap, flexDirection: rows ? "column" : "row", flexWrap: rows ? "nowrap" : "wrap", gap: rows ? card.metricGap : card.sectionGap }}>
         {[0, 1, 2, 3].map((field) => rows ? (
           <View key={field} style={{ flexDirection: "row", justifyContent: "space-between" }}>
-            <KjunSkeleton type="line" role="meta" width="25%" />
+            <KjunSkeleton type="line" role="caption" width="25%" />
             <KjunSkeleton type="line" role="body" width="20%" />
           </View>
         ) : (
           <View key={field} style={{ flexBasis: "45%", flexGrow: 1, gap: card.valueGap }}>
-            <KjunSkeleton type="line" role="meta" width="50%" />
+            <KjunSkeleton type="line" role="caption" width="50%" />
             <KjunSkeleton type="line" role="body" width={field % 2 ? "60%" : "75%"} />
           </View>
         ))}
       </View>
     </View>
   );
+}
+
+/** A section's fields in lines of per; a full-width field takes a line of its own, as a spanning grid item does on Web. */
+function fieldLines<Field extends { full: boolean }>(fields: Field[], per: number) {
+  const lines: Field[][] = [];
+  let line: Field[] = [];
+  for (const field of fields) {
+    if (field.full) {
+      if (line.length) lines.push(line);
+      lines.push([field]);
+      line = [];
+      continue;
+    }
+    line.push(field);
+    if (line.length === per) { lines.push(line); line = []; }
+  }
+  if (line.length) lines.push(line);
+  return lines;
 }
