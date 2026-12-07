@@ -31,8 +31,8 @@ export function generate(input: UsageInput) {
       if (s.transactions) {
         const failed = b.node('KjunText', { variant: 'inherit', tone: 'danger' }, b.text('결제 실패')) + '\n' + (b.native ? '<Text> · 3월 12일 09:02</Text>' : b.vue ? ' · 3월 12일 09:02' : "{' · 3월 12일 09:02'}");
         content = b.node('KjunListSection', { title: '최근 거래' }, [
-          b.node('KjunListRow', { title: '스타벅스 강남점', description: '3월 12일 14:20', icon: 'coffee', leadingSize: 'md' }, '', { trailing: b.text('−5,600원'), trailingDescription: b.text('잔액 3,178,800원') }),
-          b.node('KjunListRow', { title: '쿠팡', icon: 'credit-card', leadingSize: 'md' }, '', { description: failed, trailing: b.text('−21,000원'), trailingDescription: b.text('결제되지 않음') }),
+          b.node('KjunListRow', { title: '스타벅스 강남점', description: '3월 12일 14:20', icon: 'shopping-cart', leadingSize: 'md' }, '', { trailing: b.text('−5,600원'), trailingDescription: b.text('잔액 3,178,800원') }),
+          b.node('KjunListRow', { title: '쿠팡', icon: 'wallet', leadingSize: 'md' }, '', { description: failed, trailing: b.text('−21,000원'), trailingDescription: b.text('결제되지 않음') }),
           b.node('KjunListRow', { title: '월급', description: '3월 10일', icon: 'building-bank', leadingSize: 'md' }, '', { trailing: b.text('+3,200,000원'), trailingDescription: b.text('잔액 3,205,400원') }),
         ].join('\n'));
         break;

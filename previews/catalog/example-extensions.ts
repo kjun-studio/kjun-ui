@@ -17,8 +17,8 @@ export function renderExtensionExample(name: string, tools: ExampleTools): any {
       ]);
       // Transactions: a status mixed into the description line (KjunText variant "inherit") and the balance under each amount.
       if (name === "KjunListRow" && settings.transactions) return h("KjunListSection", { title: "최근 거래" }, [
-        h("KjunListRow", { icon: "coffee", leadingSize: leadingSize ?? "md", iconColor, iconBackground, title: "스타벅스 강남점", description: "3월 12일 14:20", disabled }, undefined, { trailing: "−5,600원", trailingDescription: "잔액 3,178,800원" }),
-        h("KjunListRow", { icon: "credit-card", leadingSize: leadingSize ?? "md", iconColor, iconBackground, title: "쿠팡", chevron: true, disabled, ...action(() => set("message", "쿠팡 결제 열기")) }, undefined,
+        h("KjunListRow", { icon: "shopping-cart", leadingSize: leadingSize ?? "md", iconColor, iconBackground, title: "스타벅스 강남점", description: "3월 12일 14:20", disabled }, undefined, { trailing: "−5,600원", trailingDescription: "잔액 3,178,800원" }),
+        h("KjunListRow", { icon: "wallet", leadingSize: leadingSize ?? "md", iconColor, iconBackground, title: "쿠팡", chevron: true, disabled, ...action(() => set("message", "쿠팡 결제 열기")) }, undefined,
           { description: [h("KjunText", { key: "failed", variant: "inherit", tone: "danger" }, "결제 실패"), " · 3월 12일 09:02"], trailing: "−21,000원", trailingDescription: "결제되지 않음" }),
         h("KjunListRow", { icon: "building-bank", leadingSize: leadingSize ?? "md", iconColor, iconBackground, title: settings.long ? "3월 급여 (주식회사 한빛테크 정기 지급)" : "월급", description: "3월 10일", disabled }, undefined, { trailing: "+3,200,000원", trailingDescription: "잔액 3,205,400원" }),
       ]);

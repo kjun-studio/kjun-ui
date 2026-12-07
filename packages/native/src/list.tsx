@@ -180,8 +180,9 @@ export function KjunListRow({ title, description: descriptionNode, badge, icon, 
     ? <View style={{ marginTop: list.descriptionGap, alignItems: "flex-start" }}>{content(trailing, { ...trailingType, color: valueColor, textAlign: "left" })}</View>
     : side ? <View style={{ flexShrink: 1, minWidth: 0, marginLeft: "auto", alignItems: "flex-start" }}>{content(trailing, { ...trailingType, color: valueColor, textAlign: "left" })}</View>
     // Like Web's trailingDescription: the value keeps the title's line and the second line the first description line.
+    // The value takes the title's type in the text color, unless the row is emphasized.
     : subValue ? <View style={{ maxWidth: `${list.trailingMaxPercent}%`, alignItems: "flex-end", gap: list.descriptionGap, ...(description ? { alignSelf: "flex-start", minHeight: band, marginTop: lift } : {}) }}>
-        <View style={{ minHeight: titleType.lineHeight, justifyContent: "center", alignItems: "flex-end" }}>{content(trailing, { ...trailingType, color: valueColor, textAlign: "right" })}</View>
+        <View style={{ minHeight: titleType.lineHeight, justifyContent: "center", alignItems: "flex-end" }}>{content(trailing, { ...(emphasized ? { ...trailingType, color: valueColor } : { ...titleType, color: colors.text }), textAlign: "right" })}</View>
         {content(trailingDescription, { ...descriptionType, color: colors.textTertiary, textAlign: "right" })}
       </View>
     : <View style={{ maxWidth: `${list.trailingMaxPercent}%`, alignItems: "flex-end", justifyContent: "center", ...(onTitle ? { flexShrink: 0, minHeight: titleType.lineHeight } : description ? { alignSelf: "flex-start", minHeight: band, marginTop: lift } : {}) }}>{content(trailing, { ...trailingType, color: valueColor, textAlign: "right" })}</View>);

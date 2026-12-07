@@ -99,6 +99,7 @@ test('a node description and a second end line keep their lines on every platfor
   assert.match(css, /\.kjun-list-trailing\[data-lines\],\.kjun-list-main:has\(\.kjun-list-description\) > \.kjun-list-trailing\[data-lines\]\{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:var\(--_kjun-extension-list-description-gap\)\}/);
   assert.match(css, /\.kjun-list-trailing-value\{[^}]*min-height:var\(--_kjun-list-title-line\)/);
   assert.match(css, /\.kjun-list-trailing-description\{[^}]*color:var\(--_kjun-color-text-tertiary\)/);
+  assert.match(css, /\.kjun-list-row:not\(\[data-emphasized\]\) \.kjun-list-trailing\[data-lines\] > \.kjun-list-trailing-value\{[^}]*font-weight:var\(--_kjun-type-label-weight\);[^}]*color:var\(--_kjun-color-text\)/);
   for (const platform of ['react', 'vue3', 'native']) {
     const source = readFileSync(new URL(`../packages/${platform}/src/list.tsx`, import.meta.url), 'utf8');
     assert.match(source, /trailingDescription/, platform);

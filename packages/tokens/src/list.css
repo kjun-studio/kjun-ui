@@ -160,6 +160,10 @@
 .kjun-list-trailing-value{display:flex;align-items:center;justify-content:flex-end;min-height:var(--_kjun-list-title-line)}
 .kjun-list-trailing-description{display:block;font-size:var(--_kjun-type-caption-size);line-height:var(--_kjun-type-caption-line);font-weight:var(--_kjun-type-caption-weight);letter-spacing:var(--_kjun-type-caption-tracking);color:var(--_kjun-color-text-tertiary)}
 .kjun-list[data-variant=open] .kjun-list-trailing-description{font-size:var(--_kjun-type-body-size);line-height:var(--_kjun-type-body-line);font-weight:var(--_kjun-type-body-weight);letter-spacing:var(--_kjun-type-body-tracking)}
+/* With a second line the value takes the title's type and the text color, so the title and the value read as one line
+   over the two quieter lines below them. An emphasized row keeps its large number. */
+.kjun-list-row:not([data-emphasized]) .kjun-list-trailing[data-lines] > .kjun-list-trailing-value{font-size:var(--_kjun-type-label-size);line-height:var(--_kjun-type-label-line);font-weight:var(--_kjun-type-label-weight);letter-spacing:var(--_kjun-type-label-tracking);color:var(--_kjun-color-text)}
+.kjun-list[data-variant=open] .kjun-list-row:not([data-emphasized]) .kjun-list-trailing[data-lines] > .kjun-list-trailing-value{font-size:var(--_kjun-type-input-size);line-height:var(--_kjun-type-input-line);letter-spacing:var(--_kjun-type-input-tracking)}
 .kjun-list-check{flex-shrink:0;color:var(--_kjun-color-brand)}
 .kjun-list-chevron{flex-shrink:0;color:var(--_kjun-color-text-tertiary)}
 /* A busy row (not a switch) spins in place of its mark, check or chevron. */

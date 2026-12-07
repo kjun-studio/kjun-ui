@@ -5,7 +5,7 @@ KJUN UI 패키지(`@kjun-ui/icons`·`tokens`·`vue3`·`react`·`native`)는 같�
 ## 미배포
 
 - **ListRow `description` 노드**: 설명에 노드를 줄 수 있어 `KjunText variant="inherit" tone="danger"`처럼 짧은 상태 글자를 같은 설명 줄·글씨 안에 섞습니다(Vue 3는 `#description` 슬롯, Native는 글자 노드). 화면 낭독기는 글자를 행 설명으로 읽습니다. 문자열 사용은 그대로입니다.
-- **ListRow `trailingDescription`**: 끝 값 아래 둘째 줄(결제 뒤 잔액, 등락률)을 둡니다. 값은 제목 줄, 둘째 줄은 첫 설명 줄에 맞추고 설명 글씨·3차 글자색으로 그리며 행 설명으로 함께 읽습니다. `trailingPosition="side"`, details 섹션 밖에서만 그리고 다른 경우 개발 모드에서 경고합니다(Vue 3·React·Native). docs에 "거래 내역" 예시를 더했습니다.
+- **ListRow `trailingDescription`**: 끝 값 아래 둘째 줄(결제 뒤 잔액, 등락률)을 둡니다. 값은 제목 줄에 제목과 같은 글씨·본문색으로(강조 행은 큰 숫자 그대로), 둘째 줄은 첫 설명 줄에 맞추고 설명 글씨·3차 글자색으로 그리며 행 설명으로 함께 읽습니다. `trailingPosition="side"`, details 섹션 밖에서만 그리고 다른 경우 개발 모드에서 경고합니다(Vue 3·React·Native). docs에 "거래 내역" 예시를 더했습니다.
 - **Toast 기본 시간 단축 (호환성 변경)**: 성공·정보 알림은 3초에서 2초, 경고는 4초에서 3초 뒤 닫힙니다. 오류는 계속 직접 닫을 때까지 남습니다. 이전 시간이 필요한 앱은 `duration`을 주세요(Vue 3·React·Native).
 - **Toast `icon`**: 종류의 상태 아이콘 대신 등록된 아이콘 이름을 쓰거나 `false`로 아이콘 없이 보입니다. 색·기본 시간·읽는 방식은 종류를 따르고, 로딩 중에는 스피너가 보입니다. `toast.update`로도 바꿀 수 있습니다(Vue 3·React·Native).
 - **Toast `key` 교체 (수정)**: 같은 `key`로 부르면 이전 알림의 제목·행동·아이콘·`onDismiss`·로딩 상태를 이어받지 않고 새 내용으로 바뀝니다. `toast.loading` 뒤 같은 key의 `toast.success`가 스피너를 단 채 닫히거나, 정보 알림으로 바꾼 로딩이 닫히지 않던 문제를 고쳤습니다. `toast.promise`에 넘긴 함수가 바로 오류를 던져도 오류 알림으로 끝납니다.
