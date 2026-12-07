@@ -98,8 +98,10 @@ for (const platform of ['react', 'vue3', 'native']) {
     // A long label ends in an ellipsis on one line, so the bar keeps its height.
     expect((await rect(nav(page))).height).toBe(60);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    // A count of 0 draws no badge and adds nothing to the name; a mixed-icon bar keeps its labels on one line.
     await configure(page, { count: 3, long: false, mixed: true, badge: 0 });
-    await expect(label(page, '0')).toBeVisible();
+    await expect(nav(page).locator('.kjun-navigation-badge, [aria-hidden="true"]').getByText('0', { exact: true })).toHaveCount(0);
+    await expect(nav(page).getByRole('link', { name: '활동', exact: true })).toBeVisible();
     expect((await rect(label(page, '활동'))).y).toBe((await rect(label(page, '홈'))).y);
     await configure(page, { icons: false });
     await expect(nav(page).locator('svg')).toHaveCount(0);
