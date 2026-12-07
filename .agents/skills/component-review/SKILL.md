@@ -88,6 +88,7 @@ output/component-review/
 
 - docs 페이지(`shared/docs-pages.json`에서 경로 확인)를 React · Vue 3 · Native Web 세 플랫폼으로 렌더링한다. 확인용 스크린샷은 deviceScaleFactor 1, 필요한 영역만 찍는다.
 - 기준: 위계, 간격 리듬, 정렬, 밀도, 상태 표현(hover/focus/pressed/disabled/loading/error/empty), 타이포, 화면 폭 변화, 다른 KJUN 컴포넌트와의 일관성.
+- 기준에 관계 없이 기존과 다른 느낌의 새로운 디자인을 추천할 수 있으면 해당 디자인도 포함한다.
 - 프로젝트 원칙:
   - 장식용 줄(브랜드 줄, 강조선)을 쓰지 않는다. 채움과 타이포로 구분한다.
   - 흐름 안 컴포넌트는 채움만 쓴다. 바깥 1px 테두리는 떠 있는 레이어에만 쓴다.
