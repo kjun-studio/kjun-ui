@@ -8,7 +8,7 @@ import { useKjunId } from "./input";
 import { hasContent, slotText } from "./runtime/slots";
 import { listLeadingGeometry, type ListLeadingSize } from "../../../shared/package-runtime/list-leading";
 import { warnNestedControls } from "../../../shared/package-runtime/nested-controls";
-import { linkRel, listRowChoice, listRowCurrent, listRowEnd, listRowExpandable, listRowKind, listSectionShape, listSectionSurface, observeListHeadingActions, warnListRowProps, warnListSectionProps, warnListSelection, type ListChoiceValue, type ListGroupVariant, type ListSectionSurface, type ListSectionVariant, type ListSelection, type ListSelectionMode } from "../../../shared/package-runtime/list-row";
+import { linkRel, listRowChoice, listRowCurrent, listRowEnd, listRowExpandable, listRowKind, listSectionShape, listSectionSurface, observeListHeadingActions, warnListRowProps, warnListSectionProps, warnListTrailingDescription, warnListSelection, type ListChoiceValue, type ListGroupVariant, type ListSectionSurface, type ListSectionVariant, type ListSelection, type ListSelectionMode } from "../../../shared/package-runtime/list-row";
 import { kjunListShapeKey } from "./runtime/list-context";
 import { kjunReorderKey, renderReorderControls, useReorder, type KjunListReorderControls, type KjunListReorderMove } from "./reorder-controls";
 import { reorderPlace } from "../../../shared/package-runtime/reorder";
@@ -27,7 +27,12 @@ const noSelection: ListRowSelection = { mode: "none" };
 const kjunListRowProps = {
   /** The row's title; the title slot takes its place. */
   title: { type: String, default: "" },
+  /** Supporting text under the title; the description slot takes its place, such as a KjunText with variant "inherit" in the danger tone mixed into the line. */
   description: { type: String, default: undefined },
+  /** A second line under the trailing value (trailing slot), such as the balance after a payment: the value keeps the title's
+   * line and this one the first description line, in the description type and the tertiary text colour; read as part of the
+   * row's description. The trailingDescription slot takes its place. Only with trailingPosition "side", outside a details section. */
+  trailingDescription: { type: String, default: undefined },
   /** Icon name drawn in a 24px column (on a 40px rounded square in an open section); custom leading slot content uses a minimum 40px column and takes priority. */
   icon: { type: String, default: undefined },
   /** Leading square/icon sizes: xs 24/16, sm 32/20, md 40/24, lg 56/28. */
@@ -77,7 +82,8 @@ const kjunListRowProps = {
 } as const;
 export type KjunListRowProps = ExtractPublicPropTypes<typeof kjunListRowProps>;
 /** Slots: title (in place of the title prop, in the title's own place and type, such as a name and a ticker in the tertiary text colour;
- * a screen reader hears its text, and without text give ariaLabel), default (display-only content under the description), badge (after the title, centered on its first line; heard with the title), leading, trailing, actions,
+ * a screen reader hears its text, and without text give ariaLabel), description (in place of the description prop, in its line and type;
+ * heard as the row's description), trailingDescription (in place of the prop), default (display-only content under the description), badge (after the title, centered on its first line; heard with the title), leading, trailing, actions,
  * expanded (shown under the row while expanded, outside the button, so it may hold buttons and links). Events: update:checked, update:expanded. */
 export const KjunListRow = defineComponent({
   name: "KjunListRow",
@@ -85,6 +91,8 @@ export const KjunListRow = defineComponent({
   emits: { "update:checked": (_checked: boolean) => true, "update:expanded": (_expanded: boolean) => true },
   slots: Object as SlotsType<{
     title?: () => VNodeChild;
+    description?: () => VNodeChild;
+    trailingDescription?: () => VNodeChild;
     default?: () => VNodeChild;
     badge?: () => VNodeChild;
     leading?: () => VNodeChild;
@@ -137,15 +145,22 @@ export const KjunListRow = defineComponent({
       const leadingStyle = leading && geometry.size ? { "--_kjun-list-leading-width": `${geometry.column}px`, "--_kjun-list-leading-height": `${geometry.width}px`, "--_kjun-list-tile-size": `${geometry.width}px` } : undefined;
       // Like React: a pressable row is named by its title, badge and end value and described by its description and content.
       const hasBadge = hasContent(badge), hasTrailing = hasContent(trailing), hasBody = hasContent(body);
+      // Like React: a node description (the slot) takes the prop's place; a second end line goes with a value beside the text.
+      const descriptionSlot = slots.description?.(), described = hasContent(descriptionSlot), description = described ? descriptionSlot : props.description, hasDescription = described || !!props.description;
+      const subSlot = slots.trailingDescription?.(), subbed = hasContent(subSlot), sub = subbed ? subSlot : props.trailingDescription, hasSub = subbed || !!props.trailingDescription;
+      const subValue = hasTrailing && hasSub && props.trailingPosition === "side" && !state.value.details;
+      warnListTrailingDescription({ given: hasSub, applies: subValue, hasTrailing, details: state.value.details });
       const names = props.ariaLabel ? undefined : [id + "-title", hasBadge && id + "-badge", hasTrailing && id + "-trailing"].filter(Boolean).join(" ");
-      const notes = [props.description && id + "-description", hasBody && id + "-content"].filter(Boolean).join(" ") || undefined;
+      const notes = [hasDescription && id + "-description", subValue && id + "-trailing-description", hasBody && id + "-content"].filter(Boolean).join(" ") || undefined;
       const label = { "aria-label": props.ariaLabel, "aria-labelledby": names, "aria-describedby": notes };
       const titleText = <span id={id + "-title"} class="kjun-list-title" data-clamp={props.titleLines ? "" : undefined} style={props.titleLines ? { WebkitLineClamp: props.titleLines } : undefined}>{title}</span>;
       const titleBlock = hasBadge ? <span class="kjun-list-title-row">{titleText}<span id={id + "-badge"} class="kjun-list-badge">{badge}</span></span> : titleText;
-      const endValue = hasTrailing && <span id={id + "-trailing"} class="kjun-list-trailing">{trailing}</span>, onTitle = hasTrailing && props.trailingPosition === "title", below = hasTrailing && props.trailingPosition === "below";
+      const endValue = hasTrailing && (subValue
+        ? <span class="kjun-list-trailing" data-lines="2"><span id={id + "-trailing"} class="kjun-list-trailing-value">{trailing}</span><span id={id + "-trailing-description"} class="kjun-list-trailing-description">{sub}</span></span>
+        : <span id={id + "-trailing"} class="kjun-list-trailing">{trailing}</span>), onTitle = hasTrailing && props.trailingPosition === "title", below = hasTrailing && props.trailingPosition === "below";
       const contents = <>
         {leading && <span class="kjun-list-leading">{leading}</span>}
-        <span class="kjun-list-body">{onTitle ? <span class="kjun-list-value-line">{titleBlock}{endValue}</span> : titleBlock}{below && endValue}{props.description && <span id={id + "-description"} class="kjun-list-description" data-clamp={props.descriptionLines ? "" : undefined} style={props.descriptionLines ? { WebkitLineClamp: props.descriptionLines } : undefined}>{props.description}</span>}{hasBody && <span ref={content} id={id + "-content"} class="kjun-list-content">{body}</span>}</span>
+        <span class="kjun-list-body">{onTitle ? <span class="kjun-list-value-line">{titleBlock}{endValue}</span> : titleBlock}{below && endValue}{hasDescription && <span id={id + "-description"} class="kjun-list-description" data-clamp={props.descriptionLines ? "" : undefined} style={props.descriptionLines ? { WebkitLineClamp: props.descriptionLines } : undefined}>{description}</span>}{hasBody && <span ref={content} id={id + "-content"} class="kjun-list-content">{body}</span>}</span>
         {!onTitle && !below && endValue}
         {mark}
         {props.checked !== undefined && <span class={"kjun-switch kjun-switch--md" + (props.checked ? " kjun-switch--on" : "")} aria-hidden="true"><span class="kjun-switch-thumb">{props.busy && spinnerGlyph({ class: "kjun-switch-spinner", size: tokens.extensions.switch.spinnerSize })}</span></span>}

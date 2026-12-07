@@ -179,6 +179,8 @@ const childProps = {
   footer: slot("행 아래 둘 보조 안내문입니다.", "ReactNode", "12px 3차 글자색으로 표시합니다. 둥근 섹션에서는 카드 밖 아래에 놓입니다."),
   fallback: slot("이미지가 없거나 실패했을 때 표시할 콘텐츠입니다.", "ReactNode", "실패해도 이미지 컨테이너의 비율과 대체 텍스트를 유지합니다."),
 };
+const listRowDescription = slot("설명 자리에 그리는 내용입니다. 설명 줄 안에 결제 실패 같은 짧은 상태 글자를 섞을 때 씁니다.", "ReactNode", "설명과 같은 줄·글씨(크기·굵기·2차 글자색)를 물려받습니다. 상태 글자는 KjunText variant=\"inherit\"에 tone만 주어 색만 바꾸고 크기는 고정하지 마세요. 화면 낭독기는 글자를 행 설명으로 읽습니다.");
+const listRowTrailingDescription = slot("끝 값 아래 둘째 줄입니다(결제 뒤 잔액, 등락률).", "ReactNode", "값은 제목 줄, 둘째 줄은 첫 설명 줄에 맞추고 설명 글씨·3차 글자색으로 그립니다. 행 설명으로 함께 읽습니다. trailingPosition side에서만, details 섹션 밖에서만 그립니다(다르면 개발 모드 경고).");
 const listRowTitle = slot("제목 자리에 그리는 내용입니다. 이름 뒤에 티커 같은 짧은 표시를 붙일 때 씁니다.", "ReactNode", "제목과 같은 자리·글씨(크기·굵기·색)를 물려받으므로 글씨를 따로 고정하지 마세요. 보조 표시는 3차 글자색 span처럼 색만 바꿉니다. 화면 낭독기와 이동 버튼 이름은 그 안의 글자를 읽고, 글자가 없으면 ariaLabel을 씁니다.");
 const listRowContent = slot("제목·설명 아래 같은 시작선에 놓는 표시용 내용입니다(예산·진행 막대, 보조 수치).", "ReactNode", "누르는 행에서는 행 버튼 안에 들어가므로 버튼·링크·입력을 넣지 마세요(웹 개발 모드 경고). 웹에서는 행의 설명(aria-describedby)으로 함께 읽지만 Native는 읽지 않으니, 꼭 들려야 할 금액·진행률은 ariaLabel에 넣으세요.");
 const topNavigationSlots = {
@@ -384,6 +386,12 @@ export const extensionContracts = Object.fromEntries(Object.entries(bindings).ma
     else if (key.startsWith("on")) entry = callback(name, key, platform);
     else if (name === "KjunTopNavigation" && topNavigationSlots[key]) entry = topNavigationSlots[key];
     else if (name === "KjunListRow" && key === "children") entry = listRowContent;
+    else if (name === "KjunListRow" && key === "description") entry = platform === "vue3"
+      ? { type: "string", summary: "제목 아래 보조 글입니다. description 슬롯을 주면 그 내용이 이 자리에 들어갑니다(줄 안에 색 있는 상태 글자를 섞을 때)." }
+      : { type: "ReactNode", summary: "제목 아래 보조 글입니다. 노드를 주면 결제 실패 같은 짧은 상태 글자를 같은 줄·글씨 안에 섞을 수 있습니다(예: KjunText variant=\"inherit\" tone=\"danger\"). 화면 낭독기는 글자를 행 설명으로 읽습니다." + (platform === "native" ? " Native에서는 글자 노드(문자열·KjunText)만 씁니다." : "") };
+    else if (name === "KjunListRow" && key === "trailingDescription") entry = platform === "vue3"
+      ? { type: "string", summary: "trailing 슬롯 값 아래 둘째 줄입니다(결제 뒤 잔액, 등락률). 값은 제목 줄, 둘째 줄은 첫 설명 줄에 맞춰 설명 글씨·3차 글자색으로 그립니다. trailingDescription 슬롯이 이 자리를 대신합니다. trailingPosition side, details 섹션 밖에서만 그립니다." }
+      : { type: "ReactNode", summary: "trailing 값 아래 둘째 줄입니다(결제 뒤 잔액, 등락률). 값은 제목 줄, 둘째 줄은 첫 설명 줄에 맞춰 설명 글씨·3차 글자색으로 그리고 행 설명으로 함께 읽습니다. trailingPosition side, details 섹션 밖에서만 그립니다(다르면 개발 모드 경고)." };
     else if (name === "KjunListRow" && key === "title") entry = platform === "vue3"
       ? { type: "string", default: '""', summary: "행의 제목입니다. title 슬롯을 주면 그 내용이 이 자리에 들어갑니다." }
       : { type: "ReactNode", summary: "행의 제목입니다. 노드를 주면 이름 뒤에 티커 같은 짧은 표시를 제목의 자리·글씨 그대로 붙일 수 있습니다. 화면 낭독기와 이동 버튼 이름은 노드 안의 글자를 읽고, 글자가 없으면 ariaLabel을 씁니다." + (platform === "native" ? " Native의 노드는 문자열과 KjunText로, 제목 글자 안에 들어갑니다." : "") };
@@ -455,10 +463,10 @@ export const extensionContracts = Object.fromEntries(Object.entries(bindings).ma
     const eventKeys = name === "KjunSplitPane" ? { "update:size": "onSizeChange", change: "onChangeCommit", "update:collapsed": "onCollapsedChange" } : name === "KjunColorPicker" ? { "update:modelValue": "onValueChange", change: "onChangeCommit", "update:open": "onOpenChange", "update:recentColors": "onRecentColorsChange" } : name.includes("Slider") || ["KjunTimePicker", "KjunQuantityStepper", "KjunNumberInput"].includes(name) ? { "update:modelValue": "onValueChange", change: "onChangeCommit", ...(name === "KjunQuantityStepper" ? { "invalid-input": "onInvalidInput" } : {}) } : ["KjunBottomNavigation", "KjunFloatingNavigation"].includes(name) ? { navigate: "onNavigate", reselect: "onReselect" } : name === "KjunChip" ? { remove: "onRemove" } : name === "KjunAvatarGroup" ? { click: "onClick" } : ["KjunImage", "KjunAvatar"].includes(name) ? { load: "onLoad", error: "onError" } : name === "KjunCarousel" ? { "update:index": "onIndexChange" } : name === "KjunSteps" ? { "step-select": "onStepSelect" } : name === "KjunListRow" ? { "update:checked": "onCheckedChange", "update:expanded": "onExpandedChange" } : name === "KjunListSection" ? { "update:modelValue": "onValueChange", "update:order": "onOrderChange", reorder: "onReorder" } : {};
     for (const [eventName, key] of Object.entries(eventKeys)) events[eventName] = callback(name, key, platform);
     if (name === "KjunEventCalendar") Object.assign(events, eventCalendarEvents);
-    const slotNames = { KjunSplitPane: ["first", "second"], KjunColorPicker: ["trigger"], KjunListRow: ["title", "default", "badge", "leading", "trailing", "actions", "expanded"], KjunListSection: ["badge", "actions", "default", "loading", "empty", "footer"], KjunListGroup: ["default"], KjunListItem: ["default"], KjunTopNavigation: ["leading", "actions"], KjunBottomActionBar: ["default"], KjunImage: ["fallback"], KjunAvatar: ["fallback"], KjunCarousel: ["default", "action"], KjunNumberInput: ["prefix", "suffix"] }[name] || [];
+    const slotNames = { KjunSplitPane: ["first", "second"], KjunColorPicker: ["trigger"], KjunListRow: ["title", "description", "trailingDescription", "default", "badge", "leading", "trailing", "actions", "expanded"], KjunListSection: ["badge", "actions", "default", "loading", "empty", "footer"], KjunListGroup: ["default"], KjunListItem: ["default"], KjunTopNavigation: ["leading", "actions"], KjunBottomActionBar: ["default"], KjunImage: ["fallback"], KjunAvatar: ["fallback"], KjunCarousel: ["default", "action"], KjunNumberInput: ["prefix", "suffix"] }[name] || [];
     for (const key of slotNames) {
       if (name === "KjunColorPicker") { slots[key] = colorTriggerSlot; continue; }
-      const definition = name === "KjunSplitPane" ? splitPaneSlots[key] : name === "KjunTopNavigation" ? topNavigationSlots[key] : name === "KjunCarousel" ? (key === "action" ? carouselAction : carouselSlides) : name === "KjunListRow" && key === "default" ? listRowContent : name === "KjunListRow" && key === "title" ? listRowTitle : name === "KjunListSection" && key === "badge" ? listSectionBadge : childProps[key === "default" ? "children" : key];
+      const definition = name === "KjunSplitPane" ? splitPaneSlots[key] : name === "KjunTopNavigation" ? topNavigationSlots[key] : name === "KjunCarousel" ? (key === "action" ? carouselAction : carouselSlides) : name === "KjunListRow" && key === "default" ? listRowContent : name === "KjunListRow" && key === "title" ? listRowTitle : name === "KjunListRow" && key === "description" ? listRowDescription : name === "KjunListRow" && key === "trailingDescription" ? listRowTrailingDescription : name === "KjunListSection" && key === "badge" ? listSectionBadge : childProps[key === "default" ? "children" : key];
       slots[key] = { ...definition, details: definition.details.map(row => row.label === "슬롯 데이터" ? { ...row, text: "제공 데이터 없음" } : row) };
     }
   }

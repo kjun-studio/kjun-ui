@@ -15,6 +15,13 @@ export function renderExtensionExample(name: string, tools: ExampleTools): any {
         h("KjunListRow", { title: "배송 메모", trailingPosition: "below" }, undefined, { trailing: "문 앞에 두고 벨은 누르지 말아 주세요." }),
         h("KjunListRow", { title: "총 결제 금액", emphasized: true }, undefined, { trailing: "29,000원" }),
       ]);
+      // Transactions: a status mixed into the description line (KjunText variant "inherit") and the balance under each amount.
+      if (name === "KjunListRow" && settings.transactions) return h("KjunListSection", { title: "최근 거래" }, [
+        h("KjunListRow", { icon: "coffee", leadingSize: leadingSize ?? "md", iconColor, iconBackground, title: "스타벅스 강남점", description: "3월 12일 14:20", disabled }, undefined, { trailing: "−5,600원", trailingDescription: "잔액 3,178,800원" }),
+        h("KjunListRow", { icon: "credit-card", leadingSize: leadingSize ?? "md", iconColor, iconBackground, title: "쿠팡", chevron: true, disabled, ...action(() => set("message", "쿠팡 결제 열기")) }, undefined,
+          { description: [h("KjunText", { key: "failed", variant: "inherit", tone: "danger" }, "결제 실패"), " · 3월 12일 09:02"], trailing: "−21,000원", trailingDescription: "결제되지 않음" }),
+        h("KjunListRow", { icon: "building-bank", leadingSize: leadingSize ?? "md", iconColor, iconBackground, title: settings.long ? "3월 급여 (주식회사 한빛테크 정기 지급)" : "월급", description: "3월 10일", disabled }, undefined, { trailing: "+3,200,000원", trailingDescription: "잔액 3,205,400원" }),
+      ]);
       return h("KjunListSection", { title: "설정", description: "계정과 알림을 관리합니다.", variant: settings.variant }, [
         h("KjunListRow", { title: settings.long ? "모든 기기에서 사용할 프로필과 계정 표시 이름" : "프로필 설정", description: "이름과 사진을 변경합니다.", leadingSize, current: settings.current || undefined, disabled, ...action(() => set("message", "프로필 설정 열기")) }, undefined, { leading: h("KjunAvatar", { name: "김하늘", size: leadingSize ?? "sm" }), actions: h("KjunButton", { variant: "secondary", size: "sm", ...action(() => set("message", "프로필 공유")) }, "공유") }),
         h("KjunListRow", { icon: "bell", leadingSize, iconColor, iconBackground, title: "알림 받기", description: "행 어디를 눌러도 켜고 끕니다.", disabled, checked: get("notifications", true), onCheckedChange: change("notifications") }),

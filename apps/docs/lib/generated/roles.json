@@ -524,6 +524,7 @@
       "packages/native/src/table-grid.tsx",
       "packages/native/src/table-list.tsx",
       "packages/native/src/table-narrow-parts.tsx",
+      "packages/native/src/table-toolbar.tsx",
       "packages/native/src/table-view.tsx",
       "packages/native/src/tabs.tsx",
       "packages/native/src/time-picker.tsx",
@@ -579,6 +580,7 @@
       "packages/react/src/select-control.tsx",
       "packages/react/src/time-picker.tsx",
       "packages/native/src/actions.tsx",
+      "packages/native/src/app-navigation.tsx",
       "packages/native/src/calendar.tsx",
       "packages/native/src/card.tsx",
       "packages/native/src/color-picker-parts.tsx",
@@ -653,7 +655,6 @@
       "packages/react/src/financial-display.tsx",
       "packages/react/src/select-control.tsx",
       "packages/react/src/time-picker.tsx",
-      "packages/native/src/app-navigation.tsx",
       "packages/native/src/button-group-motion.tsx",
       "packages/native/src/button.tsx",
       "packages/native/src/calendar-day.tsx",
@@ -1006,7 +1007,7 @@
     "implementationFiles": [
       "packages/tokens/src/extensions.css",
       "packages/tokens/src/financial.css",
-      "packages/tokens/src/side-navigation.css",
+      "packages/native/src/app-navigation.tsx",
       "packages/native/src/avatar-group.tsx",
       "packages/native/src/financial-display.tsx",
       "packages/native/src/side-navigation-parts.tsx"

@@ -99,6 +99,17 @@ export function warnListRowProps({ checked, selected, href, chevron, deviceLink,
 }
 
 /**
+ * Development warning, once: a row's trailingDescription is a second line under a value beside the text, so it needs a
+ * trailing value, trailingPosition "side" and a section that is not a details section; anywhere else it is not drawn.
+ */
+export function warnListTrailingDescription({ given, applies, hasTrailing, details }: { given: boolean; applies: boolean; hasTrailing: boolean; details: boolean }) {
+  if (!developmentMode()) return;
+  warnOnce("trailing-description", given && !applies, !hasTrailing ? "trailingDescription is a second line under the trailing value; give trailing too."
+    : details ? "trailingDescription is not drawn in a details section, whose value takes the room the label leaves."
+    : "trailingDescription is drawn only with trailingPosition \"side\"; on the title line or under the title the value has one line.");
+}
+
+/**
  * Development warnings, once each: an open section draws no dividers, so an explicit `divider` does nothing there; a
  * details section keeps its own 32px rows, so `density` does nothing there.
  */

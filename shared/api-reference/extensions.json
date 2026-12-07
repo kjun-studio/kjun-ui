@@ -3,6 +3,7 @@
     "vue3": [
       "title",
       "description",
+      "trailingDescription",
       "icon",
       "leadingSize",
       "iconColor",
@@ -36,6 +37,7 @@
       "iconBackground",
       "leading",
       "trailing",
+      "trailingDescription",
       "actions",
       "href",
       "disabled",
@@ -70,6 +72,7 @@
       "iconBackground",
       "leading",
       "trailing",
+      "trailingDescription",
       "actions",
       "href",
       "target",

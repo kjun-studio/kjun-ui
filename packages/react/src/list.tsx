@@ -6,7 +6,7 @@ import { hasContent } from "../../../shared/package-runtime/content-presence";
 import { nodeText } from "../../../shared/package-runtime/node-text";
 import { KjunIcon } from "./button";
 import { Collapse } from "./collapse";
-import { linkRel, listRowChoice, listRowCurrent, listRowEnd, listRowExpandable, listRowKind, listSectionShape, listSectionSurface, observeListHeadingActions, warnListRowProps, warnListSectionProps, warnListSelection, type ListChoiceValue, type ListGroupVariant, type ListSectionSurface, type ListSectionVariant, type ListSelection, type ListSelectionMode } from "../../../shared/package-runtime/list-row";
+import { linkRel, listRowChoice, listRowCurrent, listRowEnd, listRowExpandable, listRowKind, listSectionShape, listSectionSurface, observeListHeadingActions, warnListRowProps, warnListTrailingDescription, warnListSectionProps, warnListSelection, type ListChoiceValue, type ListGroupVariant, type ListSectionSurface, type ListSectionVariant, type ListSelection, type ListSelectionMode } from "../../../shared/package-runtime/list-row";
 import { ListShapeContext } from "./list-context";
 import { ReorderContext, ReorderControls, useReorder, type KjunListReorderControls, type KjunListReorderMove } from "./reorder-controls";
 import { reorderPlace } from "../../../shared/package-runtime/reorder";
@@ -21,7 +21,9 @@ const ListSelectionContext = createContext<ListSelection>({ mode: "none" });
 export interface KjunListRowProps {
   /** The row's title. A node can add a short mark in the title's own place and type, such as a ticker in the tertiary text colour; a screen reader hears its text, and without text give ariaLabel. */
   title: ReactNode;
-  description?: string;
+  /** Supporting text under the title. A node can mix in a short status in the description's own line and type, such as a
+   * KjunText with variant "inherit" in the danger tone ("결제 실패 · 14:20"); a screen reader hears its text as the row's description. */
+  description?: ReactNode;
   /** Content after the title, centered on its first line, such as a KjunBadge ("New", a count); a screen reader hears it with the title. */
   badge?: ReactNode;
   /** Icon name drawn in a 24px column (on a 40px rounded square in an open section); custom `leading` content uses a minimum 40px column and takes priority. */
@@ -34,6 +36,10 @@ export interface KjunListRowProps {
   iconBackground?: string;
   leading?: ReactNode;
   trailing?: ReactNode;
+  /** A second line under the trailing value, such as the balance after a payment or a price's change: the value keeps the
+   * title's line and this one the first description line, in the description type and the tertiary text colour. Read as part
+   * of the row's description. Only with trailingPosition "side", outside a details section. */
+  trailingDescription?: ReactNode;
   actions?: ReactNode;
   href?: string;
   /** Where the trailing value sits: "side" (default) is a column beside the whole text; "title" puts it on the title line, so the
@@ -79,7 +85,7 @@ export interface KjunListRowProps {
   titleLines?: number;
   descriptionLines?: number;
 }
-export function KjunListRow({ title, description, badge, icon, leadingSize, iconColor, iconBackground, leading, trailing, trailingPosition = "side", actions, href, target, rel, disabled = false, destructive = false, emphasized = false, chevron = false, current = false, selected: ownSelected, checked, onCheckedChange, busy = false, value, onClick: ownClick, ariaLabel, children, titleLines, descriptionLines, expanded, onExpandedChange, expandedContent }: KjunListRowProps) {
+export function KjunListRow({ title, description, badge, icon, leadingSize, iconColor, iconBackground, leading, trailing, trailingDescription, trailingPosition = "side", actions, href, target, rel, disabled = false, destructive = false, emphasized = false, chevron = false, current = false, selected: ownSelected, checked, onCheckedChange, busy = false, value, onClick: ownClick, ariaLabel, children, titleLines, descriptionLines, expanded, onExpandedChange, expandedContent }: KjunListRowProps) {
   const selection = useContext(ListSelectionContext), { open, details } = useContext(ListShapeContext), choice = listRowChoice(selection, value, ownSelected), selected = choice.selected;
   // In a reorderable section a row its order lists draws move buttons after its own actions.
   const reorder = useContext(ReorderContext), movable = !!reorder && !!reorderPlace(reorder.order, value);
@@ -105,14 +111,19 @@ export function KjunListRow({ title, description, badge, icon, leadingSize, icon
   const leadingStyle = front && geometry.size ? { "--_kjun-list-leading-width": `${geometry.column}px`, "--_kjun-list-leading-height": `${geometry.width}px`, "--_kjun-list-tile-size": `${geometry.width}px` } as CSSProperties : undefined;
   // A pressable row is named by its title, badge and end value and described by its description and content, like
   // Native's spoken name, rather than by every piece of text inside it.
-  const id = "kjun-" + useId(), hasBadge = hasContent(badge), hasTrailing = hasContent(trailing), hasBody = hasContent(children);
+  const id = "kjun-" + useId(), hasBadge = hasContent(badge), hasTrailing = hasContent(trailing), hasBody = hasContent(children), hasDescription = hasContent(description);
+  // A second end line goes with a value beside the text (not on the title line, under the title or in a details row).
+  const subValue = hasTrailing && hasContent(trailingDescription) && trailingPosition === "side" && !details;
+  useEffect(() => warnListTrailingDescription({ given: hasContent(trailingDescription), applies: subValue, hasTrailing, details: !!details }), [hasContent(trailingDescription), subValue, hasTrailing, !!details]);
   const names = ariaLabel ? undefined : [id + "-title", hasBadge && id + "-badge", hasTrailing && id + "-trailing"].filter(Boolean).join(" ");
-  const notes = [description && id + "-description", hasBody && id + "-content"].filter(Boolean).join(" ") || undefined;
+  const notes = [hasDescription && id + "-description", subValue && id + "-trailing-description", hasBody && id + "-content"].filter(Boolean).join(" ") || undefined;
   const label = { "aria-label": ariaLabel, "aria-labelledby": names, "aria-describedby": notes };
   const titleText = <span id={id + "-title"} className="kjun-list-title" data-clamp={titleLines ? "" : undefined} style={clamp(titleLines)}>{title}</span>;
   const titleBlock = hasBadge ? <span className="kjun-list-title-row">{titleText}<span id={id + "-badge"} className="kjun-list-badge">{badge}</span></span> : titleText;
-  const endValue = hasTrailing && <span id={id + "-trailing"} className="kjun-list-trailing">{trailing}</span>, onTitle = hasTrailing && trailingPosition === "title", below = hasTrailing && trailingPosition === "below";
-  const contents = <>{front && <span className="kjun-list-leading">{front}</span>}<span className="kjun-list-body">{onTitle ? <span className="kjun-list-value-line">{titleBlock}{endValue}</span> : titleBlock}{below && endValue}{description && <span id={id + "-description"} className="kjun-list-description" data-clamp={descriptionLines ? "" : undefined} style={clamp(descriptionLines)}>{description}</span>}{hasBody && <span ref={content} id={id + "-content"} className="kjun-list-content">{children}</span>}</span>{!onTitle && !below && endValue}{mark}{toggle && <span className={"kjun-switch kjun-switch--md" + (checked ? " kjun-switch--on" : "")} aria-hidden="true"><span className="kjun-switch-thumb">{busy && <KjunSpinnerGlyph className="kjun-switch-spinner" size={tokens.extensions.switch.spinnerSize} />}</span></span>}{expandable ? end !== "spinner" && <KjunIcon name="chevron-down" className="kjun-list-chevron kjun-list-expand-icon" size={tokens.iconSizes.default} />
+  const endValue = hasTrailing && (subValue
+    ? <span className="kjun-list-trailing" data-lines="2"><span id={id + "-trailing"} className="kjun-list-trailing-value">{trailing}</span><span id={id + "-trailing-description"} className="kjun-list-trailing-description">{trailingDescription}</span></span>
+    : <span id={id + "-trailing"} className="kjun-list-trailing">{trailing}</span>), onTitle = hasTrailing && trailingPosition === "title", below = hasTrailing && trailingPosition === "below";
+  const contents = <>{front && <span className="kjun-list-leading">{front}</span>}<span className="kjun-list-body">{onTitle ? <span className="kjun-list-value-line">{titleBlock}{endValue}</span> : titleBlock}{below && endValue}{hasDescription && <span id={id + "-description"} className="kjun-list-description" data-clamp={descriptionLines ? "" : undefined} style={clamp(descriptionLines)}>{description}</span>}{hasBody && <span ref={content} id={id + "-content"} className="kjun-list-content">{children}</span>}</span>{!onTitle && !below && endValue}{mark}{toggle && <span className={"kjun-switch kjun-switch--md" + (checked ? " kjun-switch--on" : "")} aria-hidden="true"><span className="kjun-switch-thumb">{busy && <KjunSpinnerGlyph className="kjun-switch-spinner" size={tokens.extensions.switch.spinnerSize} />}</span></span>}{expandable ? end !== "spinner" && <KjunIcon name="chevron-down" className="kjun-list-chevron kjun-list-expand-icon" size={tokens.iconSizes.default} />
     : chevron && end !== "spinner" && <KjunIcon name="chevron-right" className="kjun-list-chevron" size={tokens.iconSizes.default} />}</>;
   // A switch row is one switch control: the drawn switch is decoration and the row carries role and state.
   // A disabled link row has no address, so it keeps the link role by hand and reads as a disabled link.

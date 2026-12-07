@@ -154,6 +154,12 @@
 .kjun-list-row[data-destructive] .kjun-list-icon{color:var(--_kjun-color-danger)}
 /* A value at the row's end reads one step below the title and keeps the row's end line when it wraps. */
 .kjun-list-trailing{max-width:var(--_kjun-extension-list-trailing-max-percent);overflow-wrap:anywhere;text-align:end;color:var(--_kjun-color-text-secondary)}
+/* trailingDescription: the value keeps the title's line and its second line the first description line, in the description
+   type and the tertiary colour; the pair stays at the row's end as one column. */
+.kjun-list-trailing[data-lines],.kjun-list-main:has(.kjun-list-description) > .kjun-list-trailing[data-lines]{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:var(--_kjun-extension-list-description-gap)}
+.kjun-list-trailing-value{display:flex;align-items:center;justify-content:flex-end;min-height:var(--_kjun-list-title-line)}
+.kjun-list-trailing-description{display:block;font-size:var(--_kjun-type-caption-size);line-height:var(--_kjun-type-caption-line);font-weight:var(--_kjun-type-caption-weight);letter-spacing:var(--_kjun-type-caption-tracking);color:var(--_kjun-color-text-tertiary)}
+.kjun-list[data-variant=open] .kjun-list-trailing-description{font-size:var(--_kjun-type-body-size);line-height:var(--_kjun-type-body-line);font-weight:var(--_kjun-type-body-weight);letter-spacing:var(--_kjun-type-body-tracking)}
 .kjun-list-check{flex-shrink:0;color:var(--_kjun-color-brand)}
 .kjun-list-chevron{flex-shrink:0;color:var(--_kjun-color-text-tertiary)}
 /* A busy row (not a switch) spins in place of its mark, check or chevron. */

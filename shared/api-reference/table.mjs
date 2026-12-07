@@ -209,7 +209,7 @@ const types = [
     ["className / headerClass", "string", "웹 본문 셀과 머리 칸에 더할 클래스"],
     ["width / align", "number | string / left | center | right", "열 너비와 기본 셀 정렬. 비율(\"30%\")은 표 전체 폭에 대한 몫입니다. Native는 숫자·px·비율을 받고, 그 밖의 단위는 기본 폭으로 표시합니다"],
     ["render", "(value, row, index) → ReactNode", "React·Native의 해당 열 셀 표시"],
-    ["sticky", "boolean", "넓은 표를 가로로 밀어도 이 열을 앞에 고정합니다. 표가 자리보다 넓을 때만 밀리므로, 열 너비를 지켜 넘치게 하려면 layout="fixed"를 함께 쓰세요(auto는 자리에 맞춰 열을 줄입니다). 맨 앞부터 이어진 sticky 열만 고정하고(중간 열은 무시), 선택 체크박스 열도 함께 고정합니다. 행이 밑으로 지나가면 마지막 고정 열 끝에 border 색 경계가 생기고, 묶음 이름도 앞에 남습니다. 열 묶음(columnGroups)의 이름 칸은 고정하지 않습니다. 페이지 스크롤에 붙인 stickyHeader(maxHeight 없음)는 가로 스크롤이 없어 쓰이지 않습니다. 카드·list에는 쓰지 않습니다"],
+    ["sticky", "boolean", "넓은 표를 가로로 밀어도 이 열을 앞에 고정합니다. 표가 자리보다 넓을 때만 밀리므로, 열 너비를 지켜 넘치게 하려면 layout=\"fixed\"를 함께 쓰세요(auto는 자리에 맞춰 열을 줄입니다). 맨 앞부터 이어진 sticky 열만 고정하고(중간 열은 무시), 선택 체크박스 열도 함께 고정합니다. 행이 밑으로 지나가면 마지막 고정 열 끝에 border 색 경계가 생기고, 묶음 이름도 앞에 남습니다. 열 묶음(columnGroups)의 이름 칸은 고정하지 않습니다. 페이지 스크롤에 붙인 stickyHeader(maxHeight 없음)는 가로 스크롤이 없어 쓰이지 않습니다. 카드·list에는 쓰지 않습니다"],
     ["format", "(value, row) → ReactNode", "React·Vue·Native의 열별 기본 포맷. 함수만 받으며, 문자열 등 함수가 아닌 값은 무시하고 경고합니다"],
     ["hideInCard / inlineInCard / fullWidthInCard", "boolean", "모바일 카드의 열 배치. key가 \"actions\"인 열은 카드 필드에서 빠져 맨 아래 줄(inlineInCard면 제목 줄)에 놓이고, list 값 자리에도 쓰지 않습니다"],
     ["hideEmptyInCard / secondary", "boolean", "빈 값 숨김과 보조 값 표시"],

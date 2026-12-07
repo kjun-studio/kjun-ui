@@ -5,7 +5,7 @@ import { CardBodyInsetContext, CardBrandContext, CardTintContext } from "./card-
 import { typeStyle } from "./typography";
 import { tokens, type CardRadius } from "@kjun-ui/tokens";
 import { Children, Fragment, cloneElement, createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
-import { linkRel, listRowChoice, listRowCurrent, listRowEnd, listRowExpandable, listRowKind, listRowMetrics, listSectionInset, listSectionShape, listSectionSurface, warnListRowProps, warnListSectionProps, warnListSelection, type ListChoiceValue, type ListGroupVariant, type ListSectionSurface, type ListSectionVariant, type ListSelection, type ListSelectionMode } from "../../../shared/package-runtime/list-row";
+import { linkRel, listRowChoice, listRowCurrent, listRowEnd, listRowExpandable, listRowKind, listRowMetrics, listSectionInset, listSectionShape, listSectionSurface, warnListRowProps, warnListTrailingDescription, warnListSectionProps, warnListSelection, type ListChoiceValue, type ListGroupVariant, type ListSectionSurface, type ListSectionVariant, type ListSelection, type ListSelectionMode } from "../../../shared/package-runtime/list-row";
 import { ListShapeContext } from "./list-context";
 import { ReorderContext, ReorderControls, useReorder, type KjunListReorderMove } from "./reorder-controls";
 import { reorderPlace } from "../../../shared/package-runtime/reorder";
@@ -38,7 +38,11 @@ function Divider({ inset }: { inset: number }) {
 }
 export interface KjunListRowProps {
   /** The row's title. A node can add a short mark in the title's own place and type, such as a ticker in the tertiary text colour; a screen reader hears its text, and without text give ariaLabel. On Native a node is text (strings and KjunText), nested in the title's text. */
-  title: ReactNode; description?: string;
+  title: ReactNode;
+  /** Supporting text under the title. A node can mix in a short status in the description's own line and type, such as a
+   * KjunText with variant "inherit" in the danger tone; on Native a node is text (strings and KjunText), nested in the description's text, and its
+   * text is heard with the row. */
+  description?: ReactNode;
   /** Content after the title, centered on its first line, such as a KjunBadge ("New", a count); its text (or a badge's label or count) is heard with the title. */
   badge?: ReactNode;
   /** Icon name drawn in a 24px column (on a 40px rounded square in an open section); custom `leading` content uses a minimum 40px column and takes priority. */
@@ -50,6 +54,10 @@ export interface KjunListRowProps {
   /** App-owned circular background color for the built-in icon; defaults leadingSize to sm. */
   iconBackground?: ColorValue;
   leading?: ReactNode; trailing?: ReactNode; actions?: ReactNode;
+  /** A second line under the trailing value, such as the balance after a payment or a price's change: the value keeps the
+   * title's line and this one the first description line, in the description type and the tertiary text colour; heard with
+   * the row. Only with trailingPosition "side", outside a details section. */
+  trailingDescription?: ReactNode;
   /** Where the trailing value sits: "side" (default) is a column beside the whole text; "title" puts it on the title line, so the
    * description and children keep the full text width whatever the value's length (rows with a budget bar line up);
    * "below" gives it its own line under the title across the text width, for long values such as an address. */
@@ -115,7 +123,7 @@ function ChoiceMark({ checkbox, on }: { checkbox: boolean; on: boolean }) {
     {on && <KjunIcon name="check" size={list.markIconSize} color={colors.onBrand} />}
   </View>;
 }
-export function KjunListRow({ title, description, badge, icon, leadingSize, iconColor, iconBackground, leading, trailing, trailingPosition = "side", actions, href, target, rel, disabled = false, destructive = false, emphasized = false, chevron = false, current = false, selected: ownSelected, checked, onCheckedChange, busy = false, value, onPress: ownPress, ariaLabel, children, titleLines, descriptionLines, expanded, onExpandedChange, expandedContent }: KjunListRowProps) {
+export function KjunListRow({ title, description: descriptionNode, badge, icon, leadingSize, iconColor, iconBackground, leading, trailing, trailingDescription, trailingPosition = "side", actions, href, target, rel, disabled = false, destructive = false, emphasized = false, chevron = false, current = false, selected: ownSelected, checked, onCheckedChange, busy = false, value, onPress: ownPress, ariaLabel, children, titleLines, descriptionLines, expanded, onExpandedChange, expandedContent }: KjunListRowProps) {
   const { colors } = useKjunStyles(), { divider, selection, ringRadius, column: sharedColumn = 0, closes = false } = useContext(ListRowContext), { open, details = false, compact, muted = false, inset: sectionInset } = useContext(ListShapeContext);
   const choice = listRowChoice(selection, value, ownSelected), selected = choice.selected;
   const id = "kjun-" + useId().replace(/[^\w-]/g, "");
@@ -130,6 +138,10 @@ export function KjunListRow({ title, description, badge, icon, leadingSize, icon
   const deviceLink = Platform.OS !== "web" && !!href && !onPress;
   const looseChoice = choiceRow && selection.mode === "none";
   const pressableDetails = details && kind !== "static";
+  // Like Web: a node description counts when it shows something; a second end line goes with a value beside the text.
+  const description = hasContent(descriptionNode), hasSub = hasContent(trailingDescription);
+  const subValue = hasContent(trailing) && hasSub && trailingPosition === "side" && !details;
+  useEffect(() => warnListTrailingDescription({ given: hasSub, applies: subValue, hasTrailing: hasContent(trailing), details }), [hasSub, subValue, hasContent(trailing), details]);
   useEffect(() => warnListRowProps({ checked, selected, href, chevron, deviceLink, looseChoice, expanded, pressableDetails, current }), [checked !== undefined, selected !== undefined, !!href, chevron, deviceLink, looseChoice, expanded !== undefined, pressableDetails, current]);
   const now = listRowCurrent(kind, current);
   // Like Web's row variables: an open row has a larger title, body description, and its own padding and height.
@@ -167,6 +179,11 @@ export function KjunListRow({ title, description, badge, icon, leadingSize, icon
   const endValue = hasContent(trailing) && (below
     ? <View style={{ marginTop: list.descriptionGap, alignItems: "flex-start" }}>{content(trailing, { ...trailingType, color: valueColor, textAlign: "left" })}</View>
     : side ? <View style={{ flexShrink: 1, minWidth: 0, marginLeft: "auto", alignItems: "flex-start" }}>{content(trailing, { ...trailingType, color: valueColor, textAlign: "left" })}</View>
+    // Like Web's trailingDescription: the value keeps the title's line and the second line the first description line.
+    : subValue ? <View style={{ maxWidth: `${list.trailingMaxPercent}%`, alignItems: "flex-end", gap: list.descriptionGap, ...(description ? { alignSelf: "flex-start", minHeight: band, marginTop: lift } : {}) }}>
+        <View style={{ minHeight: titleType.lineHeight, justifyContent: "center", alignItems: "flex-end" }}>{content(trailing, { ...trailingType, color: valueColor, textAlign: "right" })}</View>
+        {content(trailingDescription, { ...descriptionType, color: colors.textTertiary, textAlign: "right" })}
+      </View>
     : <View style={{ maxWidth: `${list.trailingMaxPercent}%`, alignItems: "flex-end", justifyContent: "center", ...(onTitle ? { flexShrink: 0, minHeight: titleType.lineHeight } : description ? { alignSelf: "flex-start", minHeight: band, marginTop: lift } : {}) }}>{content(trailing, { ...trailingType, color: valueColor, textAlign: "right" })}</View>);
   const parts = <>
     {front && <View style={{ minWidth: column, ...(geometry.size ? { width: column } : {}), flexShrink: 0, minHeight: leadingHeight, alignItems: "center", justifyContent: "center",
@@ -175,7 +192,7 @@ export function KjunListRow({ title, description, badge, icon, leadingSize, icon
       {/* Like Web: a badge follows the title and centers on its first line; a long title wraps before it. */}
       {onTitle ? <View style={{ flexDirection: "row", alignItems: "flex-start", gap, minWidth: 0 }}><View style={{ flex: 1, minWidth: 0 }}>{titleBlock}</View>{endValue}</View> : titleBlock}
       {below && endValue}
-      {!!description && <KText {...wordProps} numberOfLines={descriptionLines} style={{ marginTop: list.descriptionGap, color: colors.textSecondary, ...descriptionType, ...words }}>{description}</KText>}
+      {description && <KText {...wordProps} numberOfLines={descriptionLines} style={{ marginTop: list.descriptionGap, color: colors.textSecondary, ...descriptionType, ...words }}>{descriptionNode}</KText>}
       {hasContent(children) && <View style={{ marginTop: list.descriptionGap }}>{content(children)}</View>}
     </View>
     {!onTitle && !below && endValue}
@@ -205,7 +222,7 @@ export function KjunListRow({ title, description, badge, icon, leadingSize, icon
   // The default name reads the title, a text badge, the description and a text value at the row's end, like the web
   // row's name (title, badge and value) and description.
   // An element (a KjunBadge, a KjunText value) reads its text too, since the label replaces what its children would say.
-  const spoken = [nodeText(title), nodeText(badge), description, nodeText(trailing)].filter(Boolean).join(", ");
+  const spoken = [nodeText(title), nodeText(badge), nodeText(descriptionNode), nodeText(trailing), subValue && nodeText(trailingDescription)].filter(Boolean).join(", ");
   // In a single-choice section the list is a radiogroup, so its items drop their listitem role.
   const role = selection.mode === "single" ? undefined : "listitem" as const, inset = paddingX + (front ? column + gap : 0);
   const shape = open ? { marginHorizontal: list.open.rowInset, borderRadius: list.open.rowRadius } : {};

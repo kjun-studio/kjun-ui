@@ -27,6 +27,16 @@ export function generate(input: UsageInput) {
         b.node('KjunListRow', { title: '시스템 설정', description: '기기의 화면 모드를 따릅니다.', icon: s.variant === 'open' ? 'device-desktop' : undefined, value: 'system', disabled: s.disabled }),
       ].join('\n'), { footer: b.text('바꾼 테마는 이 기기에만 적용됩니다.') }); break;
     case 'KjunListRow': {
+      // Transactions: a status mixed into the description line, and the balance under each amount.
+      if (s.transactions) {
+        const failed = b.node('KjunText', { variant: 'inherit', tone: 'danger' }, b.text('결제 실패')) + '\n' + (b.native ? '<Text> · 3월 12일 09:02</Text>' : b.vue ? ' · 3월 12일 09:02' : "{' · 3월 12일 09:02'}");
+        content = b.node('KjunListSection', { title: '최근 거래' }, [
+          b.node('KjunListRow', { title: '스타벅스 강남점', description: '3월 12일 14:20', icon: 'coffee', leadingSize: 'md' }, '', { trailing: b.text('−5,600원'), trailingDescription: b.text('잔액 3,178,800원') }),
+          b.node('KjunListRow', { title: '쿠팡', icon: 'credit-card', leadingSize: 'md' }, '', { description: failed, trailing: b.text('−21,000원'), trailingDescription: b.text('결제되지 않음') }),
+          b.node('KjunListRow', { title: '월급', description: '3월 10일', icon: 'building-bank', leadingSize: 'md' }, '', { trailing: b.text('+3,200,000원'), trailingDescription: b.text('잔액 3,205,400원') }),
+        ].join('\n'));
+        break;
+      }
       const leadingSize = typeof s.leadingSize === 'string' && ['xs', 'sm', 'md', 'lg'].includes(s.leadingSize) ? s.leadingSize : undefined;
       if (b.native) b.declare('appColors', 'import { appColors } from "./kjun";');
       const iconColor = s.iconColor ? b.native ? expr('appColors.brand') : 'var(--kjun-brand)' : undefined;

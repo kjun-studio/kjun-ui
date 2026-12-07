@@ -1,7 +1,7 @@
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { linkRel, listRowChoice, listRowCurrent, listRowEnd, listRowKind, listRowMetrics, listSectionInset, listSectionShape, listSectionSurface, warnListRowProps, warnListSectionProps, warnListSelection } from '../shared/package-runtime/list-row.ts';
+import { linkRel, listRowChoice, listRowCurrent, listRowEnd, listRowKind, listRowMetrics, listSectionInset, listSectionShape, listSectionSurface, warnListRowProps, warnListSectionProps, warnListSelection, warnListTrailingDescription } from '../shared/package-runtime/list-row.ts';
 import { listLeadingGeometry, listRowBleed } from '../shared/package-runtime/list-leading.ts';
 import { nodeText } from '../shared/package-runtime/node-text.ts';
 
@@ -77,6 +77,36 @@ test('an explicit divider on an open section warns once in development', t => {
     assert.equal(warnings.length, 1);
     assert.match(warnings[0], /^KJUN ListSection: divider has no effect in an open section/);
   } finally { if (env === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = env; }
+});
+
+test('a trailingDescription that is not drawn warns once in development', t => {
+  const env = process.env.NODE_ENV, warnings = [];
+  process.env.NODE_ENV = 'development';
+  t.mock.method(console, 'warn', message => warnings.push(message));
+  try {
+    warnListTrailingDescription({ given: false, applies: false, hasTrailing: true, details: false });
+    warnListTrailingDescription({ given: true, applies: true, hasTrailing: true, details: false });
+    assert.deepEqual(warnings, []);
+    warnListTrailingDescription({ given: true, applies: false, hasTrailing: false, details: false });
+    warnListTrailingDescription({ given: true, applies: false, hasTrailing: true, details: true });
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /^KJUN ListRow: trailingDescription is a second line under the trailing value/);
+  } finally { if (env === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = env; }
+});
+
+test('a node description and a second end line keep their lines on every platform', () => {
+  const css = readFileSync(new URL('../packages/tokens/src/list.css', import.meta.url), 'utf8');
+  assert.match(css, /\.kjun-list-trailing\[data-lines\],\.kjun-list-main:has\(\.kjun-list-description\) > \.kjun-list-trailing\[data-lines\]\{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:var\(--_kjun-extension-list-description-gap\)\}/);
+  assert.match(css, /\.kjun-list-trailing-value\{[^}]*min-height:var\(--_kjun-list-title-line\)/);
+  assert.match(css, /\.kjun-list-trailing-description\{[^}]*color:var\(--_kjun-color-text-tertiary\)/);
+  for (const platform of ['react', 'vue3', 'native']) {
+    const source = readFileSync(new URL(`../packages/${platform}/src/list.tsx`, import.meta.url), 'utf8');
+    assert.match(source, /trailingDescription/, platform);
+    assert.match(source, /warnListTrailingDescription\(/, platform);
+  }
+  assert.match(readFileSync(new URL('../packages/react/src/list.tsx', import.meta.url), 'utf8'), /description\?: ReactNode;/);
+  assert.match(readFileSync(new URL('../packages/native/src/list.tsx', import.meta.url), 'utf8'), /nodeText\(descriptionNode\)/);
+  assert.match(readFileSync(new URL('../packages/vue3/src/list.tsx', import.meta.url), 'utf8'), /slots\.description\?\.\(\)/);
 });
 
 test('a busy pressable row spins in place of its end, a switch row and a static row do not', () => {
