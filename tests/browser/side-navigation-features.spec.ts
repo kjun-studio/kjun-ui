@@ -92,7 +92,12 @@ for (const platform of ['react', 'vue3']) {
     expect((await panel.boundingBox())!.x).toBeGreaterThanOrEqual(box.x + box.width);
     const checkout = panel.getByRole('link', { name: '결제 화면 개선' });
     await expect(checkout).toHaveAttribute('aria-current', 'page');
-    expect((await checkout.locator('.kjun-side-navigation-label').boundingBox())!.x - (await checkout.boundingBox())!.x).toBeCloseTo(12, 0);
+    // The flyout slides horizontally, so measure the label and its row in the same frame.
+    const labelInset = await checkout.evaluate(row => {
+      const label = row.querySelector('.kjun-side-navigation-label')!;
+      return label.getBoundingClientRect().x - row.getBoundingClientRect().x;
+    });
+    expect(labelInset).toBeCloseTo(12, 0);
     await panel.getByRole('link', { name: /브랜드 웹사이트/ }).click();
     await expect(panel).toBeHidden();
     await expect(log).toHaveText('go:brand');

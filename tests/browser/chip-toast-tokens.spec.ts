@@ -121,9 +121,9 @@ for (const platform of ['react', 'vue3', 'native']) {
     const middle = async (node: Locator) => { const box = (await node.boundingBox())!; return box.y + box.height / 2; };
     expect(Math.abs(await middle(icon) - await middle(heading))).toBeLessThanOrEqual(1);
     expect(Math.abs(await middle(close) - await middle(heading))).toBeLessThanOrEqual(1);
-    const closeSize = platform === 'native' ? Math.max(spec.closeSize, tokens.native.minimumTouchTarget) : spec.closeSize;
-    await expect(close).toHaveCSS(platform === 'native' ? 'min-width' : 'width', px(closeSize));
-    await expect(close).toHaveCSS(platform === 'native' ? 'min-height' : 'height', px(closeSize));
+    // Native reserves the same visible size and extends the touch area with hitSlop.
+    await expect(close).toHaveCSS(platform === 'native' ? 'min-width' : 'width', px(spec.closeSize));
+    await expect(close).toHaveCSS(platform === 'native' ? 'min-height' : 'height', px(spec.closeSize));
     await captureReview(toast, { path: testInfo.outputPath('toast-roles.png') });
     await page.setViewportSize({ width: 320, height: 1100 });
     await expect.poll(async () => {
