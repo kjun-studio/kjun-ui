@@ -166,6 +166,8 @@ export const tableExample = (settings: Record<string, any>) => {
   }
   // Tiles draw no row actions, so the tile example leaves the actions column out instead of warning about it.
   if (design === '프로젝트' && settings.cardLayout === 'tiles') tableColumns = tableColumns.filter(column => column.key !== 'actions');
+  // A wide grid that scrolls sideways keeps its first column (the row's name) in view.
+  if (settings.stickyFirst) tableColumns = tableColumns.map((column, index) => index === 0 ? { ...column, sticky: true } : column);
   if (settings.stickyHeader && design === '문서 목록') data = Array.from({ length: 18 }, (_, index) => ({ ...tableDocumentRows[index % tableDocumentRows.length], id: 'document-' + index, name: tableDocumentRows[index % tableDocumentRows.length].name + ' · ' + (index + 1) }));
   data = settings.data === 'empty' ? [] : data.map(row => settings.data === 'long' ? { ...row, name: row.name + ' · 긴 한국어 이름과 설명을 함께 표시합니다' } : row);
   return { data, columns: tableColumns, project: design === '프로젝트', metrics: design === '수치 비교',

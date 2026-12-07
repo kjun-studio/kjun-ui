@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareTableValues, filterTableRows, sortTableRows, tableRowIndex, tableSelection, toggleAllRows, toggleSelectedRow } from '../shared/package-runtime/table-model.ts';
+import { compareTableValues, filterTableRows, reconcileSelection, selectRowRange, sortTableRows, tableColumnAlign, tableEmptyText, tableRowIndex, tableSelection, toggleAllRows, toggleSelectedRow } from '../shared/package-runtime/table-model.ts';
 
 const sorted = (data, key, order = 'asc', extra = {}) => sortTableRows(data, { key, order }, extra).map(r => r[key]);
 
@@ -66,4 +66,37 @@ test('a client search keeps rows whose searched fields contain the query, ignori
   assert.deepEqual(filterTableRows(rows, '12', ['n']).map(r => r.name), ['Alpha']);
   assert.equal(filterTableRows(rows, '  ', ['name']), rows);
   assert.deepEqual(filterTableRows(rows, 'object', ['city']), []);
+});
+
+test('an internal selection drops rows the data no longer holds, unless other pages may hold them', () => {
+  const a = { id: 1, v: 'a' }, b = { id: 2, v: 'b' };
+  const fresh = [{ id: 1, v: 'a2' }];
+  assert.deepEqual(reconcileSelection([a, b], fresh, 'id', false), [{ id: 1, v: 'a2' }]);
+  assert.deepEqual(reconcileSelection([a, b], fresh, 'id', true), [{ id: 1, v: 'a2' }, b]);
+  const same = [a];
+  assert.equal(reconcileSelection(same, [a, b], 'id', false), same);
+});
+
+test('shift+click selects the range from the last box used, skipping locked rows, and clears it the same way', () => {
+  const rows = [1, 2, 3, 4, 5].map(id => ({ id, locked: id === 3 }));
+  const open = row => !row.locked;
+  const on = selectRowRange(rows, [rows[0]], 'id', 1, rows[4], open);
+  assert.deepEqual(on.map(row => row.id), [1, 2, 4, 5]);
+  const off = selectRowRange(rows, on, 'id', 5, rows[1], open);
+  assert.deepEqual(off.map(row => row.id), [1]);
+  // Without an anchor among the rows it is a single toggle.
+  assert.deepEqual(selectRowRange(rows, [], 'id', 99, rows[1], open).map(row => row.id), [2]);
+});
+
+test('number columns align right unless they say otherwise', () => {
+  assert.equal(tableColumnAlign({ type: 'number' }), 'right');
+  assert.equal(tableColumnAlign({ type: 'number', align: 'center' }), 'center');
+  assert.equal(tableColumnAlign({ type: 'date' }), undefined);
+});
+
+test('a search that leaves no rows says so instead of the empty-data text', () => {
+  const say = query => `‘${query}’ 없음`;
+  assert.equal(tableEmptyText('', '데이터가 없습니다', undefined, say), '데이터가 없습니다');
+  assert.equal(tableEmptyText(' zz ', '데이터가 없습니다', undefined, say), '‘zz’ 없음');
+  assert.equal(tableEmptyText('zz', '데이터가 없습니다', '찾는 종목이 없어요', say), '찾는 종목이 없어요');
 });

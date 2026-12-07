@@ -25,6 +25,8 @@ export interface TableColumn<R extends object = Row> {
   onCellPress?: (row: R, index: number) => void;
   /** The cell button's accessible name when its content alone does not say what it does, e.g. "목표가 82,000원, 근거 보기". */
   cellLabel?: (row: R, index: number) => string;
+  /** Keeps the column in view while the grid scrolls sideways. Only a run of sticky columns from the start sticks (with the checkbox column before them). Wide grid only. */
+  sticky?: boolean;
   /** Web: extra attributes for the grid cell element (data-*, aria-*, title). Native ignores it. */
   cellProps?: (row: R, index: number) => Record<string, unknown> | undefined;
 }

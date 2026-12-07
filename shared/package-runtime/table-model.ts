@@ -109,6 +109,49 @@ export function toggleAllRows<Row extends object>(rows: readonly Row[], selected
 }
 
 /**
+ * An internal selection against new data: without pagination every row is in data, so a selected row that left it was
+ * removed and drops out; the rows that stay take their latest object. With pagination the other pages' rows stay.
+ */
+export function reconcileSelection<Row extends object>(selected: readonly Row[], data: readonly Row[], rowKey: string, paged: boolean): Row[] {
+  if (!selected.length) return selected as Row[];
+  const latest = new Map<unknown, Row>();
+  for (const row of data) latest.set(tableRowIdentity(row, rowKey), row);
+  let changed = false;
+  const next: Row[] = [];
+  for (const row of selected) {
+    const fresh = latest.get(tableRowIdentity(row, rowKey));
+    if (fresh) { next.push(fresh); if (fresh !== row) changed = true; }
+    else if (paged) next.push(row);
+    else changed = true;
+  }
+  return changed ? next : selected as Row[];
+}
+
+/**
+ * Shift+click on a row's checkbox: every selectable row from the last checkbox used (anchor) to this one, in the order
+ * shown, takes the state the clicked row is turning to. Without an anchor among the rows it toggles the one row.
+ */
+export function selectRowRange<Row extends object>(order: readonly Row[], selected: readonly Row[], rowKey: string, anchor: unknown, target: Row, selectable?: TableRowSelectable<Row>): Row[] {
+  const ids = order.map(row => tableRowIdentity(row, rowKey));
+  const from = anchor === undefined ? -1 : ids.indexOf(anchor), to = ids.indexOf(tableRowIdentity(target, rowKey));
+  if (from < 0 || to < 0) return toggleSelectedRow(selected, target, rowKey);
+  const chosen = new Set(selected.map(row => tableRowIdentity(row, rowKey)));
+  const on = !chosen.has(ids[to]);
+  const span = order.slice(Math.min(from, to), Math.max(from, to) + 1).filter(row => canSelect(selectable, row));
+  const spanIds = new Set(span.map(row => tableRowIdentity(row, rowKey)));
+  if (!on) return selected.filter(row => !spanIds.has(tableRowIdentity(row, rowKey)));
+  return [...selected, ...span.filter(row => !chosen.has(tableRowIdentity(row, rowKey)))];
+}
+
+/** A column's text alignment: its align, or right for numbers (dates and text start at the left). */
+export const tableColumnAlign = (column: { align?: "left" | "center" | "right"; type?: string }) =>
+  column.align ?? (column.type === "number" ? "right" : undefined);
+
+/** The empty-table text: a search that left no rows says so, otherwise the app's emptyText. */
+export const tableEmptyText = (search: string, emptyText: string, searchEmptyText: string | undefined, noSearchResults: (query: string) => string) =>
+  search.trim() ? searchEmptyText ?? noSearchResults(search.trim()) : emptyText;
+
+/**
  * searchMode="client": the rows whose searched fields contain the query, ignoring case. Fields are searchKeys, or every
  * column's key; a blank query keeps every row.
  */

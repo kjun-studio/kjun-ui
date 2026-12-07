@@ -5,7 +5,7 @@ import type { TableSummaryKind } from "./table-groups";
 import type { TableColumnGroup } from "./table-columns";
 export type { TableColumnGroup } from "./table-columns";
 export type { TableSummaryKind } from "./table-groups";
-import { filterTableRows, sortTableRows, tableRowIndex, tableRowKey, tableSelection, toggleAllRows, toggleExpandedRow, toggleSelectedRow, type TableCompare } from "./table-model";
+import { filterTableRows, reconcileSelection, selectRowRange, sortTableRows, tableRowIdentity, tableRowIndex, tableRowKey, tableSelection, toggleAllRows, toggleExpandedRow, toggleSelectedRow, type TableCompare } from "./table-model";
 import { useMemo } from "react";
 export { getValue } from "./table-model";
 
@@ -33,6 +33,8 @@ export interface TableColumn<Row extends object = Record<string, unknown>> {
   onCellPress?: (row: Row, index: number) => void;
   /** The cell button's accessible name when its content alone does not say what it does, e.g. "목표가 82,000원, 근거 보기". */
   cellLabel?: (row: Row, index: number) => string;
+  /** Keeps the column in view while the grid scrolls sideways. Only a run of sticky columns from the start sticks (with the checkbox column before them). Wide grid only. */
+  sticky?: boolean;
   /** Web: extra attributes for the grid cell element (data-*, aria-*, title). Native ignores it. */
   cellProps?: (row: Row, index: number) => Record<string, unknown> | undefined;
 }
@@ -76,6 +78,8 @@ export interface TableProps<Row extends object = Record<string, unknown>, MaxHei
   /** Milliseconds a first load must last before its loading display shows. */
   loadingDelay?: number;
   emptyText?: string;
+  /** Shown instead of emptyText when a search left no rows. Default: "‘검색어’에 맞는 결과가 없습니다". */
+  searchEmptyText?: string;
   sortable?: boolean;
   sort?: TableSort | null;
   sortMode?: "client" | "server";
@@ -167,6 +171,8 @@ export function useTableModel<Row extends object>(props: TableProps<Row, unknown
     }),
     [internalExpanded, setExpanded] = useState<(string | number)[]>([]),
     [internalSelected, setInternalSelected] = useState<Row[]>([]),
+    // The last checkbox used: a shift+click selects from it.
+    anchor = useRef<unknown>(undefined),
     [search, setSearch] = useState(""),
     timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -181,7 +187,9 @@ export function useTableModel<Row extends object>(props: TableProps<Row, unknown
   const rowIndex = useMemo(() => tableRowIndex(rows), [rows]);
   const key = (row: Row, index = 0) => tableRowKey(row, rowKey, index);
   // Without a selected prop the table keeps the selection itself, as it does the sort and the expanded rows.
-  const selected = props.selected ?? internalSelected;
+  // Rows the data no longer holds leave an internal selection, and the rest take their latest objects.
+  const reconciled = useMemo(() => reconcileSelection(internalSelected, data, rowKey, !!props.pagination), [internalSelected, data, rowKey, props.pagination]);
+  const selected = props.selected ?? reconciled;
   const select = (next: Row[]) => {
     if (props.selected === undefined) setInternalSelected(next);
     onSelectionChange?.(next);
@@ -218,7 +226,12 @@ export function useTableModel<Row extends object>(props: TableProps<Row, unknown
       if (props.sort === undefined) setSort(next);
       props.onSortChange?.(next);
     },
-    toggleRow: (row: Row) => { if (selectableRow(row)) select(toggleSelectedRow(selected, row, rowKey)); },
+    /** range: the rows in the order shown, for a shift+click from the last checkbox used. */
+    toggleRow: (row: Row, range?: readonly Row[]) => {
+      if (!selectableRow(row)) return;
+      select(range ? selectRowRange(range, selected, rowKey, anchor.current, row, props.rowSelectable) : toggleSelectedRow(selected, row, rowKey));
+      anchor.current = tableRowIdentity(row, rowKey);
+    },
     toggleAll: () => select(toggleAllRows(rows, selected, rowKey, all, props.rowSelectable)),
     clearSelection: () => select([]),
     toggleExpand: (row: Row, index: number) => {

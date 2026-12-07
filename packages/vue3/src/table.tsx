@@ -1,8 +1,8 @@
 import { useKjunMessageScope, useKjunMessages } from "./runtime/messages";
-import { Text, computed, getCurrentInstance, onBeforeUnmount, onMounted, ref, watch, type AllowedComponentProps, type ComponentCustomProps, type ExtractPublicPropTypes, type PropType, type VNodeChild, type VNodeProps, type SlotsType } from "vue";
+import { Text, computed, getCurrentInstance, onBeforeUnmount, onMounted, onUpdated, ref, watch, type AllowedComponentProps, type ComponentCustomProps, type ExtractPublicPropTypes, type PropType, type VNodeChild, type VNodeProps, type SlotsType } from "vue";
 import { defineComponent } from "./runtime/component";
 import { isComposingKey, nextTableSort, tokens, type TableSort } from "@kjun-ui/tokens";
-import { filterTableRows, getValue, sortTableRows, stickyHeaderStuck, tableGroupText, tableRowIndex, tableRowKey, tableRowLabel, tableSelection, tableTitleKey, toggleAllRows, toggleExpandedRow, toggleSelectedRow } from "../../../shared/package-runtime/table-model";
+import { filterTableRows, getValue, reconcileSelection, selectRowRange, sortTableRows, stickyHeaderStuck, tableEmptyText, tableGroupText, tableRowIdentity, tableRowIndex, tableRowKey, tableRowLabel, tableSelection, tableTitleKey, toggleAllRows, toggleExpandedRow, toggleSelectedRow } from "../../../shared/package-runtime/table-model";
 import { tableCellValue, tableOpenerRole, tablePresentation, tableSortFromValue, type TableCellRole, tableSortOptions, tableSortValue, tableSummaryValue, tableTotals as summaryTotals } from "../../../shared/package-runtime/table-presentation";
 import { tableGroupExpansion, groupTableRows, type TableRowGroup, type TableSummaryKind } from "../../../shared/package-runtime/table-groups";
 import { KjunButton } from "./button";
@@ -16,7 +16,7 @@ import { hasContent } from "./runtime/slots";
 import { TableCheck, tableGrid, type TableLayout, type TableRenderState, type TableTotal } from "./table-parts";
 import { tableCards, tableList } from "./table-narrow";
 import type { TableCardSection, TableColumn, TablePagination } from "./table-types";
-import type { TableColumnGroup } from "../../../shared/package-runtime/table-columns";
+import { tableStickyOffsets, type TableColumnGroup } from "../../../shared/package-runtime/table-columns";
 import { reorderPlaceAmong } from "../../../shared/package-runtime/reorder";
 import { renderReorderControls, useReorder } from "./reorder-controls";
 import { useKjunId } from "./input";
@@ -50,6 +50,8 @@ const kjunTableProps = {
   /** Milliseconds a first load must last before its loading display shows. */
   loadingDelay: { type: Number, default: 0 },
   emptyText: { type: String, default: undefined },
+  /** Shown instead of emptyText when a search left no rows. Default: "‘검색어’에 맞는 결과가 없습니다". */
+  searchEmptyText: { type: String, default: undefined },
   sortable: { type: Boolean, default: true },
   /** v-model:sort; leave unset for internal sorting. */
   sort: { type: Object as PropType<TableSort | null>, default: undefined },
@@ -175,11 +177,22 @@ const KjunTableComponent = defineComponent({
       // Measured against the scroller the page actually scrolls in (an app shell), not only the viewport.
       stuck.value = stickyHeaderStuck((instance?.proxy?.$el as HTMLElement | undefined)?.querySelector?.(".kjun-table") ?? null, props.stickyOffset);
     };
-    // Like React, a table that mounts already scrolled under its header marks itself at once.
-    onMounted(() => { addEventListener("scroll", updateStuck, { passive: true, capture: true }); updateStuck(); });
+    // Like React, a table that mounts already scrolled under its header marks itself at once; a resize measures again.
+    onMounted(() => { addEventListener("scroll", updateStuck, { passive: true, capture: true }); addEventListener("resize", updateStuck, { passive: true }); updateStuck(); });
     // Like React: a new offset, or turning the sticky header on, measures again without waiting for a scroll.
     watch(() => [props.stickyOffset, props.stickyHeader, props.maxHeight], () => updateStuck(), { flush: "post" });
-    onBeforeUnmount(() => { clearTimeout(timer); media?.removeEventListener("change", updateMobile); removeEventListener("scroll", updateStuck, { capture: true }); });
+    onBeforeUnmount(() => { clearTimeout(timer); media?.removeEventListener("change", updateMobile); removeEventListener("scroll", updateStuck, { capture: true }); removeEventListener("resize", updateStuck); });
+    // Like React: sticky columns start where their header cell starts, measured after each render and on resize.
+    const stickyOffsets = ref<Record<string, number>>({}), scrolledX = ref(false);
+    const measureSticky = () => {
+      const table = root.value?.querySelector<HTMLTableElement>("table.kjun-table");
+      const next = table ? tableStickyOffsets(table, stickyOffsets.value) : {};
+      if (next !== stickyOffsets.value && (Object.keys(next).length || Object.keys(stickyOffsets.value).length)) stickyOffsets.value = next;
+    };
+    let resize: ResizeObserver | undefined;
+    onMounted(() => { measureSticky(); if (typeof ResizeObserver === "function" && root.value) (resize = new ResizeObserver(measureSticky)).observe(root.value); });
+    onUpdated(measureSticky);
+    onBeforeUnmount(() => resize?.disconnect());
     const query = useQueryDisplay(() => props);
     // Skeleton rows wait out loadingDelay here; the spinner waits inside KjunDataState.
     const revealed = useLoadingReveal(() => query().initialLoading, () => props.skeleton ? props.loadingDelay : 0);
@@ -193,12 +206,18 @@ const KjunTableComponent = defineComponent({
     const shownRows = computed(() => props.searchMode === "client"
       ? filterTableRows(sorted.value, search.value, props.searchKeys ?? props.columns.map(column => column.key), scope.value.intl) as object[] : sorted.value);
     const rowIndex = computed(() => tableRowIndex(shownRows.value));
-    const selected = () => props.selected ?? internalSelected.value;
+    // Like React: fewer rows can move the table out from under a page-level sticky header without a scroll.
+    watch(() => shownRows.value.length, () => updateStuck(), { flush: "post" });
+    // Like React: rows the data no longer holds leave an internal selection, and the rest take their latest objects.
+    const reconciled = computed(() => reconcileSelection(internalSelected.value, props.data, props.rowKey, !!props.pagination));
+    const selected = () => props.selected ?? reconciled.value;
+    // The last checkbox used: a shift+click selects from it.
+    let anchor: unknown;
     const select = (next: object[]) => {
       if (props.selected === undefined) internalSelected.value = next;
       emit("update:selected", next);
     };
-    const model = (): TableRenderState & { toggleRow: (row: object) => void; toggleExpand: (row: object, index: number) => void } => {
+    const model = (): TableRenderState & { toggleRow: (row: object, range?: readonly object[]) => void; toggleExpand: (row: object, index: number) => void } => {
       const sort = currentSort.value, rows = shownRows.value;
       const key = (row: object, index = 0) => tableRowKey(row, props.rowKey, index);
       const { isSelected, isSelectable, all, some, selectableCount } = tableSelection(rows, selected(), props.rowKey, props.rowSelectable);
@@ -211,7 +230,11 @@ const KjunTableComponent = defineComponent({
           if (props.sort === undefined) internalSort.value = next;
           emit("update:sort", next);
         },
-        toggleRow: row => { if (isSelectable(row)) select(toggleSelectedRow(selected(), row, props.rowKey)); },
+        toggleRow: (row, range) => {
+          if (!isSelectable(row)) return;
+          select(range ? selectRowRange(range, selected(), props.rowKey, anchor, row, props.rowSelectable) : toggleSelectedRow(selected(), row, props.rowKey));
+          anchor = tableRowIdentity(row, props.rowKey);
+        },
         toggleAll: () => select(toggleAllRows(rows, selected(), props.rowKey, all, props.rowSelectable)),
         toggleExpand: (row, index) => {
           const next = toggleExpandedRow(expanded, key(row, index), props.expandSingle);
@@ -258,9 +281,10 @@ const KjunTableComponent = defineComponent({
         if (event.key === "Enter" || event.key === " ") { event.preventDefault(); props.onRowClick(row, index); }
       };
       const rowName = (row: object, i: number) => tableRowLabel(row, tableTitleKey(props), i);
+      // Like React: the click toggles (a key press on the box clicks it too), so a shift+click selects the range from the last box used.
       const checkbox = (row: object, i: number) => (
-        <TableCheck aria-label={m.value.selectRow(rowName(row, i))} checked={state.selectedRow(row)} disabled={!state.selectableRow(row)} {...{ onClick: (event: MouseEvent) => event.stopPropagation() }}
-          onChange={() => state.toggleRow(row)} />
+        <TableCheck aria-label={m.value.selectRow(rowName(row, i))} checked={state.selectedRow(row)} disabled={!state.selectableRow(row)}
+          {...{ onClick: (event: MouseEvent) => { event.stopPropagation(); state.toggleRow(row, event.shiftKey ? shownOrder() : undefined); } }} />
       );
       // Like React: named by what it shows (or "행 확장" as an icon) and by its row.
       const expand = (row: object, i: number) => {
@@ -276,6 +300,8 @@ const KjunTableComponent = defineComponent({
       const summaryValue = (col: TableColumn<any>, rows: object[]) => tableSummaryValue(props as never, col as never, rows, scope.value.intl) as VNodeChild;
       const groups = groupTableRows(state.rows, props.groupBy);
       const expansion = tableGroupExpansion(groups, props.expandedGroups, collapsed.value);
+      // The rows in the order shown (closed groups left out), for a shift+click range.
+      const shownOrder = () => groups ? groups.flatMap(group => expansion.collapsed.includes(group.key) ? [] : group.rows) : state.rows;
       const groupExpansion = {
         collapsed: expansion.collapsed,
         toggleGroup: (key: string) => {
@@ -303,7 +329,7 @@ const KjunTableComponent = defineComponent({
         initialLoading: status.initialLoading, skeletonRows: props.skeletonRows, skeletonHidden: status.initialLoading && !revealed(), state, clickable: !!props.onRowClick,
         rowClick: (row: object, index: number) => props.onRowClick?.(row, index), selectable: props.selectable, expandable: props.expandable,
         checkbox, expand, cell, renderExpand: (row: object, index: number) => slots.expand?.({ row, index }),
-        empty: () => hasContent(empty) ? empty : (props.emptyText ?? m.value.noData), ariaLabel: (props.ariaLabel ?? m.value.dataTable), customClass, rowKeyDown,
+        empty: () => hasContent(empty) ? empty : tableEmptyText(search.value, props.emptyText ?? m.value.noData, props.searchEmptyText, m.value.noSearchResults), ariaLabel: (props.ariaLabel ?? m.value.dataTable), customClass, rowKeyDown,
         mover: reorder.context.value ? (row: object, index: number) => {
           const moves = reorder.context.value!, key = state.key(row, index), place = reorderPlaceAmong(moves.order, key, shown);
           return place ? renderReorderControls(moves, place, key, String(rowName(row, index)), m.value) : null;
@@ -322,7 +348,9 @@ const KjunTableComponent = defineComponent({
             <div role="group" aria-label={m.value.selectionActions} class="kjun-table-selection">
               <KjunButton size="sm" variant="ghost" prefixIcon="x" ariaLabel={m.value.deselectAll} onClick={() => select([])} />
               <strong>{m.value.selectedItems(chosen.length)}</strong>
-              {!state.all && state.selectableCount > 0 && <KjunButton size="sm" variant="ghost" onClick={state.toggleAll}>{m.value.selectAll}</KjunButton>}
+              {/* Like React: a search narrows the rows, so the bar names it and select all takes only its results. */}
+              {search.value.trim() && <span class="kjun-table-selection-query">{m.value.selectionInSearch(search.value.trim())}</span>}
+              {!state.all && state.selectableCount > 0 && <KjunButton size="sm" variant="ghost" onClick={state.toggleAll}>{search.value.trim() ? m.value.selectAllResults : m.value.selectAll}</KjunButton>}
               {selectionToolbar}
             </div>
           ) : (props.searchable || sortOptions.length > 0 || hasContent(toolbar)) && (
@@ -343,7 +371,7 @@ const KjunTableComponent = defineComponent({
             hasLoadedOnce={props.hasLoadedOnce} error={props.error} refreshing={status.queryRefreshing} loadingPadding="none" onRetry={props.onRetry}
             loading={props.skeleton ? undefined : props.loading} loadingText={(props.loadingText ?? m.value.loadingEllipsis)} loadingDelay={props.skeleton ? 0 : props.loadingDelay}>
             {card ? tableCards({ ...context, layout, totals, groups, groupLabel, groupTotals, ...groupExpansion }) : layout.list ? tableList({ ...context, layout, totals, groups, groupLabel, groupTotals, ...groupExpansion }) : tableGrid({ ...context, visible, columnGroups: props.columnGroups, cellSpan: props.cellSpan, maxHeight: props.maxHeight, stickyHeader: props.stickyHeader,
-              sortable: props.sortable, compact: props.compact, striped: props.striped, hoverable: props.hoverable, edgeInset: props.edgeInset, layout: props.layout, stuck, stickyOffset: props.stickyOffset,
+              sortable: props.sortable, compact: props.compact, striped: props.striped, hoverable: props.hoverable, edgeInset: props.edgeInset, layout: props.layout, stuck, stickyOffset: props.stickyOffset, stickyOffsets: stickyOffsets.value, scrolledX,
               groups, ...groupExpansion,
               groupLabel, summary: props.summary ? summaryValue : null })}
             {pagination && (

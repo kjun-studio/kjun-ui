@@ -127,6 +127,10 @@ export const kjunMessagesEn: KjunMessages = {
   deselectAll: "Deselect all",
   selectionActions: "Selection actions",
   selectedItems: (count: number) => `${count} selected`,
+  // A table search that leaves no rows, and the selection bar while a search narrows the rows.
+  noSearchResults: (query: string) => `No results for “${query}”`,
+  selectAllResults: "Select all results",
+  selectionInSearch: (query: string) => `in results for “${query}”`,
   tableSubtotal: "Subtotal",
   tableTotal: "Total",
   groupCount: (count: number) => `${count}`,

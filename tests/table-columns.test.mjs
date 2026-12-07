@@ -38,3 +38,11 @@ test('a cell span covers the next columns and never runs past the row', () => {
   assert.deepEqual(tableSpans([], () => 2), []);
 });
 
+
+test('only the leading run of sticky columns sticks, with the checkbox column', async () => {
+  const { tableStickyColumns } = await import('../shared/package-runtime/table-columns.ts');
+  const run = tableStickyColumns([{ key: 'a', sticky: true }, { key: 'b', sticky: true }, { key: 'c' }, { key: 'd', sticky: true }], true);
+  assert.deepEqual([...run.keys], [tableStickyColumns.select, 'a', 'b']);
+  assert.equal(run.edge, 'b');
+  assert.equal(tableStickyColumns([{ key: 'a' }, { key: 'b', sticky: true }], true).keys.size, 0);
+});

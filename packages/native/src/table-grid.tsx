@@ -1,5 +1,5 @@
 import { useKjunMessages } from "../../../shared/package-runtime/messages-context";
-import { tableRowLabel } from "../../../shared/package-runtime/table-model";
+import { tableColumnAlign, tableRowLabel } from "../../../shared/package-runtime/table-model";
 import { tokens } from "@kjun-ui/tokens";
 import { typeStyle } from "./typography";
 import { Fragment, useId, useState, type ReactNode } from "react";
@@ -7,14 +7,14 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { tableGroupName, type TableGridProps } from "../../../shared/package-runtime/table-presentation";
 import { KjunButton, KjunIcon, disclosureButton } from "./button";
 import { KjunSkeleton } from "./display";
-import { ScrollView, View, type TextStyle } from "react-native";
+import { ScrollView, View, type ColorValue, type TextStyle, type ViewStyle } from "react-native";
 import { AccessiblePressable as Pressable } from "./a11y";
 import { KjunCheckbox } from "./controls";
 import { KText, content } from "./internal";
 import { tintColor } from "../../../shared/package-runtime/alert-tone";
 import { useKjunStyles } from "./provider";
 import type { TableColumn } from "./table-model";
-import { tableColumnWidth, tableHeaderRows, tablePercentWidth, tableSpans } from "../../../shared/package-runtime/table-columns";
+import { tableColumnWidth, tableHeaderRows, tablePercentWidth, tableSpans, tableStickyColumns } from "../../../shared/package-runtime/table-columns";
 export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, initialLoading, skeletonRows, skeletonHidden, state, onRowClick, selectable, checkbox, cell, expandable, expand, renderExpand, emptyContent, emptyText, visible, maxHeight, stickyHeader, sortable, compact, striped, hoverable, groups, collapsed, toggleGroup, groupLabel, summary, edgeInset }: TableGridProps<Row, number>) {
   const m = useKjunMessages();
   const { colors } = useKjunStyles();
@@ -50,6 +50,22 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
   // Like Web: stripes are a faint text tint, distinct from the header and expanded rows.
   const stripe = (typeof colors.text === "string" && tintColor(colors.text, tokens.states.opacity.stripe)) || colors.secondary;
   // A row with a pressable cell keeps its cells separate, so the cell's button stays reachable on a device.
+  // Like Web's sticky columns: the leading run of column.sticky (with the checkbox column) moves back by the sideways
+  // scroll, so it stays at the start. Its own surface covers the cells passing under it, with the row's fill on top, and the
+  // last one draws the border-coloured edge once rows have moved under it.
+  const sticky = tableStickyColumns(visible, selectable), shift = Math.max(0, scroll.x);
+  const layer = (color: ColorValue | undefined, extra?: ViewStyle) => color ? <View style={{ pointerEvents: "none", position: "absolute", top: 0, bottom: 0, left: 0, right: 0, backgroundColor: color, ...extra }} /> : null;
+  const pin = (key: string, fill: ColorValue | undefined, style: ViewStyle, children: ReactNode, reactKey?: string) => {
+    if (!sticky.keys.has(key)) return <View key={reactKey} style={style}>{children}</View>;
+    return (
+      <View key={reactKey} style={{ ...style, zIndex: 1, backgroundColor: colors.surface, transform: [{ translateX: shift }] }}>
+        {layer(fill)}
+        {key === sticky.edge && shift > 0 ? layer(colors.border, { left: undefined, width: tokens.border.defaultWidth }) : null}
+        {children}
+      </View>
+    );
+  };
+  const rowFill = (row: Row, i: number) => state.selectedRow(row) ? colors.selectedBg : striped && i % 2 ? stripe : undefined;
   const cellButtons = visible.some((col) => col.onCellPress), merged = !!onRowClick && !selectable && !expandable && !cellButtons && !mover;
   const bodyRow = (row: Row, i: number) => {
     const spans = tableSpans(visible, cellSpan ? (column) => cellSpan(row, column) : null);
@@ -76,32 +92,16 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
               : undefined,
         })}
       >
-        {selectable && (
-          <View
-            style={{
-              width: geometry.actionColumnWidth,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            {checkbox(row, i)}
-          </View>
-        )}
-        {visible.map((col, c) => spans[c] > 0 && (
-          <View
-            key={col.key}
-            style={{
+        {selectable && pin(tableStickyColumns.select, rowFill(row, i), { width: geometry.actionColumnWidth, alignItems: "center", justifyContent: "center" }, checkbox(row, i))}
+        {visible.map((col, c) => spans[c] > 0 && pin(col.key, rowFill(row, i), {
               // A spanning cell is as wide as the columns it covers.
               width: visible.slice(c, c + spans[c]).reduce((sum, covered) => sum + width(covered), 0),
               paddingVertical: cellPadding.y,
               ...sides(cellPadding.x, firstColumn(c), lastColumn(c, spans[c])),
               justifyContent: "center",
-            }}
-          >
-            {/* Like Web: a cell over two or more columns is centred and quieter. */}
-            {cell(col, row, i, spans[c] > 1 ? "merged" : undefined)}
-          </View>
-        ))}
+            },
+            // Like Web: a cell over two or more columns is centred and quieter.
+            cell(col, row, i, spans[c] > 1 ? "merged" : undefined), col.key))}
         {expandable && (
           <View
             style={{
@@ -142,15 +142,12 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
   // Like Web: subtotals read quieter than rows, and the total closes the table under a strong text-colored rule.
   const summaryRow = (rows: Row[], kind: "subtotal" | "total", key: string) => summary && (
     <View key={key} style={{ flexDirection: "row", ...(kind === "total" ? { borderTopWidth: tokens.border.controlWidth, borderTopColor: colors.text } : null) }}>
-      {selectable && <View style={{ width: geometry.actionColumnWidth }} />}
-      {visible.map((col, c) => (
-        <View key={col.key} style={{ width: width(col), paddingVertical: cellPadding.y, ...sides(cellPadding.x, firstColumn(c), lastColumn(c)), justifyContent: "center",
-          alignItems: col.align === "right" ? "flex-end" : col.align === "center" ? "center" : "flex-start" }}>
-          {/* Like Web: the first cell always names the row, and a first column with a value of its own shows both. */}
-          {summaryCell(summary(col, rows), c === 0 ? (kind === "total" ? m.tableTotal : m.tableSubtotal) : null,
-            kind === "total" ? { ...typeStyle("control"), color: colors.text } : { ...typeStyle("caption"), color: colors.textSecondary })}
-        </View>
-      ))}
+      {selectable && pin(tableStickyColumns.select, undefined, { width: geometry.actionColumnWidth }, null)}
+      {visible.map((col, c) => pin(col.key, undefined, { width: width(col), paddingVertical: cellPadding.y, ...sides(cellPadding.x, firstColumn(c), lastColumn(c)), justifyContent: "center",
+          alignItems: tableColumnAlign(col) === "right" ? "flex-end" : col.align === "center" ? "center" : "flex-start" },
+          // Like Web: the first cell always names the row, and a first column with a value of its own shows both.
+          summaryCell(summary(col, rows), c === 0 ? (kind === "total" ? m.tableTotal : m.tableSubtotal) : null,
+            kind === "total" ? { ...typeStyle("control"), color: colors.text } : { ...typeStyle("caption"), color: colors.textSecondary }), col.key))}
       {expandable && <View style={{ width: geometry.actionColumnWidth }} />}
       {mover && <View style={{ width: moverWidth }} />}
     </View>
@@ -163,7 +160,7 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
   const columnHeader = (col: TableColumn<Row>) => {
     const sorts = !!col.sortable && sortable !== false;
     const Header = (sorts ? Pressable : View) as typeof View;
-    return (
+    return pin(col.key, colors.tableHeaderBg, { width: width(col) }, (
                   <Header
                     key={col.key}
                     accessible
@@ -180,7 +177,7 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
                       flexDirection: "row",
                       alignItems: "center",
                       justifyContent:
-                        col.align === "right"
+                        tableColumnAlign(col) === "right"
                           ? "flex-end"
                           : col.align === "center"
                           ? "center"
@@ -212,7 +209,7 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
                       />
                     )}
                   </Header>
-    );
+    ), col.key);
   };
   const body = () => [
     ...(groups ? groups.flatMap((group) => {
@@ -220,10 +217,13 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
       return [
         <View key={"group:" + group.key} role="heading" style={{ flexDirection: "row", alignItems: "center", gap: geometry.groupGap, width: totalWidth,
           paddingVertical: geometry.groupPadding.y, ...sides(geometry.groupPadding.x, true, true), backgroundColor: colors.secondary }}>
-          <KjunButton variant="ghost" size="xs" prefixIcon={open ? "chevron-down" : "chevron-right"}
-            ariaLabel={m.toggleGroup(tableGroupName(label, group), open)} accessibilityState={{ expanded: open }} {...disclosureButton} onPress={() => toggleGroup(group.key)} />
-          {content(label, { ...typeStyle("control"), color: colors.text })}
-          <KText style={{ ...typeStyle("body"), color: colors.textTertiary }}>{m.groupCount(group.rows.length)}</KText>
+          {/* Like Web: with sticky columns the group's name and toggle stay at the start too. */}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: geometry.groupGap, ...(sticky.keys.size ? { transform: [{ translateX: shift }] } : null) }}>
+            <KjunButton variant="ghost" size="xs" prefixIcon={open ? "chevron-down" : "chevron-right"}
+              ariaLabel={m.toggleGroup(tableGroupName(label, group), open)} accessibilityState={{ expanded: open }} {...disclosureButton} onPress={() => toggleGroup(group.key)} />
+            {content(label, { ...typeStyle("control"), color: colors.text })}
+            <KText style={{ ...typeStyle("body"), color: colors.textTertiary }}>{m.groupCount(group.rows.length)}</KText>
+          </View>
         </View>,
         ...(open ? group.rows.map((row) => bodyRow(row, state.rowIndex(row))) : []),
         group.rows.length > 1 ? summaryRow(group.rows, "subtotal", "subtotal:" + group.key) : null,
@@ -251,10 +251,9 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
                   borderBottomColor: stickyHeader && stuck ? colors.borderStrong : colors.border,
                 }}
               >
-                {selectable && (
-                  // Placed like the rows' boxes: centred in the same column width, on the header's middle line.
-                  <View style={{ width: geometry.actionColumnWidth, alignItems: "center", justifyContent: "center" }}>
-                    {/* The box pins itself to its start edge, so a wrapper as wide as the box is what the column centres. */}
+                {/* Placed like the rows' boxes: centred in the same column width, on the header's middle line. */}
+                {selectable && pin(tableStickyColumns.select, colors.tableHeaderBg, { width: geometry.actionColumnWidth, alignItems: "center", justifyContent: "center" },
+                    /* The box pins itself to its start edge, so a wrapper as wide as the box is what the column centres. */
                     <View><KjunCheckbox
                       size="sm"
                       value={state.all}
@@ -263,9 +262,7 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
                       ariaLabel={m.selectAll}
                       disabled={initialLoading || !state.selectableCount}
                       onValueChange={state.toggleAll}
-                    /></View>
-                  </View>
-                )}
+                    /></View>)}
                 {headerRows ? headerRows.map((cell) => cell.kind === "column" ? columnHeader(cell.column) : (
                   <View key={cell.key} accessibilityRole="header" style={{ width: cell.columns.reduce((sum, col) => sum + width(col), 0) }}>
                     <View style={{ paddingVertical: geometry.headerPadding.y, ...sides(geometry.headerPadding.x, firstColumn(visible.indexOf(cell.columns[0])), lastColumn(visible.indexOf(cell.columns[cell.columns.length - 1]))), alignItems: "center",

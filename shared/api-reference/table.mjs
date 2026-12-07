@@ -19,6 +19,12 @@ const common = {
       "생략하면 표가 선택을 내부에서 관리하고 변경만 통지합니다(정렬·행 확장과 같은 방식). 배열을 전달하면 제어 상태이므로 다음 배열을 selected에 반영하세요. 반영하지 않으면 표시가 바뀌지 않습니다.",
     "상태 책임":
       "전체 선택은 현재 표시 데이터 범위를 사용합니다. 재조회 후 객체가 달라도 rowKey가 같으면 선택으로 판정합니다.",
+    "내부 선택과 재조회":
+      "selected를 생략했을 때 pagination이 없으면 data에서 사라진 행(삭제 등)은 선택에서 빠지고, 남은 행은 새 data의 객체로 바뀝니다. pagination이 있으면 다른 페이지의 선택을 지키므로 그대로 둡니다. 이 정리는 통지하지 않으며 다음 선택 변경부터 반영된 배열을 통지합니다.",
+    "범위 선택":
+      "웹에서 Shift를 누른 채 체크박스를 누르면 마지막으로 누른 체크박스부터 이 행까지 보이는 순서대로(닫힌 묶음 제외) 같은 상태로 바꿉니다. 잠긴 행(rowSelectable)은 건너뜁니다. Native는 한 행씩 선택합니다.",
+    "검색 중 선택 줄":
+      "검색어가 있으면 선택 줄에 ‘검색어’ 검색 결과를 함께 표시하고, 전체 선택 버튼은 \"검색 결과 전체 선택\"이 됩니다. 이때 전체 선택은 걸러진 행만 더합니다.",
   }) },
   rowSelectable: { type: "(row: Row) => boolean", default: "undefined", ...detail("행마다 선택할 수 있는지 정합니다.", {
     표시: "false인 행은 체크박스를 끈 채 그립니다. 행 클릭·펼치기·셀 버튼은 그대로 동작합니다.",
@@ -53,6 +59,7 @@ const common = {
     server: "기본값입니다. 표는 거르지 않고 검색어만 통지합니다. 서버 검색이나 앱의 필터에 씁니다.",
     client: "표가 받은 data에서 searchKeys(생략하면 모든 열 key)의 값에 검색어가 들어 있는 행만 보입니다. 대소문자를 가리지 않고 앞뒤 공백을 무시하며, 입력하는 대로 바로 거릅니다. 통지는 그대로 300ms 뒤에 옵니다. 정렬·전체 선택·순서 이동은 걸러진 행을 기준으로 합니다.",
   }) },
+  searchEmptyText: { type: "string", default: "‘검색어’에 맞는 결과가 없습니다", summary: "검색어가 있는데 행이 없을 때 emptyText 대신 보일 문구입니다. searchMode와 관계없이 검색칸에 글자가 있으면 씁니다. emptyContent·empty 슬롯을 주면 그것이 먼저입니다." },
   searchKeys: { type: "string[]", default: "모든 열 key", summary: "searchMode=client에서 검색할 행 필드(점 경로) 목록입니다. 화면에 없는 필드도 넣을 수 있습니다. 문자열·숫자·불리언 값만 비교합니다." },
   stickyOffset: { type: "number", default: "0", summary: "maxHeight 없이 페이지 스크롤에 고정할 때 화면 위에서 띄울 거리(px)입니다. 웹 전용이며 Native는 표 안 스크롤에서만 고정하므로 쓰지 않습니다." },
   mobileColumns: { type: "string[]", summary: "responsive=\"compact\"일 때 좁은 화면에 남길 열 key 목록입니다. card·list 형태에서는 쓰지 않습니다." },
@@ -196,12 +203,13 @@ const types = [
   fields("TableColumn<Row>", "열의 값과 표시·모바일 배치를 구성합니다.", [
     ["key / label", "string", "행 값 경로와 헤더 라벨"],
     ["sortable", "boolean", "표 sortable과 함께 허용해야 정렬 가능"],
-    ["type", '"number" | "date" | "datetime" | "text"', "number는 숫자 칸으로 오른쪽 정렬 스타일을 쓰고, format·render가 없으면 KjunProvider 언어로 자릿수를 묶어 표시합니다. 날짜 형식은 칸 스타일에만 씁니다"],
+    ["type", '"number" | "date" | "datetime" | "text"', "number는 align이 없으면 머리와 셀을 오른쪽에 맞추고(넓은 표), 숫자 칸 스타일을 쓰며, format·render가 없으면 KjunProvider 언어로 자릿수를 묶어 표시합니다. 날짜 형식은 칸 스타일에만 씁니다"],
     ["compare", "(a, b) → number", "이 열의 오름차순 비교. 생략하면 날짜는 시간, 숫자는 크기, 글자는 언어 순서로 비교합니다. 빈 값은 방향과 관계없이 맨 끝입니다"],
     ["pill / badge", "boolean", "pill은 값의 부호로 상승·하락 색 알약을 그립니다. badge는 좁은 화면 카드·list에서 제목 줄 끝 배지 자리에 둡니다"],
     ["className / headerClass", "string", "웹 본문 셀과 머리 칸에 더할 클래스"],
     ["width / align", "number | string / left | center | right", "열 너비와 기본 셀 정렬. 비율(\"30%\")은 표 전체 폭에 대한 몫입니다. Native는 숫자·px·비율을 받고, 그 밖의 단위는 기본 폭으로 표시합니다"],
     ["render", "(value, row, index) → ReactNode", "React·Native의 해당 열 셀 표시"],
+    ["sticky", "boolean", "넓은 표를 가로로 밀어도 이 열을 앞에 고정합니다. 표가 자리보다 넓을 때만 밀리므로, 열 너비를 지켜 넘치게 하려면 layout="fixed"를 함께 쓰세요(auto는 자리에 맞춰 열을 줄입니다). 맨 앞부터 이어진 sticky 열만 고정하고(중간 열은 무시), 선택 체크박스 열도 함께 고정합니다. 행이 밑으로 지나가면 마지막 고정 열 끝에 border 색 경계가 생기고, 묶음 이름도 앞에 남습니다. 열 묶음(columnGroups)의 이름 칸은 고정하지 않습니다. 페이지 스크롤에 붙인 stickyHeader(maxHeight 없음)는 가로 스크롤이 없어 쓰이지 않습니다. 카드·list에는 쓰지 않습니다"],
     ["format", "(value, row) → ReactNode", "React·Vue·Native의 열별 기본 포맷. 함수만 받으며, 문자열 등 함수가 아닌 값은 무시하고 경고합니다"],
     ["hideInCard / inlineInCard / fullWidthInCard", "boolean", "모바일 카드의 열 배치. key가 \"actions\"인 열은 카드 필드에서 빠져 맨 아래 줄(inlineInCard면 제목 줄)에 놓이고, list 값 자리에도 쓰지 않습니다"],
     ["hideEmptyInCard / secondary", "boolean", "빈 값 숨김과 보조 값 표시"],

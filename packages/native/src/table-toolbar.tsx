@@ -11,7 +11,7 @@ import { useKjunStyles } from "./provider";
 export function TableToolbar<Row extends object>({ selectable, selected, allSelected, toggleAll, clearSelection,
   renderSelectionToolbar, searchable, search, searchChange, searchPlaceholder, toolbar, sortOptions = [], sortValue, sortChange }: TableToolbarProps<Row>) {
   const m = useKjunMessages();
-  const sorting = sortOptions.length > 0;
+  const sorting = sortOptions.length > 0, query = search.trim();
   const { colors } = useKjunStyles();
   const toolbarStyle = {
     flexDirection: "row",
@@ -35,12 +35,14 @@ export function TableToolbar<Row extends object>({ selectable, selected, allSele
           style={[toolbarStyle, { backgroundColor: colors.brandSubtleBg, paddingLeft: tokens.dimension.value8 }]}
         >
           <KjunButton size="sm" variant="ghost" prefixIcon="x" ariaLabel={m.deselectAll} onPress={clearSelection} />
-          <KText style={{ fontWeight: typeStyle('control').fontWeight, color: colors.brand, marginRight: "auto" }}>
+          <KText style={{ fontWeight: typeStyle('control').fontWeight, color: colors.brand, marginRight: query ? undefined : "auto" }}>
             {m.selectedItems(selected.length)}
           </KText>
+          {/* Like Web: a search narrows the rows, so the bar names it and select all takes only its results. */}
+          {query ? <KText style={{ ...typeStyle("caption"), color: colors.textSecondary, marginRight: "auto" }}>{m.selectionInSearch(query)}</KText> : null}
           {!allSelected && (
             <KjunButton size="sm" variant="ghost" onPress={toggleAll}>
-              {m.selectAll}
+              {query ? m.selectAllResults : m.selectAll}
             </KjunButton>
           )}
           {renderSelectionToolbar?.(selected)}

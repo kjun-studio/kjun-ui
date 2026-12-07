@@ -7,7 +7,7 @@ import { KjunSelect } from "./select-control";
 export function TableToolbar<Row extends object>({ selectable, selected, allSelected, toggleAll, clearSelection,
   renderSelectionToolbar, searchable, search, searchChange, searchPlaceholder, toolbar, sortOptions = [], sortValue, sortChange }: TableToolbarProps<Row>) {
   const m = useKjunMessages();
-  const sorting = sortOptions.length > 0;
+  const sorting = sortOptions.length > 0, query = search.trim();
   return <>
       {selectable && selected.length > 0 ? (
         <div
@@ -18,9 +18,11 @@ export function TableToolbar<Row extends object>({ selectable, selected, allSele
         >
           <KjunButton size="sm" variant="ghost" prefixIcon="x" ariaLabel={m.deselectAll} onClick={clearSelection} />
           <strong>{m.selectedItems(selected.length)}</strong>
+          {/* A search narrows the rows: the bar names it, since select all then takes only its results. */}
+          {query && <span className="kjun-table-selection-query">{m.selectionInSearch(query)}</span>}
           {!allSelected && (
             <KjunButton size="sm" variant="ghost" onClick={toggleAll}>
-              {m.selectAll}
+              {query ? m.selectAllResults : m.selectAll}
             </KjunButton>
           )}
           {renderSelectionToolbar?.(selected)}

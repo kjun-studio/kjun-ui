@@ -69,3 +69,32 @@ export function tableColumnWidth(width: number | string | null | undefined, view
   const share = tablePercentWidth(width);
   return share != null && viewport > 0 ? share * viewport : fallback;
 }
+
+const selectColumn = "__kjun-select";
+/**
+ * column.sticky: the leading run of sticky columns (a sticky column after a plain one does not stick), with the
+ * checkbox column first when the table selects. edge is the last of them, which draws the edge once rows pass under.
+ */
+export const tableStickyColumns = Object.assign(
+  (visible: readonly { key: string; sticky?: boolean }[], selectable: boolean) => {
+    const run: string[] = [];
+    for (const column of visible) { if (!column.sticky) break; run.push(column.key); }
+    // In the order drawn: the checkbox column first.
+    const keys = new Set(run.length && selectable ? [selectColumn, ...run] : run);
+    return { keys, edge: run[run.length - 1] };
+  },
+  { select: selectColumn },
+);
+
+/**
+ * Web: each sticky column's start, the widths of the sticky header cells before it added up (data-column marks them,
+ * in the order drawn). Widths, not offsetLeft, since a stuck cell's offsetLeft includes how far it has been held.
+ * Returns the same object when nothing moved.
+ */
+export function tableStickyOffsets(table: HTMLTableElement, previous: Record<string, number>): Record<string, number> {
+  const next: Record<string, number> = {};
+  let start = 0;
+  table.querySelectorAll<HTMLElement>("thead th[data-column]").forEach(cell => { next[cell.dataset.column!] = start; start += cell.offsetWidth; });
+  const keys = Object.keys(next);
+  return keys.length === Object.keys(previous).length && keys.every(key => previous[key] === next[key]) ? previous : next;
+}

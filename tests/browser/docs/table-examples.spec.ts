@@ -133,6 +133,18 @@ for (const platform of ['vue3', 'react', 'native'] as const) {
           } else await expect(page.getByText('진행률', { exact: true })).toBeVisible();
           expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         }
+        if (scenario.id === 'table-sticky-column') {
+          // column.sticky: sliding the grid sideways moves the other columns but keeps the first one where it was.
+          const name = page.getByText('온라인 스토어', { exact: true }).first(), orders = page.getByText('주문 수', { exact: true }).first();
+          const start = (await name.boundingBox())!.x, ordersStart = (await orders.boundingBox())!.x;
+          await page.evaluate(() => {
+            const scroller = [...document.querySelectorAll<HTMLElement>('body *')].find(node => node.scrollWidth > node.clientWidth + 1 && ['auto', 'scroll'].includes(getComputedStyle(node).overflowX));
+            scroller!.scrollLeft = 160;
+            scroller!.dispatchEvent(new Event('scroll'));
+          });
+          await expect.poll(async () => (await orders.boundingBox())!.x).toBeLessThan(ordersStart - 100);
+          await expect.poll(async () => Math.abs((await name.boundingBox())!.x - start)).toBeLessThanOrEqual(1);
+        }
         if (scenario.id === 'table-cards') {
           // Section names are no longer drawn in cards (0.19.0); a gap separates the field groups.
           await expect(page.getByText('진행 현황', { exact: true })).toHaveCount(0);

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useKjunMessageScope, useKjunMessages } from "../../../shared/package-runtime/messages-context";
-import { tableGroupText, tableRowLabel, tableTitleKey } from "../../../shared/package-runtime/table-model";
+import { tableColumnAlign, tableEmptyText, tableGroupText, tableRowLabel, tableTitleKey } from "../../../shared/package-runtime/table-model";
 import { typeStyle } from "./typography";
 import { tableOpenerRole, tablePresentation, tableCellValue, tableSortFromValue, tableSortOptions, tableSortValue, tableSummaryValue, tableTotals, type TableCellRole } from "../../../shared/package-runtime/table-presentation";
 import { groupTableRows, type TableRowGroup } from "../../../shared/package-runtime/table-groups";
@@ -119,7 +119,7 @@ export function KjunTable<Row extends object = Record<string, unknown>>(
       ...typeStyle(role === "title" ? "cardTitle" : col.secondary ? "caption" : "body"),
       color: (col.secondary && role !== "title") || role === "merged" ? colors.textSecondary : colors.text,
       // Card values start at their label (or end a label-value line) whatever the column's table alignment.
-      textAlign: role === "cardValue" ? "left" : role === "cardRowValue" ? "right" : role === "merged" ? "center" : col.align,
+      textAlign: role === "cardValue" ? "left" : role === "cardRowValue" ? "right" : role === "merged" ? "center" : role ? col.align : tableColumnAlign(col),
     });
   };
   // Plain text of a cell, for a value read out with a label the card does not draw.
@@ -157,7 +157,7 @@ export function KjunTable<Row extends object = Record<string, unknown>>(
   const mover = reorderable ? (row: Row, i: number) => <ReorderControls value={state.key(row, i)} name={String(rowName(row, i))} /> : undefined;
   // Like Web: what every layout takes; cards and the list add their layout, name, groups and totals.
   const rows = { initialLoading: query.initialLoading, skeletonRows, skeletonHidden: query.initialLoading && !revealed, state, onRowClick, selectable, checkbox, cell,
-    expandable, expand, renderExpand, emptyContent, emptyText, mover };
+    expandable, expand, renderExpand, emptyContent, emptyText: tableEmptyText(state.search, emptyText, props.searchEmptyText, m.noSearchResults), mover };
   const narrow = { ...rows, layout, ariaLabel, groups: grouping.groups, collapsed: grouping.collapsed, toggleGroup: grouping.toggleGroup, groupLabel: grouping.groupLabel,
     groupTotals: (list: Row[]) => tableTotals(props, list, locale), totals: tableTotals(props, state.rows, locale) };
   return (

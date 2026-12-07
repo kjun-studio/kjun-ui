@@ -168,6 +168,8 @@ export function renderDataExample(name: string, tools: ExampleTools): any {
           columns: example.columns,
           data: example.data,
           compact: settings.compact,
+          // Sticky columns matter once the grid is wider than its box: fixed keeps the given widths instead of squeezing them.
+          layout: settings.stickyFirst ? "fixed" : undefined,
           striped: settings.striped,
           edgeInset: settings.edgeInset ? "none" : undefined,
           hoverable: settings.hoverable,

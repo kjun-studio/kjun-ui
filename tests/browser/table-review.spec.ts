@@ -44,3 +44,60 @@ for (const platform of ['react', 'vue3', 'native']) {
     await expect(table.getByText('1개 선택', { exact: true })).toBeVisible();
   });
 }
+
+// Table review r2: search results, the selection bar during a search, removed rows, shift ranges, sticky columns.
+for (const platform of ['react', 'vue3', 'native']) {
+  test(`${platform}: a search with no rows says so and the selection bar names the search`, async ({ page }) => {
+    await openFixture(page, platform, '', 'table-review');
+    const table = page.getByTestId('removable');
+    const search = table.getByRole('textbox', { name: '표 검색' });
+    await search.fill('zzz');
+    await expect(table.getByText('‘zzz’에 맞는 결과가 없습니다', { exact: true })).toBeVisible();
+    await search.fill('보고서');
+    await table.getByRole('checkbox', { name: '행 선택 보고서 1' }).click();
+    await expect(table.getByText('1개 선택', { exact: true })).toBeVisible();
+    await expect(table.getByText('‘보고서’ 검색 결과', { exact: true })).toBeVisible();
+    await table.getByRole('button', { name: '검색 결과 전체 선택', exact: true }).click();
+    // Select all took only the two reports the search shows.
+    await expect(table.getByText('2개 선택', { exact: true })).toBeVisible();
+  });
+
+  test(`${platform}: rows the app removes leave an internal selection`, async ({ page }) => {
+    await openFixture(page, platform, '', 'table-review');
+    const table = page.getByTestId('removable');
+    await table.getByRole('checkbox', { name: '행 선택 계획서 1' }).click();
+    await expect(table.getByText('1개 선택', { exact: true })).toBeVisible();
+    await table.getByRole('button', { name: '선택 행 지우기', exact: true }).click();
+    await expect(table.getByRole('checkbox', { name: '행 선택 계획서 1' })).toHaveCount(0);
+    await expect(table.getByText('1개 선택', { exact: true })).toHaveCount(0);
+  });
+
+  if (platform !== 'native') test(`${platform}: shift+click selects the range from the last box used, skipping locked rows`, async ({ page }) => {
+    await openFixture(page, platform, '', 'table-review');
+    const table = page.getByTestId('locked');
+    await table.getByRole('checkbox', { name: '행 선택 브랜드 웹사이트' }).click();
+    await table.getByRole('checkbox', { name: '행 선택 결제 화면 개선' }).click({ modifiers: ['Shift'] });
+    await expect(table.getByText('2개 선택', { exact: true })).toBeVisible();
+    await expect(table.getByRole('checkbox', { name: '행 선택 고객센터 개편' })).not.toBeChecked();
+    await table.getByRole('checkbox', { name: '행 선택 브랜드 웹사이트' }).click({ modifiers: ['Shift'] });
+    await expect(table.getByText(/개 선택$/)).toHaveCount(0);
+  });
+
+  test(`${platform}: a sticky first column stays while the grid scrolls sideways`, async ({ page }) => {
+    await openFixture(page, platform, '', 'table-review');
+    const table = page.getByTestId('sticky');
+    const name = table.getByText('보고서 1', { exact: true }), kind = table.getByText('종류', { exact: true });
+    const start = (await name.boundingBox())!.x, kindStart = (await kind.boundingBox())!.x;
+    await table.evaluate(root => {
+      const scroller = [root, ...root.querySelectorAll<HTMLElement>('*')].find(node => node.scrollWidth > node.clientWidth + 1 && ['auto', 'scroll'].includes(getComputedStyle(node).overflowX))!;
+      scroller.scrollLeft = 120;
+      scroller.dispatchEvent(new Event('scroll'));
+    });
+    await expect.poll(async () => (await kind.boundingBox())!.x).toBeLessThan(kindStart - 60);
+    await expect.poll(async () => Math.abs((await name.boundingBox())!.x - start)).toBeLessThanOrEqual(1);
+    if (platform !== 'native') {
+      await expect(table.locator('.kjun-table-scroll')).toHaveAttribute('data-scrolled-x', /.*/);
+      await expect(table.locator('td[data-sticky-edge]').first()).toHaveText('보고서 1');
+    }
+  });
+}

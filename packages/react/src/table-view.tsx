@@ -1,5 +1,5 @@
 import { useKjunMessageScope, useKjunMessages } from "../../../shared/package-runtime/messages-context";
-import { tableGroupText, tableRowLabel, tableTitleKey } from "../../../shared/package-runtime/table-model";
+import { tableEmptyText, tableGroupText, tableRowLabel, tableTitleKey } from "../../../shared/package-runtime/table-model";
 import { tableOpenerRole, tablePresentation, tableCellValue, tableSortFromValue, type TableCellRole, tableSortOptions, tableSortValue, tableSummaryValue, tableTotals } from "../../../shared/package-runtime/table-presentation";
 import { groupTableRows, type TableRowGroup } from "../../../shared/package-runtime/table-groups";
 import { useTableGroupExpansion } from "../../../shared/package-runtime/use-table-group-expansion";
@@ -97,13 +97,16 @@ export function KjunTable<Row extends object = Record<string, unknown>>(
     }
   };
   const rowName = (row: Row, i: number) => tableRowLabel(row, tableTitleKey(props), i);
+  // The rows in the order shown (closed groups left out), for a shift+click range.
+  const shownOrder = () => groups ? groups.flatMap(group => grouping.collapsed.includes(group.key) ? [] : group.rows) : state.rows;
+  // The click toggles (a key press on the box clicks it too), so shift is known; the change event alone does not carry it.
   const checkbox = (row: Row, i: number) => (
     <TableCheck
       aria-label={m.selectRow(rowName(row, i))}
       checked={state.selectedRow(row)}
       disabled={!state.selectableRow(row)}
-      onClick={(e) => e.stopPropagation()}
-      onChange={() => state.toggleRow(row)}
+      onClick={(e) => { e.stopPropagation(); state.toggleRow(row, e.shiftKey ? shownOrder() : undefined); }}
+      onChange={() => {}}
     />
   );
   // The toggle is named by what it shows (or "행 확장" when it is an icon) and by its row, so each row's toggle differs.
@@ -132,7 +135,7 @@ export function KjunTable<Row extends object = Record<string, unknown>>(
   const rootRef = useCallback((node: HTMLDivElement | null) => { setRoot(node); domainColorRef(painted)?.(node); }, [painted]);
   // What every layout takes; cards and the list add their layout, groups and totals.
   const rows = { initialLoading: query.initialLoading, skeletonRows, skeletonHidden: query.initialLoading && !revealed, state, onRowClick, selectable, checkbox, cell,
-    expandable, expand, renderExpand, emptyContent, emptyText, ariaLabel, customClass, rowKeyDown, mover };
+    expandable, expand, renderExpand, emptyContent, emptyText: tableEmptyText(state.search, emptyText, props.searchEmptyText, m.noSearchResults), ariaLabel, customClass, rowKeyDown, mover };
   const narrow = { ...rows, layout, groups: grouping.groups, collapsed: grouping.collapsed, toggleGroup: grouping.toggleGroup, groupLabel: grouping.groupLabel,
     groupTotals: (list: Row[]) => tableTotals(props, list, locale), totals: tableTotals(props, state.rows, locale) };
   return (

@@ -137,6 +137,10 @@ export const kjunMessagesKo = {
   deselectAll: "선택 해제",
   selectionActions: "선택 작업",
   selectedItems: (count: number) => `${count}개 선택`,
+  // A table search that leaves no rows, and the selection bar while a search narrows the rows.
+  noSearchResults: (query: string) => `‘${query}’에 맞는 결과가 없습니다`,
+  selectAllResults: "검색 결과 전체 선택",
+  selectionInSearch: (query: string) => `‘${query}’ 검색 결과`,
   tableSubtotal: "소계",
   tableTotal: "합계",
   groupCount: (count: number) => `${count}개`,

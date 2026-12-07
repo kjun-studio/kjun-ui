@@ -10,7 +10,8 @@ import type { TableRowGroup } from "../../../shared/package-runtime/table-groups
 import { KjunSkeleton } from "./display";
 import { provideFallbackIcons } from "./runtime/icons";
 import { css } from "./runtime/style";
-import { tableHeaderRows, tableSpans, type TableColumnGroup } from "../../../shared/package-runtime/table-columns";
+import { tableHeaderRows, tableSpans, tableStickyColumns, type TableColumnGroup } from "../../../shared/package-runtime/table-columns";
+import { tableColumnAlign } from "../../../shared/package-runtime/table-model";
 import { tableGroupName } from "../../../shared/package-runtime/table-presentation";
 
 type Row = object;
@@ -107,6 +108,8 @@ export interface TableRowsContext {
 
 export function tableGrid(c: TableRowsContext & { visible: TableColumn<any>[]; columnGroups?: TableColumnGroup[]; cellSpan?: (row: any, column: TableColumn<any>) => number | null | undefined; maxHeight?: number | string; stickyHeader: boolean;
   sortable?: boolean; compact: boolean; striped: boolean; hoverable: boolean; edgeInset?: "default" | "none"; layout?: "auto" | "fixed"; stuck: { value: boolean }; stickyOffset: number;
+  /** Sticky columns: each one's measured start, and whether rows have moved under them. */
+  stickyOffsets: Record<string, number>; scrolledX: { value: boolean };
   groups: TableRowGroup<Row>[] | null; collapsed: string[]; toggleGroup: (key: string) => void;
   groupLabel: (group: TableRowGroup<Row>) => VNodeChild; summary: ((column: TableColumn<any>, rows: Row[]) => VNodeChild) | null }) {
   const { state, visible, selectable, expandable } = c, m = c.messages;
@@ -114,6 +117,10 @@ export function tableGrid(c: TableRowsContext & { visible: TableColumn<any>[]; c
   const mover = c.mover, span = visible.length + Number(selectable) + Number(expandable) + Number(!!mover);
   // Like React: with column groups the header has two rows, groups and lone columns on top.
   const headerRows = tableHeaderRows(visible, c.columnGroups), lone = headerRows ? 2 : undefined;
+  // Like React: the leading run of column.sticky, with the checkbox column before them; offsets come from the header cells.
+  const sticky = tableStickyColumns(visible, selectable);
+  const pin = (key: string) => sticky.keys.has(key) ? { "data-sticky-col": "", "data-sticky-edge": key === sticky.edge ? "" : undefined } : null;
+  const left = (key: string) => sticky.keys.has(key) ? { left: c.stickyOffsets[key] != null ? c.stickyOffsets[key] + "px" : undefined } : null;
   const bodyRow = (row: Row, i: number) => {
     const spans = tableSpans(visible, c.cellSpan ? column => c.cellSpan!(row, column) : null);
     return (
@@ -123,13 +130,13 @@ export function tableGrid(c: TableRowsContext & { visible: TableColumn<any>[]; c
         // Stripes follow the data rows only, so expanded rows and group headers do not flip them.
         data-stripe={i % 2 === 1 || undefined}
         onClick={(event: MouseEvent) => { if (!fromNestedControl(event)) c.rowClick(row, i); }}>
-        {selectable && <td class="kjun-table-action-cell">{c.checkbox(row, i)}</td>}
+        {selectable && <td class="kjun-table-action-cell" {...pin(tableStickyColumns.select)} style={left(tableStickyColumns.select)}>{c.checkbox(row, i)}</td>}
         {visible.map((col, index) => {
           if (!spans[index]) return null;
           // Like React: the app's class and style join KJUN's rather than replacing them.
           const { key: _key, class: appClass, style: appStyle, ...attributes } = (col.cellProps?.(row as never, i) ?? {}) as Record<string, any>;
           return (
-          <td {...attributes} key={col.key} colspan={spans[index] > 1 ? spans[index] : undefined} style={[{ textAlign: spans[index] > 1 ? "center" : col.align }, appStyle]} data-numeric={col.type === "number" || col.align === "right" || undefined} data-date={col.type === "date" || col.type === "datetime" || undefined}
+          <td {...attributes} {...pin(col.key)} key={col.key} colspan={spans[index] > 1 ? spans[index] : undefined} style={[{ textAlign: spans[index] > 1 ? "center" : tableColumnAlign(col) }, left(col.key), appStyle]} data-numeric={col.type === "number" || col.align === "right" || undefined} data-date={col.type === "date" || col.type === "datetime" || undefined}
             class={[(col.secondary ? "kjun-table-secondary " : "") + (spans[index] > 1 ? "kjun-table-merged " : "") + (col.className || ""), appClass]}>
             {c.cell(col, row, i)}
           </td>
@@ -147,10 +154,10 @@ export function tableGrid(c: TableRowsContext & { visible: TableColumn<any>[]; c
   // Like React: the first cell always names a summary row; a first column with a value of its own shows both.
   const summaryRow = (rows: Row[], kind: "subtotal" | "total", key: string) => c.summary && (
     <tr key={key} class="kjun-table-summary" data-kind={kind}>
-      {selectable && <td class="kjun-table-action-cell" />}
+      {selectable && <td class="kjun-table-action-cell" {...pin(tableStickyColumns.select)} style={left(tableStickyColumns.select)} />}
       {visible.map((col, index) => {
         const value = c.summary!(col, rows), shown = value !== null && value !== undefined && value !== "" && value !== false;
-        return <td key={col.key} style={{ textAlign: col.align }} data-numeric={col.type === "number" || col.align === "right" || undefined} data-date={col.type === "date" || col.type === "datetime" || undefined}>
+        return <td key={col.key} {...pin(col.key)} style={[{ textAlign: tableColumnAlign(col) }, left(col.key)]} data-numeric={col.type === "number" || col.align === "right" || undefined} data-date={col.type === "date" || col.type === "datetime" || undefined}>
           {index === 0 ? <><span class="kjun-table-summary-label">{kind === "total" ? m.tableTotal : m.tableSubtotal}</span>{shown && <> {value}</>}</> : shown ? value : null}
         </td>;
       })}
@@ -181,7 +188,8 @@ export function tableGrid(c: TableRowsContext & { visible: TableColumn<any>[]; c
   const pageSticky = c.stickyHeader && c.maxHeight == null;
   const sorting = (col: TableColumn<any>) => col.sortable && c.sortable !== false;
   const columnHeader = (col: TableColumn<any>, rowspan?: number) => (
-    <th key={col.key} scope="col" rowspan={rowspan} style={css({ width: col.width, textAlign: col.align })} class={col.headerClass}
+    <th key={col.key} scope="col" rowspan={rowspan} style={[css({ width: col.width, textAlign: tableColumnAlign(col) }), left(col.key)]} class={col.headerClass}
+      {...pin(col.key)} data-column={sticky.keys.has(col.key) ? col.key : undefined}
       aria-sort={sorting(col) ? state.sort.key === col.key ? state.sort.order === "asc" ? "ascending" : "descending" : "none" : undefined}>
       {sorting(col) ? (
         <button type="button" onClick={() => state.sortColumn(col)}>
@@ -194,7 +202,12 @@ export function tableGrid(c: TableRowsContext & { visible: TableColumn<any>[]; c
   return (
     <div class="kjun-table-scroll" style={css({ maxHeight: c.maxHeight, visibility: c.skeletonHidden ? "hidden" : undefined })} aria-hidden={c.skeletonHidden ? "true" : undefined}
       data-stuck={c.stickyHeader && c.stuck.value ? "true" : undefined} data-page-sticky={pageSticky ? "true" : undefined}
-      onScroll={c.stickyHeader && !pageSticky ? (event: Event) => { c.stuck.value = (event.currentTarget as HTMLElement).scrollTop > 0; } : undefined}>
+      data-sticky-columns={sticky.keys.size ? "true" : undefined} data-scrolled-x={sticky.keys.size && c.scrolledX.value ? "true" : undefined}
+      onScroll={(c.stickyHeader && !pageSticky) || sticky.keys.size ? (event: Event) => {
+        const scroller = event.currentTarget as HTMLElement;
+        if (c.stickyHeader && !pageSticky) c.stuck.value = scroller.scrollTop > 0;
+        if (sticky.keys.size) c.scrolledX.value = scroller.scrollLeft > 0;
+      } : undefined}>
       <table class="kjun-table" aria-label={c.ariaLabel} data-compact={String(c.compact)} data-hoverable={String(c.hoverable)} data-striped={String(c.striped)} data-edge-inset={c.edgeInset === "none" ? "none" : undefined} data-layout={c.layout === "fixed" ? "fixed" : undefined}>
         {/* A fixed layout reads widths from the first row; with grouped headers that row holds the groups, so the columns carry them. */}
         {c.layout === "fixed" && <colgroup>
@@ -206,7 +219,7 @@ export function tableGrid(c: TableRowsContext & { visible: TableColumn<any>[]; c
         <thead data-sticky={c.stickyHeader || undefined} style={c.stickyHeader ? { top: (pageSticky ? c.stickyOffset : 0) + "px" } : undefined}>
           <tr>
             {selectable && (
-              <th scope="col" class="kjun-table-action-cell" rowspan={lone}>
+              <th scope="col" class="kjun-table-action-cell" rowspan={lone} {...pin(tableStickyColumns.select)} style={left(tableStickyColumns.select)} data-column={sticky.keys.size ? tableStickyColumns.select : undefined}>
                 <TableCheck aria-label={c.messages.selectAll} checked={state.all} indeterminate={state.some} disabled={c.initialLoading || !state.selectableCount} onChange={state.toggleAll} />
               </th>
             )}
