@@ -31,7 +31,7 @@ const platform = location.pathname.includes("native")
 let config: CatalogConfig = {
   component,
   palette: "default",
-  ...presetConfig(component === "all" ? "KjunCard" : component),
+  ...(component === "all" ? { settings: {}, values: {} } : presetConfig(component)),
   preset: "default",
   revision: 0,
   reset: 0,
