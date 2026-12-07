@@ -15,11 +15,14 @@ export function ToastView({
   toast,
   controller,
   narrow = true,
+  uniform = false,
 }: {
   toast: ToastItem;
   controller: ReturnType<typeof createFeedbackController>;
   /** Below the toast breakpoint; ToastStack passes it from the window width. */
   narrow?: boolean;
+  /** Several cards on a wide screen share the widest card's width (the stack's column), as on the web. */
+  uniform?: boolean;
 }) {
   const m = useKjunMessages();
   const { colors } = useKjunStyles(), spec = tokens.extensions.toast;
@@ -29,7 +32,7 @@ export function ToastView({
     // Pointer and focus hold the whole stack, so a card leaving under the pointer releases its holds.
     for (const reason of Object.values(reasons)) { controller.releaseAll(reason); controller.resumeToast(toast.id, reason); }
   }, [controller, toast.id, reasons]);
-  const { tone, icon, compact, closable, sideAction, role, live, spoken } = toastPresentation(toast);
+  const { tone, icon, customIcon, compact, closable, sideAction, role, live, spoken } = toastPresentation(toast);
   // iOS has no live regions, so VoiceOver hears a toast only when it is announced; Android uses the region below.
   useEffect(() => {
     if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(spoken);
@@ -57,7 +60,10 @@ export function ToastView({
     },
   }), [controller, toast.id, reasons, drag]);
   const fade = drag.interpolate({ inputRange: [-2, 0, 2].map((step) => step * toastSwipeDistance()), outputRange: [0, 1, 0] });
-  const line = typeStyle("control").lineHeight, target = Math.max(spec.closeSize, tokens.native.minimumTouchTarget);
+  const line = typeStyle("control").lineHeight, touch = Math.max(spec.closeSize, tokens.native.minimumTouchTarget);
+  // Like the web: on a narrow screen the close button lays out at the touch size; on a wide one it lays out at its drawn
+  // size (so a capsule stays at its own height) and reaches the touch size through hitSlop.
+  const target = narrow ? touch : spec.closeSize, slop = (touch - target) / 2;
   // A danger toast colours its heading, or its one line; every other tone keeps colour in the icon.
   const heading = tone === "danger" ? colors.danger : colors.text;
   // Korean wraps between words: iOS by its line-break strategy, Native Web by CSS (as in Alert); Android keeps its default.
@@ -78,11 +84,16 @@ export function ToastView({
           dismiss("action");
         }
       }}
-      style={{ minHeight: tokens.native.minimumTouchTarget, justifyContent: "center", alignSelf: "flex-start" }}
+      // Beside the message it follows the close button's size and slop; under a heading it keeps the touch height.
+      hitSlop={sideAction && slop ? { top: slop, bottom: slop } : undefined}
+      style={{ minHeight: sideAction ? target : touch, justifyContent: "center", alignSelf: "flex-start" }}
     >
-      <KText style={{ ...typeStyle("control"), color: colors.text, textDecorationLine: "underline" }}>
-        {toast.action.label}
-      </KText>
+      {/* Hover and press dim the label to the secondary text colour, as on the web. */}
+      {({ pressed, hovered }: any) => (
+        <KText style={{ ...typeStyle("control"), color: pressed || hovered ? colors.textSecondary : colors.text, textDecorationLine: "underline" }}>
+          {toast.action!.label}
+        </KText>
+      )}
     </Pressable>
   );
   return (
@@ -91,7 +102,10 @@ export function ToastView({
       onHoverIn={() => controller.holdAll(reasons.hover)}
       onHoverOut={() => controller.releaseAll(reasons.hover)}
       // Like the web: capsules centre on a narrow screen and share the cards' end edge on a wide one.
-      style={compact ? { alignSelf: narrow ? "center" : "flex-end", maxWidth: "100%" } : { width: "100%", maxWidth: spec.maxWidth, alignSelf: "flex-end" }}
+      // A card fills a phone's width; on a wide screen it hugs its content between the card widths, or stretches to the
+      // column's width when several cards share it.
+      style={compact ? { alignSelf: narrow ? "center" : "flex-end", maxWidth: "100%" } : narrow ? { width: "100%" }
+        : { alignSelf: uniform ? "stretch" : "flex-end", minWidth: spec.minWidth, maxWidth: spec.maxWidth }}
     >
       <Animated.View
         {...swipe.panHandlers}
@@ -124,11 +138,11 @@ export function ToastView({
           borderColor: colors.border,
         }}
       >
-        <View style={{ height: line, justifyContent: "center",
-          // A triangle's optical center sits below its box center (as in Alert).
-          transform: tone === "warning" && !toast.loading ? [{ translateY: -spec.warningIconLift }] : undefined }}>
+        {!!icon && <View style={{ height: line, justifyContent: "center",
+          // A triangle's optical center sits below its box center (as in Alert); an app icon keeps its own.
+          transform: tone === "warning" && !toast.loading && !customIcon ? [{ translateY: -spec.warningIconLift }] : undefined }}>
           {toast.loading ? <KjunSpinnerGlyph size={spec.iconSize} color={colors[`${tone}Accent`]} /> : <KjunIcon name={icon} size={spec.iconSize} color={colors[`${tone}Accent`]} />}
-        </View>
+        </View>}
         <View style={compact ? { flexShrink: 1 } : { flex: 1, minWidth: 0 }}>
           {!!toast.title && (
             <KText {...words} style={[{ ...typeStyle("control"), color: heading, marginBottom: spec.titleGap }, wordStyle]}>
@@ -138,8 +152,8 @@ export function ToastView({
           <KText {...words} style={[toast.title ? { ...typeStyle("body"), color: colors.textSecondary } : { ...typeStyle("label"), color: heading }, wordStyle]}>
             {toast.message}
           </KText>
-          {!sideAction && action && <View style={{ marginTop: spec.actionGap - (tokens.native.minimumTouchTarget - line) / 2,
-            marginBottom: (line - tokens.native.minimumTouchTarget) / 2 }}>{action}</View>}
+          {!sideAction && action && <View style={{ marginTop: spec.actionGap - (touch - line) / 2,
+            marginBottom: (line - touch) / 2 }}>{action}</View>}
         </View>
         {(sideAction || closable) && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: spec.sideGap, marginVertical: compact ? 0 : (line - target) / 2 }}>
@@ -148,6 +162,7 @@ export function ToastView({
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={m.closeNotification}
+                hitSlop={slop ? { top: slop, bottom: slop, left: slop, right: slop } : undefined}
                 onHoverIn={() => controller.holdAll(reasons.closeHover)}
                 onHoverOut={() => controller.releaseAll(reasons.closeHover)}
                 onFocus={() => controller.holdAll(reasons.focus)}

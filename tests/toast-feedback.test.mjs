@@ -42,10 +42,11 @@ test('a key replaces the shown toast in place, restarting its time without a dis
   const first = c.api.toast.error('offline', { key: 'net', onDismiss: reason => reasons.push(reason) });
   const again = c.api.toast.warning('still offline', { key: 'net' });
   assert.equal(again, first);
-  assert.deepEqual(c.getSnapshot().toasts.map(t => [t.message, t.type, t.duration]), [['still offline', 'warning', 4000]]);
+  assert.deepEqual(c.getSnapshot().toasts.map(t => [t.message, t.type, t.duration]), [['still offline', 'warning', 3000]]);
   assert.deepEqual(reasons, []);
   c.dispose();
-  assert.deepEqual(reasons, ['api']);
+  // The replacement did not pass onDismiss, so the old toast's callback is gone with its content.
+  assert.deepEqual(reasons, []);
 });
 
 test('onDismiss hears why a toast left', async () => {
@@ -80,9 +81,9 @@ test('update changes a toast in place; a new type without a duration takes that 
   const c = createFeedbackController();
   const id = c.api.toast.info('uploading', { duration: 0 });
   c.api.toast.update(id, { type: 'success', message: 'uploaded' });
-  assert.deepEqual(c.getSnapshot().toasts.map(t => [t.message, t.type, t.duration, t.remaining]), [['uploaded', 'success', 3000, 3000]]);
+  assert.deepEqual(c.getSnapshot().toasts.map(t => [t.message, t.type, t.duration, t.remaining]), [['uploaded', 'success', 2000, 2000]]);
   c.api.toast.update(id, { message: 'kept' });
-  assert.equal(c.getSnapshot().toasts[0].duration, 3000);
+  assert.equal(c.getSnapshot().toasts[0].duration, 2000);
   c.api.toast.update(12345, { message: 'ignored' });
   assert.equal(c.getSnapshot().toasts.length, 1);
   c.dispose();
@@ -109,7 +110,7 @@ test('loading shows a spinning toast with no timer; clearing loading starts the 
   const shown = c.getSnapshot().toasts[0];
   assert.deepEqual([shown.message, shown.title, shown.type, shown.loading, shown.duration], ['uploading', 'file.pdf', 'info', true, 0]);
   c.api.toast.update(id, { message: 'uploaded', loading: false });
-  assert.deepEqual(c.getSnapshot().toasts.map(t => [t.message, t.type, t.loading, t.duration]), [['uploaded', 'info', false, 3000]]);
+  assert.deepEqual(c.getSnapshot().toasts.map(t => [t.message, t.type, t.loading, t.duration]), [['uploaded', 'info', false, 2000]]);
   const failed = c.api.toast.loading('sending');
   c.api.toast.update(failed, { type: 'error', message: 'not sent', loading: false });
   assert.equal(c.getSnapshot().toasts.find(t => t.id === failed).duration, 0);
@@ -156,4 +157,43 @@ test('one call notifies listeners once, even when it pauses, queues and rebalanc
   c.holdAll('pointer');
   assert.equal(calls, 2);
   c.dispose();
+});
+
+test('a key replaces the toast: nothing of the old one carries over but its id and place', () => {
+  const c = createFeedbackController();
+  const pick = (t) => [t.type, t.message, t.title, t.loading, t.duration, t.action?.label, t.icon];
+  const id = c.api.toast.loading('saving', { key: 'save' });
+  assert.equal(c.api.toast.success('saved', { key: 'save' }), id);
+  assert.deepEqual(pick(c.getSnapshot().toasts[0]), ['success', 'saved', undefined, false, 2000, undefined, undefined]);
+  // Same type as the loading toast: it still settles and starts its time.
+  c.api.toast.loading('syncing', { key: 'sync' });
+  c.api.toast.info('synced', { key: 'sync' });
+  assert.deepEqual(pick(c.getSnapshot().toasts.find(t => t.key === 'sync')), ['info', 'synced', undefined, false, 2000, undefined, undefined]);
+  const heard = [];
+  c.api.toast.success('deleted', { key: 'del', title: 'file', icon: 'trash', action: { label: 'undo', onClick() {} }, onDismiss: (r) => heard.push(['old', r]) });
+  const replaced = c.api.toast.info('restored', { key: 'del' });
+  assert.deepEqual(pick(c.getSnapshot().toasts.find(t => t.id === replaced)), ['info', 'restored', undefined, false, 2000, undefined, undefined]);
+  c.api.toast.dismiss(replaced);
+  assert.deepEqual(heard, []);
+  // A key can turn a result back into a loading toast.
+  c.api.toast.loading('saving again', { key: 'save' });
+  assert.deepEqual(pick(c.getSnapshot().toasts.find(t => t.key === 'save')), ['info', 'saving again', undefined, true, 0, undefined, undefined]);
+  c.dispose();
+});
+
+test('toast.promise turns a function that throws at once into the error toast', async () => {
+  const c = createFeedbackController();
+  const running = c.api.toast.promise(() => { throw new Error('boom'); }, { loading: 'wait', success: 'ok', error: (e) => `failed: ${e.message}` });
+  await assert.rejects(running, /boom/);
+  await Promise.resolve();
+  assert.deepEqual(c.getSnapshot().toasts.map(t => [t.message, t.type, t.loading]), [['failed: boom', 'danger', false]]);
+  c.dispose();
+});
+
+test('icon picks the drawn icon or none; type still sets role and colour, loading still spins', () => {
+  assert.deepEqual((({ icon, customIcon, tone, role }) => [icon, customIcon, tone, role])(toastPresentation(toast({ icon: 'copy', type: 'success' }))), ['copy', true, 'success', 'status']);
+  assert.deepEqual((({ icon, customIcon }) => [icon, customIcon])(toastPresentation(toast({ icon: false }))), [null, true]);
+  assert.deepEqual((({ icon, customIcon }) => [icon, customIcon])(toastPresentation(toast({ icon: false, loading: true }))), ['loader-2', false]);
+  assert.deepEqual((({ icon, customIcon }) => [icon, customIcon])(toastPresentation(toast({ type: 'warning' }))), ['alert-triangle', false]);
+  assert.equal(toastPresentation(toast({ icon: 'trash', type: 'danger' })).role, 'alert');
 });

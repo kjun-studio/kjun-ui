@@ -461,6 +461,7 @@ export function renderControlExample(name: string, tools: ExampleTools): any {
         ...(["전체", "Toast"].includes(settings.service) ? [button("Toast 표시", () =>
           feedback.toast[settings.tone === "danger" ? "error" : settings.tone as "success"](settings.message, {
             title: settings.title, duration: settings.duration, closable: settings.closable,
+            ...(settings.toastIcon === "없음" ? { icon: false } : settings.toastIcon && settings.toastIcon !== "기본" ? { icon: settings.toastIcon } : {}),
           }))] : []),
         ...(["전체", "Confirm"].includes(settings.service) ? [button("Confirm 요청", async () => {
           // A failed onConfirm stays in the dialog as its error; the promise ends only with true or false.

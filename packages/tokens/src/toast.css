@@ -117,7 +117,7 @@ button.kjun-toast-more:focus-visible { outline: var(--_kjun-state-focus-width) s
   font-size: var(--_kjun-extension-toast-icon-size);
 }
 /* A triangle's optical center sits below its box center (as in Alert). */
-.kjun-toast[data-tone="warning"]:not([data-loading]) .kjun-toast-icon svg { transform: translateY(calc(-1 * var(--_kjun-extension-toast-warning-icon-lift))); }
+.kjun-toast[data-tone="warning"]:not([data-loading], [data-icon]) .kjun-toast-icon svg { transform: translateY(calc(-1 * var(--_kjun-extension-toast-warning-icon-lift))); }
 .kjun-toast-content {
   flex: 1;
   min-width: 0;
@@ -180,7 +180,17 @@ button.kjun-toast-more:focus-visible { outline: var(--_kjun-state-focus-width) s
   letter-spacing: var(--_kjun-type-control-tracking);
 }
 .kjun-toast-side .kjun-toast-action { min-height: var(--_kjun-extension-toast-close-size); }
-.kjun-toast-action:hover { color: var(--_kjun-color-text-secondary); }
+.kjun-toast-action { position: relative; }
+.kjun-toast-action:is(:hover, :active) { color: var(--_kjun-color-text-secondary); }
+/* Touch screens press a minimum-target box around the text; the drawn action keeps its size. */
+@media (pointer: coarse) {
+  .kjun-toast-action::after {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, calc((100% - var(--_kjun-geometry-native-minimum-touch-target)) / 2));
+    inset-inline: min(0px, calc((100% - var(--_kjun-geometry-native-minimum-touch-target)) / 2));
+  }
+}
 .kjun-toast-close {
   display: flex;
   align-items: center;

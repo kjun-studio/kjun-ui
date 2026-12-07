@@ -14,7 +14,10 @@ export function toastPresentation(toast: ToastItem) {
   const compact = !!toast.compact && !toast.title;
   return {
     tone,
-    icon: toast.loading ? "loader-2" : icons[tone],
+    // The app's own icon, or none (false); a loading toast always spins.
+    icon: toast.loading ? "loader-2" : toast.icon === false ? null : toast.icon ?? icons[tone],
+    // An app icon has its own optical centre, so the warning triangle's lift is left out.
+    customIcon: !toast.loading && toast.icon !== undefined,
     compact,
     // A toast that never closes itself always keeps a close button, whatever closable says.
     closable: !toast.duration || (!compact && toast.closable !== false),

@@ -24,7 +24,7 @@ export function ToastView({
     release: () => controller.resumeToast(toast.id, reasons.swipe),
     close: () => controller.closeToast(toast.id, "close"),
   }) : undefined, [controller, toast.id, reasons]);
-  const { tone, icon, compact, closable, sideAction, role, live } = toastPresentation(toast);
+  const { tone, icon, customIcon, compact, closable, sideAction, role, live } = toastPresentation(toast);
   const action = toast.action && (
     <button
       type="button"
@@ -49,15 +49,18 @@ export function ToastView({
       data-compact={compact || undefined}
       data-loading={toast.loading || undefined}
       data-side={sideAction || closable}
+      data-icon={!icon ? "none" : customIcon ? "custom" : undefined}
       role={role}
       aria-live={live}
     >
-      <span
-        className="kjun-toast-icon"
-        style={{ color: `var(--_kjun-color-${tone}-accent)` }}
-      >
-        {toast.loading ? <KjunSpinnerGlyph size={tokens.extensions.toast.iconSize} /> : <KjunIcon name={icon} />}
-      </span>
+      {icon && (
+        <span
+          className="kjun-toast-icon"
+          style={{ color: `var(--_kjun-color-${tone}-accent)` }}
+        >
+          {toast.loading ? <KjunSpinnerGlyph size={tokens.extensions.toast.iconSize} /> : <KjunIcon name={icon} />}
+        </span>
+      )}
       <div className="kjun-toast-content">
         {toast.title && <strong>{toast.title}</strong>}
         <span className="kjun-toast-message">{toast.message}</span>

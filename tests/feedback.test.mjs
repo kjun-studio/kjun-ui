@@ -22,7 +22,7 @@ test('toast dismissal and persistence respect duration zero',async()=>{
 });
 test('toast defaults, capacity and hover pause follow upstream behavior',async()=>{
  const c=createFeedbackController();c.api.toast.info('info');c.api.toast.error('error');c.api.toast.warning('warning');
- assert.deepEqual(c.getSnapshot().toasts.map(t=>t.duration),[3000,0,4000]);
+ assert.deepEqual(c.getSnapshot().toasts.map(t=>t.duration),[2000,0,3000]);
  c.api.toast.clearAll();for(let i=0;i<5;i++)c.api.toast.info(String(i),{duration:0});assert.equal(c.getSnapshot().toasts.length,5);assert.deepEqual(c.getSnapshot().toasts.map(t=>!!t.hidden),[true,true,false,false,false]);
  c.api.toast.clearAll();const id=c.api.toast.info('pause',{duration:40});c.pauseToast(id);await new Promise(resolve=>setTimeout(resolve,65));assert.equal(c.getSnapshot().toasts.length,1);c.resumeToast(id);await new Promise(resolve=>setTimeout(resolve,65));assert.equal(c.getSnapshot().toasts.length,0);c.dispose();
 });

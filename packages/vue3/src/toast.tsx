@@ -29,14 +29,14 @@ export const ToastView = defineComponent({
       for (const reason of Object.values(reasons)) props.controller.resumeToast(props.toast.id, reason);
     });
     return () => {
-      const toast = props.toast, { tone, icon, compact, closable, sideAction, role, live } = toastPresentation(toast);
+      const toast = props.toast, { tone, icon, customIcon, compact, closable, sideAction, role, live } = toastPresentation(toast);
       const action = toast.action && (
         <button type="button" class="kjun-toast-action" onClick={() => { try { toast.action?.onClick(); } finally { props.controller.closeToast(toast.id, "action"); } }}>{toast.action.label}</button>
       );
       return (
         <div ref={card} class="kjun-toast" data-tone={tone} data-title={String(!!toast.title)} data-compact={compact ? "true" : undefined}
-          data-loading={toast.loading ? "true" : undefined} data-side={String(sideAction || closable)} role={role} aria-live={live}>
-          <span class="kjun-toast-icon" style={{ color: `var(--_kjun-color-${tone}-accent)` }}>{toast.loading ? spinnerGlyph({ size: tokens.extensions.toast.iconSize }) : <KjunIcon name={icon} />}</span>
+          data-loading={toast.loading ? "true" : undefined} data-side={String(sideAction || closable)} data-icon={!icon ? "none" : customIcon ? "custom" : undefined} role={role} aria-live={live}>
+          {icon && <span class="kjun-toast-icon" style={{ color: `var(--_kjun-color-${tone}-accent)` }}>{toast.loading ? spinnerGlyph({ size: tokens.extensions.toast.iconSize }) : <KjunIcon name={icon} />}</span>}
           <div class="kjun-toast-content">
             {toast.title && <strong>{toast.title}</strong>}
             <span class="kjun-toast-message">{toast.message}</span>

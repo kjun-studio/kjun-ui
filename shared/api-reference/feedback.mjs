@@ -82,7 +82,7 @@ const methods = [
       "서비스 호출 즉시",
       "Promise(또는 Promise를 만드는 함수)와 loading·success·error 문장. success·error는 결과를 받는 함수일 수 있습니다.",
       "받은 Promise와 같은 결과",
-      "기다리는 동안은 자동으로 닫히지 않습니다. 성공은 3초 뒤 닫히고 오류는 직접 닫을 때까지 남습니다(options.duration으로 바꿀 수 있음).",
+      "기다리는 동안은 자동으로 닫히지 않습니다. 성공은 2초 뒤 닫히고 오류는 직접 닫을 때까지 남습니다(options.duration으로 바꿀 수 있음).",
     ),
   ),
   method(
@@ -132,7 +132,7 @@ const options = [
       "toast.error는 danger로 정규화합니다. 공개 서비스 메서드의 종류가 options.type보다 우선합니다.",
   }),
   option("ToastOptions.duration", "number", "종류별 자동", "자동 종료 시간(ms)입니다.", {
-    기본값: "성공·정보 3000ms, 경고 4000ms입니다. 오류는 0이라 직접 닫을 때까지 남습니다.",
+    기본값: "성공·정보 2000ms, 경고 3000ms입니다(0.24.0까지는 3000·4000ms). 오류는 0이라 직접 닫을 때까지 남습니다.",
     "직접 종료":
       "0이면 자동 종료하지 않습니다. 직접 닫기·dismiss·clearAll·Provider 해제로 제거합니다.",
     "일시 정지":
@@ -149,10 +149,15 @@ const options = [
   }),
   option("ToastOptions.key", "string", "—", "같은 key의 알림이 보이면 새로 쌓지 않고 그 알림을 바꿉니다.", {
     사용: "재시도마다 같은 네트워크 오류가 쌓이지 않게 합니다. 바뀐 알림은 시간을 새로 시작하며 onDismiss는 부르지 않습니다.",
+    교체: "새 호출의 옵션으로 갈아 끼웁니다. 새 호출에 없는 title·action·icon·onDismiss·로딩 상태는 이어받지 않고, ID와 스택 안 자리만 유지합니다. 일부만 바꾸려면 toast.update를 쓰세요.",
   }),
   option("ToastOptions.onDismiss", '(reason: "timeout" | "close" | "action" | "api") => void', "—", "알림이 사라질 때 한 번 호출합니다.", {
-    전달값: "timeout 시간 만료, close 닫기 버튼·밀어서 닫기, action 행동 버튼, api dismiss·clearAll·넘친 스택·Provider 해제",
+    전달값: "timeout 시간 만료, close 닫기 버튼·밀어서 닫기, action 행동 버튼, api dismiss·clearAll·Provider 해제. maxToasts를 넘친 알림은 닫히지 않고 기다리므로 부르지 않습니다.",
     사용: "실행 취소 없이 닫혔을 때(timeout·close) 삭제를 확정하는 식으로 씁니다.",
+  }),
+  option("ToastOptions.icon", "string | false", "종류별 아이콘", "종류의 상태 아이콘 대신 보일 아이콘입니다.", {
+    값: "등록된 아이콘 이름이면 그 아이콘을, false면 아이콘 없이 문장이 왼쪽 여백에서 시작합니다. 기본 세트에 없는 이름은 앱이 아이콘을 등록해야 그려집니다.",
+    구분: "색·기본 시간·화면 낭독기 읽기 방식(role)은 계속 종류를 따릅니다. 로딩 중에는 스피너가 보입니다. toast.update로 바꿀 수 있습니다.",
   }),
   option(
     "ToastOptions.action",

@@ -18,6 +18,9 @@ export interface ToastOptions {
   /** Runs once when the toast leaves, with the reason; replacing it by key or update does not count. */
   onDismiss?: (reason: ToastDismissReason) => void;
   action?: { label: string; onClick: () => void };
+  /** A registered icon name in place of the type's status icon, or false for none. The type still sets the colour,
+   * the default time and how screen readers hear it; a loading toast shows its spinner instead. */
+  icon?: string | false;
 }
 export interface ConfirmOptions {
   title?: string;
@@ -106,8 +109,10 @@ function developmentMode() {
 }
 /** external: an app-made controller (createKjunFeedback) may have no Provider for a while, so it warns and holds toasts then.
  * A Provider's own controller is always drawn by that Provider and keeps the earlier behavior. */
+// Fields a toast keeps when a call with the same key replaces it.
+const kept = new Set(["id", "key", "remaining", "startedAt", "paused", "hidden"]);
 const defaultDuration = (type: ToastOptions["type"]) =>
-  type === "danger" || type === "error" ? 0 : type === "warning" ? 4000 : 3000;
+  type === "danger" || type === "error" ? 0 : type === "warning" ? 3000 : 2000;
 export function createFeedbackController({ external = false } = {}) {
   let sequence = 0,
     // How many toasts are shown at once; KjunFeedbackProvider's maxToasts sets it. Older ones wait behind.
@@ -207,7 +212,10 @@ export function createFeedbackController({ external = false } = {}) {
     warnUnattached();
     const same = options.key === undefined ? undefined : toasts.find((t) => t.key === options.key);
     if (same) {
-      update(same.id, { ...options, type, message });
+      // A key replaces the toast's content: options it had and the new call leaves out (title, action, icon, onDismiss,
+      // loading…) are dropped rather than carried over. Only its id and place in the stack stay.
+      const cleared = Object.fromEntries(Object.keys(same).filter((name) => !kept.has(name)).map((name) => [name, undefined]));
+      update(same.id, { ...cleared, loading: false, ...options, type, message, duration: options.duration ?? defaultDuration(type) });
       return same.id;
     }
     const id = ++sequence;
@@ -352,7 +360,10 @@ export function createFeedbackController({ external = false } = {}) {
       update: (id, patch) => batch(() => update(id, patch)),
       loading: (message, options = {}) => batch(() => add("info", message, { ...options, duration: 0, loading: true } as Partial<ToastOptions>)),
       promise: (value, messages, options = {}) => {
-        const running = Promise.resolve(typeof value === "function" ? value() : value);
+        // A function that throws before returning a promise ends as the error toast, like a rejected promise.
+        const running = (() => {
+          try { return Promise.resolve(typeof value === "function" ? value() : value); } catch (error) { return Promise.reject(error); }
+        })();
         const id = batch(() => add("info", messages.loading, { ...options, duration: 0, loading: true } as Partial<ToastOptions>));
         const text = <V>(message: string | ((value: V) => string), result: V) => typeof message === "function" ? message(result) : message;
         running.then(

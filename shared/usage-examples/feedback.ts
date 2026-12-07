@@ -6,7 +6,7 @@ export function generate(input: UsageInput) {
   const feedback = 'feedback';
   const buttons: string[] = [];
   if (['전체', 'Toast'].includes(String(s.service))) buttons.push(b.button('Toast 표시', b.handler('showToast', '',
-    `${feedback}.toast.${s.tone === 'danger' ? 'error' : s.tone}(${literal(s.message)}, ${literal({ title: s.title, duration: s.duration, closable: s.closable })});`)));
+    `${feedback}.toast.${s.tone === 'danger' ? 'error' : s.tone}(${literal(s.message)}, ${literal({ title: s.title, duration: s.duration, closable: s.closable, ...(s.toastIcon === '없음' ? { icon: false } : s.toastIcon && s.toastIcon !== '기본' ? { icon: s.toastIcon } : {}) })});`)));
   const options = (kind: 'confirm' | 'prompt') => Object.entries({ title: s[kind + 'Title'], message: s[kind + 'Message'], confirmText: s.confirmText, cancelText: s.cancelText, type: s.tone })
     .map(([key, value]) => `    ${key}: ${literal(value)},`).join('\n');
   if (['전체', 'Confirm'].includes(String(s.service))) buttons.push(b.button('Confirm 요청', b.handler('requestConfirm', '',
