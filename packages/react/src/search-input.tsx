@@ -14,6 +14,8 @@ export interface KjunSearchInputProps<T extends SelectOption = SelectOption> ext
   ariaLabel?: string;
   error?: boolean;
   clearable?: boolean;
+  /** The leading search icon. False drops it; a plain-mode loading spinner then sits at the end of the field. */
+  searchIcon?: boolean;
   size?: InputSize;
   /** Plain mode: the search icon turns into a spinner while results load elsewhere on the page (a table, a grid). */
   loading?: boolean;
@@ -35,6 +37,7 @@ export const KjunSearchInput = forwardRef(function KjunSearchInput<T extends Sel
   disabled = false,
   error = false,
   clearable = true,
+  searchIcon = true,
   debounce = 0,
   size = "md",
   loading = false,
@@ -70,6 +73,7 @@ export const KjunSearchInput = forwardRef(function KjunSearchInput<T extends Sel
   };
   // Phone keyboards show a search key in place of return.
   const input = { enterKeyHint: "search" as const, ...inputProps };
+  const spinner = <KjunSpinnerGlyph size={tokens.input[size].iconSize} />;
   if (!loadOptions)
     return (
       <KjunInput
@@ -77,9 +81,11 @@ export const KjunSearchInput = forwardRef(function KjunSearchInput<T extends Sel
         ref={ref}
         error={error}
         value={query}
-        prefixIcon="search"
+        prefixIcon={searchIcon ? "search" : undefined}
         // The spinner takes the search icon's place, so the text inset does not move while results load.
-        prefix={loading ? <KjunSpinnerGlyph size={tokens.input[size].iconSize} /> : undefined}
+        // Without the icon it sits at the end instead, where it does not push the text either.
+        prefix={loading && searchIcon ? spinner : undefined}
+        suffix={loading && !searchIcon ? spinner : undefined}
         size={size}
         placeholder={placeholder}
         ariaLabel={ariaLabel || placeholder}
@@ -102,6 +108,7 @@ export const KjunSearchInput = forwardRef(function KjunSearchInput<T extends Sel
       ariaLabel={ariaLabel}
       disabled={disabled}
       clearable={clearable}
+      searchIcon={searchIcon}
       open={open && query.length >= minChars}
       onOpenChange={setOpen}
       options={options}

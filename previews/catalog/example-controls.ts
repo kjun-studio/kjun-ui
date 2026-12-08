@@ -224,6 +224,7 @@ export function renderControlExample(name: string, tools: ExampleTools): any {
         onValueChange: change("search"),
         loadOptions: searchLoader(settings.response),
         clearable: settings.clearable,
+        searchIcon: settings.searchIcon,
         size: settings.size,
         debounce: settings.debounce,
         error,

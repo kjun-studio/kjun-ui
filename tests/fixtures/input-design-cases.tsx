@@ -16,7 +16,7 @@ export function InputDesignCases({ K, Affix = 'span', native = false }: { K: any
   const [quantity, setQuantity] = useState(5);
   const [time, setTime] = useState('09:30');
   const [note, setNote] = useState(''), [sent, setSent] = useState('');
-  const [extras, setExtras] = useState({ searchLoading: false });
+  const [extras, setExtras] = useState({ searchLoading: false, searchIcon: true });
   useLayoutEffect(() => { Object.assign(window, { configureInputDesign: (next: object) => setConfig(old => ({ ...old, ...next })),
     configureInputExtras: (next: object) => setExtras(old => ({ ...old, ...next })) }); }, []);
   const recordChange = (next: string) => { setChanges(count => count + 1); setValue(next); };
@@ -38,7 +38,7 @@ export function InputDesignCases({ K, Affix = 'span', native = false }: { K: any
       <output data-testid="sent" style={{ display: "none" }}>{sent}</output></div>
     <div data-testid="select"><K.KjunSelect {...config} value={selected} options={designOptions} onValueChange={setSelected} clearable ariaLabel="공개 범위" /></div>
     <div data-testid="combo"><K.KjunCombobox {...config} value={selected} options={designOptions} onValueChange={setSelected} clearable ariaLabel="범위 검색" /></div>
-    <div data-testid="search"><K.KjunSearchInput {...config} value="" onValueChange={() => {}} loadOptions={async () => designOptions} ariaLabel="자산 검색" /></div>
+    <div data-testid="search"><K.KjunSearchInput {...config} value="" onValueChange={() => {}} loadOptions={async () => designOptions} searchIcon={extras.searchIcon} ariaLabel="자산 검색" /></div>
     <div data-testid="date"><K.KjunDatePicker {...config} value="2026-09-20" onValueChange={() => {}} ariaLabel="시작일" /></div>
     <div data-testid="quantity"><K.KjunQuantityStepper {...config} value={quantity} onValueChange={setQuantity} min={1} max={20} ariaLabel="수량" /></div>
     <div data-testid="time"><K.KjunTimePicker {...config} value={time} onValueChange={setTime} ariaLabel="알림 시각" /></div>
@@ -48,7 +48,7 @@ export function InputDesignCases({ K, Affix = 'span', native = false }: { K: any
     <div data-testid="password"><K.KjunInput value="kjun2026!" {...(native ? { onChangeText: () => {}, secureTextEntry: true } : { onValueChange: () => {}, type: 'password' })}
       revealable size={config.size} disabled={config.disabled} ariaLabel="비밀번호" /></div>
     <div data-testid="counted"><K.KjunInput {...text} maxLength={10} showCount clearable ariaLabel="짧은 이름" /></div>
-    <div data-testid="search-plain"><K.KjunSearchInput value="삼성" onValueChange={() => {}} loading={extras.searchLoading} size={config.size} ariaLabel="종목 검색"
+    <div data-testid="search-plain"><K.KjunSearchInput value="삼성" onValueChange={() => {}} loading={extras.searchLoading} searchIcon={extras.searchIcon} size={config.size} ariaLabel="종목 검색"
       {...(native ? { nativeID: 'plain-search' } : { id: 'plain-search' })} /></div>
     <output data-testid="value">{value}</output>
     <output data-testid="changes">{changes}</output>

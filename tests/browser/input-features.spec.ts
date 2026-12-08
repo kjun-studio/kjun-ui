@@ -57,4 +57,25 @@ for (const platform of ['react', 'vue3', 'native']) {
     await extras(page, { searchLoading: false });
     await expect(input).not.toHaveAttribute('aria-busy', 'true');
   });
+
+  test(`${platform}: SearchInput without its icon starts text at the field inset and loads at the end`, async ({ page }) => {
+    await openFixture(page, platform, '', 'input-design');
+    const scope = page.getByTestId('search-plain'), input = scope.locator('input'), icons = scope.locator('svg');
+    const withIcon = await insetLeft(page, 'search-plain'), suggestInset = await insetLeft(page, 'search'), count = await icons.count();
+    await extras(page, { searchIcon: false });
+    await expect(icons).toHaveCount(count - 1);
+    const inset = await insetLeft(page, 'search-plain'), wide = await width(page, 'search-plain');
+    expect(parseFloat(inset)).toBeLessThan(parseFloat(withIcon));
+    // The autocomplete field drops the same icon.
+    expect(parseFloat(await insetLeft(page, 'search'))).toBeLessThan(parseFloat(suggestInset));
+    await extras(page, { searchLoading: true });
+    await expect(input).toHaveAttribute('aria-busy', 'true');
+    await expect(icons).toHaveCount(count);
+    if (platform !== 'native') await expect(scope.locator('.kjun-spinner-glyph')).toHaveCount(1);
+    // Every glyph sits in the field's end half; the text keeps its start and the field its width.
+    const box = (await input.boundingBox())!;
+    for (const glyph of await icons.all()) expect((await glyph.boundingBox())!.x).toBeGreaterThan(box.x + box.width / 2);
+    expect(await insetLeft(page, 'search-plain')).toBe(inset);
+    expect(await width(page, 'search-plain')).toBe(wide);
+  });
 }

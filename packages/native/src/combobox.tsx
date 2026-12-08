@@ -101,6 +101,8 @@ export interface SearchFieldProps<T extends SelectOption> {
   disabled?: boolean;
   error?: boolean;
   clearable?: boolean;
+  /** Leading search icon; false leaves the text at the field's own inset. */
+  searchIcon?: boolean;
   open: boolean;
   onOpenChange: (v: boolean) => void;
   options: T[];
@@ -133,6 +135,7 @@ export function SearchField<T extends SelectOption>({
   disabled,
   error,
   clearable,
+  searchIcon = true,
   open,
   onOpenChange,
   options,
@@ -166,7 +169,7 @@ export function SearchField<T extends SelectOption>({
     ariaLabel: ariaLabel || placeholder,
     disabled,
     clearable,
-    prefixIcon: "search",
+    prefixIcon: searchIcon ? "search" : undefined,
     onChangeText: onValueChange,
     onClear: () => {
       clearing.current = true;

@@ -23,6 +23,8 @@ export const SearchField = defineComponent({
     disabled: { type: Boolean, default: false },
     error: { type: Boolean, default: false },
     clearable: { type: Boolean, default: false },
+    /** Leading search icon; false leaves the text at the field's own inset. */
+    searchIcon: { type: Boolean, default: true },
     open: { type: Boolean, required: true },
     options: { type: Array as PropType<SelectOption[]>, required: true },
     labelKey: { type: String, required: true },
@@ -99,7 +101,7 @@ export const SearchField = defineComponent({
       return (
         <>
           <KjunInput ref={field} error={props.error} modelValue={props.value} size={props.size}
-            ariaLabel={props.ariaLabel || props.placeholder} disabled={props.disabled} clearable={props.clearable} prefixIcon="search"
+            ariaLabel={props.ariaLabel || props.placeholder} disabled={props.disabled} clearable={props.clearable} prefixIcon={props.searchIcon ? "search" : undefined}
             {...mergeProps(attrs, {
               placeholder: props.placeholder, role: "combobox", "aria-autocomplete": "list", "aria-expanded": String(shown),
               "aria-controls": props.open ? id : undefined,

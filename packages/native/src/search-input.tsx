@@ -16,6 +16,8 @@ export interface KjunSearchInputProps<T extends SelectOption = SelectOption> ext
   ariaLabel?: string;
   error?: boolean;
   clearable?: boolean;
+  /** The leading search icon. False drops it; a plain-mode loading spinner then sits at the end of the field. */
+  searchIcon?: boolean;
   size?: InputSize;
   /** Plain mode: the search icon turns into a spinner while results load elsewhere on the screen (a table, a grid). */
   loading?: boolean;
@@ -37,6 +39,7 @@ export const KjunSearchInput = forwardRef(function KjunSearchInput<T extends Sel
   disabled = false,
   error = false,
   clearable = true,
+  searchIcon = true,
   debounce = 0,
   size = "md",
   loading = false,
@@ -72,6 +75,7 @@ export const KjunSearchInput = forwardRef(function KjunSearchInput<T extends Sel
   };
   // The keyboard's return key reads as search.
   const input = { enterKeyHint: "search" as const, ...inputProps };
+  const spinner = <KjunSpinnerGlyph size={tokens.input[size].iconSize} color={disabled ? colors.textDisabled : colors.textTertiary} />;
   if (!loadOptions)
     return (
       <KjunInput
@@ -79,9 +83,11 @@ export const KjunSearchInput = forwardRef(function KjunSearchInput<T extends Sel
         ref={ref}
         error={error}
         value={query}
-        prefixIcon="search"
+        prefixIcon={searchIcon ? "search" : undefined}
         // The spinner takes the search icon's place, so the text inset does not move while results load.
-        prefix={loading ? <KjunSpinnerGlyph size={tokens.input[size].iconSize} color={disabled ? colors.textDisabled : colors.textTertiary} /> : undefined}
+        // Without the icon it sits at the end instead, where it does not push the text either.
+        prefix={loading && searchIcon ? spinner : undefined}
+        suffix={loading && !searchIcon ? spinner : undefined}
         aria-busy={loading || undefined}
         size={size}
         placeholder={placeholder}
@@ -104,6 +110,7 @@ export const KjunSearchInput = forwardRef(function KjunSearchInput<T extends Sel
       ariaLabel={ariaLabel}
       disabled={disabled}
       clearable={clearable}
+      searchIcon={searchIcon}
       open={open}
       onOpenChange={setOpen}
       options={options}

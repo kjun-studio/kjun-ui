@@ -29,7 +29,7 @@ export function generate(input: UsageInput) {
 }`);
   return b.finish(b.node(b.native ? 'View' : 'div', { style: { width: b.native ? 360 : '360px', maxWidth: '100%' } }, b.node('KjunFormGroup', { label: '자산 검색', hint: '이름이나 종목 코드를 입력하세요.' }, b.node('KjunSearchInput', {
     value: b.state('search', ''), onValueChange: b.update('search'), loadOptions,
-    ...b.props('clearable', 'size', 'debounce', 'error', 'minChars', 'disabled'),
+    ...b.props('clearable', 'searchIcon', 'size', 'debounce', 'error', 'minChars', 'disabled'),
     labelField: 'name', ariaLabel: '자산 검색', placeholder: '한국어 또는 AAA 검색',
     onSelect: b.handler('selectAsset', 'row', b.result('row.name')),
     onSearchError: b.handler('searchError', '', b.result('"검색 오류"')),

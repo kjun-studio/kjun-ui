@@ -15,6 +15,8 @@ const kjunSearchInputProps = {
   disabled: { type: Boolean, default: false },
   error: { type: Boolean, default: false },
   clearable: { type: Boolean, default: true },
+  /** The leading search icon. False drops it; a plain-mode loading spinner then sits at the end of the field. */
+  searchIcon: { type: Boolean, default: true },
   debounce: { type: Number, default: 0 },
   size: { type: String as PropType<InputSize>, default: "md" },
   /** Plain mode: the search icon turns into a spinner while results load elsewhere on the page (a table, a grid). */
@@ -50,7 +52,7 @@ const KjunSearchInputComponent = defineComponent({
     const update = (value: string) => { open.value = true; model.update(value); };
     const clear = () => { open.value = false; model.clear(); emit("clear"); };
     return () => !props.loadOptions ? (
-      <KjunInput ref={target} error={props.error} modelValue={model.query.value} prefixIcon="search" size={props.size}
+      <KjunInput ref={target} error={props.error} modelValue={model.query.value} prefixIcon={props.searchIcon ? "search" : undefined} size={props.size}
         ariaLabel={props.ariaLabel || (props.placeholder ?? m.value.search)} disabled={props.disabled} clearable={props.clearable}
         {...{
           // Phone keyboards show a search key in place of return.
@@ -59,12 +61,13 @@ const KjunSearchInputComponent = defineComponent({
         }}>
         {props.loading ? {
           // The spinner takes the search icon's place, so the text inset does not move while results load.
-          prefix: () => spinnerGlyph({ size: tokens.input[props.size].iconSize }),
+          // Without the icon it sits at the end instead, where it does not push the text either.
+          [props.searchIcon ? "prefix" : "suffix"]: () => spinnerGlyph({ size: tokens.input[props.size].iconSize }),
         } : {}}
       </KjunInput>
     ) : (
       <SearchField ref={target} error={props.error} value={model.query.value} size={props.size} placeholder={(props.placeholder ?? m.value.search)} ariaLabel={props.ariaLabel}
-        disabled={props.disabled} clearable={props.clearable} open={open.value && model.query.value.length >= props.minChars}
+        disabled={props.disabled} clearable={props.clearable} searchIcon={props.searchIcon} open={open.value && model.query.value.length >= props.minChars}
         onOpenChange={value => { open.value = value; }} options={model.options.value} labelKey={props.labelField} itemKey={props.itemKey}
         emptyText={(props.emptyText ?? m.value.noResults)} loading={model.loading.value} failed={model.failed.value} errorText={(props.errorText ?? m.value.searchFailed)} renderOption={slots.option}
         onValueChange={update} onSelect={option => { model.select(optionLabel(option, props.labelField)); emit("select", option); open.value = false; }}
