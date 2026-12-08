@@ -1,4 +1,4 @@
-import { UsageBuilder, type UsageInput } from './builder';
+import { UsageBuilder, expr, type UsageInput } from './builder';
 import { defaultRows } from '../../previews/catalog/example-tools';
 
 export function generate(input: UsageInput) {
@@ -36,11 +36,20 @@ export function generate(input: UsageInput) {
       ? { ...row, name: row.name + " · 긴 한국어 이름과 추가 설명을 함께 표시합니다" }
       : row);
 }`);
+  // 결과 끝에 종목 코드를 두어, 코드로 찾은 결과도 왜 나왔는지 보이게 한다.
+  b.use('KjunInline'); b.use('KjunText');
+  const variant = b.native ? 'body' : 'inherit', mark = (text: string) => s.highlightMatch ? `highlight(${text})` : text;
+  // Vue renders highlight's VNodes through a component; plain text stays an interpolation.
+  const vueMark = (text: string) => s.highlightMatch ? `<component :is="() => highlight(${text})" />` : `{{ ${text} }}`;
+  const row = (name: string, symbol: string) => b.vue
+    ? `<KjunInline justify="between" :wrap="false" gap="sm" style="flex: 1; min-width: 0">\n  <KjunText variant="inherit" :max-lines="1">${vueMark(name)}</KjunText>\n  <KjunText variant="inherit" tone="tertiary" numeric>${vueMark(symbol)}</KjunText>\n</KjunInline>`
+    : `<KjunInline justify="between" wrap={false} gap="sm" style={{ flex: 1, minWidth: 0 }}>\n  <KjunText variant="${variant}" maxLines={1}>{${mark(name)}}</KjunText>\n  <KjunText variant="${variant}" tone="tertiary" numeric>{${mark(symbol)}}</KjunText>\n</KjunInline>`;
   return frame(b.node('KjunSearchInput', {
     ...field, loadOptions,
     ...b.props('clearable', 'searchIcon', 'size', 'highlightMatch', 'error', 'minChars', 'disabled'),
     labelField: 'name',
+    renderOption: b.vue ? undefined : expr(`(row, { highlight }) => (\n${row('row.name', 'row.symbol').replace(/^/gm, '  ')}\n)`),
     onSelect: b.handler('selectAsset', 'row', b.result('row.name')),
     onSearchError: b.handler('searchError', '', b.result('"검색 오류"')),
-  }));
+  }, '', b.vue ? { option: row('option.name', 'option.symbol') } : {}));
 }

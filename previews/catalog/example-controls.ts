@@ -238,6 +238,13 @@ export function renderControlExample(name: string, tools: ExampleTools): any {
           labelField: "name",
           minChars: settings.minChars,
           highlightMatch: settings.highlightMatch,
+          // The code a query can match sits at the row's end, so a result found by "AAA" shows why it matched.
+          renderOption: (r: any, { highlight }: { highlight: (text: string) => unknown }) =>
+            h("KjunInline", { justify: "between", wrap: false, gap: "sm", style: { flex: 1, minWidth: 0 } }, [
+              h("KjunText", { variant: platform === "native" ? "body" : "inherit", maxLines: 1 }, settings.highlightMatch ? highlight(r.name) : r.name),
+              h("KjunText", { variant: platform === "native" ? "body" : "inherit", tone: "tertiary", numeric: true },
+                settings.highlightMatch ? highlight(r.symbol) : r.symbol),
+            ]),
           onSelect: (r: any) => message(r.name),
           onSearchError: () => message("검색 오류"),
         }),

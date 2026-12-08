@@ -8,8 +8,9 @@ const unitless = new Set(["lineHeight", "flex", "flexGrow", "flexShrink", "opaci
 const css = style => style && Object.fromEntries(Object.entries(style).map(([key, value]) => [key, typeof value === "number" && !unitless.has(key) ? value + "px" : value]));
 const list = children => Array.isArray(children) ? children : children == null ? [] : [children];
 const slotNames = { errorContent: "error", emptyContent: "empty", loadingContent: "loading", "selection-toolbar": "selectionToolbar" };
-const renderSlots = { renderCell: fn => ({ value, column, row, index }) => fn(value, column, row, index), renderExpand: fn => ({ row, index }) => fn(row, index), renderSelectionToolbar: fn => ({ selected }) => fn(selected) };
-const renderSlotNames = { renderCell: "cell", renderExpand: "expand", renderSelectionToolbar: "selectionToolbar" };
+const renderSlots = { renderCell: fn => ({ value, column, row, index }) => fn(value, column, row, index), renderExpand: fn => ({ row, index }) => fn(row, index), renderSelectionToolbar: fn => ({ selected }) => fn(selected),
+  renderOption: fn => ({ option, highlight }) => fn(option, { highlight }) };
+const renderSlotNames = { renderCell: "cell", renderExpand: "expand", renderSelectionToolbar: "selectionToolbar", renderOption: "option" };
 function vueProps(name, props) {
   const component = K[name], declared = component?.props || {}, mapped = {}, slots = {};
   for (const [key, value] of Object.entries(props)) {

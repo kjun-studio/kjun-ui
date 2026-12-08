@@ -117,6 +117,7 @@ export function FloatingPanel({
   popoverWidth = tokens.extensions.popover.width,
   tooltipMaxWidth = tokens.extensions.tooltip.maxWidth,
   nonModal = false,
+  anchorOverlay,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
@@ -146,6 +147,9 @@ export function FloatingPanel({
   popoverWidth?: number;
   /** Popover modal={false}: screen readers are not confined to the panel. */
   nonModal?: boolean;
+  /** Drawn in the panel's window exactly over the trigger, so a field keeps taking input in its own place
+   * (SearchInput, Combobox) while the panel holds only the results. */
+  anchorOverlay?: ReactNode;
 }) {
   const m = useKjunMessages();
   ariaLabel ??= m.select;
@@ -318,6 +322,11 @@ export function FloatingPanel({
           style={{ position: "absolute", inset: 0 }}
           onPress={() => { if (open) onOpenChange(false); }}
         />
+        {anchorOverlay != null && (
+          // Mounted with the window, as the panel's own content is, so its autofocus runs before the window settles;
+          // it shows once the trigger is measured.
+          <View style={{ position: "absolute", top: anchor.y, left: anchor.x, width: anchor.width, opacity: anchored ? 1 : 0 }}>{anchorOverlay}</View>
+        )}
         <Animated.View
           ref={panelRef}
           onLayout={contentSizedMenu || tooltip ? ({ nativeEvent: { layout } }) => {
@@ -328,7 +337,8 @@ export function FloatingPanel({
          
           accessibilityElementsHidden={!open || !anchored || !sized}
           {...(!open || !anchored || !sized ? { inert: true } : {})}
-          accessibilityViewIsModal={!nonModal}
+          // The overlaid field shares the panel's window; marking only the panel modal would hide it from VoiceOver.
+          accessibilityViewIsModal={!nonModal && anchorOverlay == null}
           accessibilityLabel={ariaLabel}
           style={{ pointerEvents: open && anchored && sized ? "auto" : "none",
             opacity: anchored && sized ? motion.opacity : 0,

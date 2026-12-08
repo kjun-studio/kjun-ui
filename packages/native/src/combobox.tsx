@@ -6,7 +6,6 @@ import { useId,useRef,type ReactNode,type Ref } from "react";
 import { Platform, View } from "react-native";
 import { KjunSpinner } from "./display";
 import { KjunInput,FieldContext,type KjunInputProps } from "./input";
-import { QuietFocusContext } from "./field-surface";
 import type { KjunTextInputHandle } from "./handles";
 import { KText } from "./internal";
 import { FloatingPanel } from "./layers";
@@ -199,19 +198,15 @@ export function SearchField<T extends SelectOption>({
         placement="bottom-start"
         matchTriggerWidth
         ariaLabel={ariaLabel || placeholder}
+        // The search keeps its place on the page: the panel's window draws a focused copy of the field over it
+        // (a native modal window takes the keyboard), and the panel below holds only the results, as on the web.
+        anchorOverlay={
+          <FieldContext.Provider value={null}>
+            <KjunInput {...inputProps} style={own?.style} containerStyle={own?.containerStyle} nativeID={searchId} autoFocus aria-expanded />
+          </FieldContext.Provider>
+        }
       >
         <FieldContext.Provider value={null}>
-        <View
-          style={{
-            padding: tokens.dimension.value8,
-            borderBottomWidth: tokens.border.defaultWidth,
-            borderBottomColor: colors.border,
-          }}
-        >
-          <QuietFocusContext.Provider value>
-            <KjunInput {...inputProps} nativeID={searchId} autoFocus />
-          </QuietFocusContext.Provider>
-        </View>
         {loading ? (
           // Centered like the Select loading row on every platform.
           <View style={{ padding: tokens.dimension.value12, alignItems: "center" }}>

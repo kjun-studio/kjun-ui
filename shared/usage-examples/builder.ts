@@ -136,7 +136,7 @@ export class UsageBuilder {
     }
     for (const [slot, content] of Object.entries(slots)) {
       // Vue 3 keeps slot names as written: KJUN slots are camelCase, column slots are cell-<key>.
-      if (this.vue) children += `\n<template #${slot}${slot === 'expand' || slot.startsWith('cell-') ? '="{ row }"' : ''}>\n${indent(content)}\n</template>`;
+      if (this.vue) children += `\n<template #${slot}${slot === 'expand' || slot.startsWith('cell-') ? '="{ row }"' : slot === 'option' ? '="{ option, highlight }"' : ''}>\n${indent(content)}\n</template>`;
       else if (slot !== 'expand') attributes.push(`${slot}={<>\n${indent(content)}\n</>}`);
     }
     const attributesText = attributes.length ? (attributes.join(' ').length < 100 ? ' ' + attributes.join(' ') : '\n' + indent(attributes.join('\n'))) : '';
