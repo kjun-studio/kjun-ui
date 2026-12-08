@@ -21139,11 +21139,11 @@
       "name": "@kjun-ui/native",
       "version": "0.25.0",
       "file": "kjun-ui-native-0.25.0.tgz",
-      "bytes": 1389245,
-      "integrity": "sha512-rIbip8qCJJmDnY0z9v+r9zUKFJT9Vw/VLjxI/zHKj4tKlZOsg5LrW+iborPwxRVWcV2n/3qmElleG3max7/OBw=="
+      "bytes": 1389755,
+      "integrity": "sha512-1Yu4BItP4eGntD2UOJj/ZXaPfmtZrIZDb/ajnv2Kp0Ai5eAW2cM1A6IyXwD6zKd32V+wWh5YeWE8EuwjdGsInQ=="
     }
   ],
-  "definitionHash": "sha256-0823fb6ed6427cff3c40dd61e35fc031f66f8510e3fa3d30f9f875b3862a1b93",
+  "definitionHash": "sha256-4330c5581ab9d38b9814fff554fb97eed06a4dcd8ab22fba9c2af5ad3cfe7225",
   "runs": [
     {
       "schemaVersion": 1,
