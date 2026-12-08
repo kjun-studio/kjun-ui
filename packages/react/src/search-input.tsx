@@ -1,9 +1,10 @@
 import { useKjunMessages } from "../../../shared/package-runtime/messages-context";
 import { tokens, type InputSize } from "@kjun-ui/tokens";
-import { forwardRef, useState, type ForwardedRef, type ReactElement, type ReactNode, type RefAttributes } from "react";
+import { forwardRef, useState, type ForwardedRef, type KeyboardEvent, type ReactElement, type ReactNode, type RefAttributes } from "react";
 import { useSearchInputModel, type SearchInputModelProps } from "../../../shared/package-runtime/search-input";
 import { SearchField, type SearchFieldInputProps } from "./combobox";
 import { KjunSpinnerGlyph } from "./spinner-glyph";
+import { searchMatchNode } from "./search-match";
 import { KjunInput } from "./input";
 import { SelectOption,optionLabel } from "./select-options";
 export interface KjunSearchInputProps<T extends SelectOption = SelectOption> extends SearchInputModelProps<T>,
@@ -24,9 +25,13 @@ export interface KjunSearchInputProps<T extends SelectOption = SelectOption> ext
   emptyText?: string;
   /** Shown when loadOptions rejects, instead of the empty text. */
   errorText?: string;
-  renderOption?: (option: T) => ReactNode;
+  /** Marks the query's first match in each result label. */
+  highlightMatch?: boolean;
+  /** highlight(text) marks the query in any text the option shows. */
+  renderOption?: (option: T, context: { highlight: (text: string) => ReactNode }) => ReactNode;
   onSelect?: (option: T) => void;
-  onEnter?: () => void;
+  /** Enter without a chosen result; gets the typed query, sent to onValueChange first even inside a debounce. */
+  onEnter?: (query: string) => void;
   onClear?: () => void;
 }
 // forwardRef drops type parameters; the cast keeps KjunSearchInput generic over its option type.
@@ -47,6 +52,7 @@ export const KjunSearchInput = forwardRef(function KjunSearchInput<T extends Sel
   minChars = 2,
   emptyText,
   errorText,
+  highlightMatch = false,
   renderOption,
   onValueChange,
   onSelect,
@@ -73,6 +79,18 @@ export const KjunSearchInput = forwardRef(function KjunSearchInput<T extends Sel
   };
   // Phone keyboards show a search key in place of return.
   const input = { enterKeyHint: "search" as const, ...inputProps };
+  const enter = () => {
+    model.flush();
+    onEnter?.(query);
+  };
+  // Escape empties a plain field, as a browser search field does; an empty one lets Escape reach a dialog.
+  const escape = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== "Escape" || event.nativeEvent.isComposing || !query || !clearable || disabled || inputProps.readOnly) return;
+    event.preventDefault();
+    event.stopPropagation();
+    model.reset();
+    onClear?.();
+  };
   const spinner = <KjunSpinnerGlyph size={tokens.input[size].iconSize} />;
   if (!loadOptions)
     return (
@@ -94,7 +112,8 @@ export const KjunSearchInput = forwardRef(function KjunSearchInput<T extends Sel
         clearable={clearable}
         onValueChange={update}
         onClear={clear}
-        onEnter={onEnter}
+        onEnter={enter}
+        onKeyDown={escape}
       />
     );
   return (
@@ -118,7 +137,8 @@ export const KjunSearchInput = forwardRef(function KjunSearchInput<T extends Sel
       loading={searching}
       failed={failed}
       errorText={errorText}
-      renderOption={renderOption}
+      match={highlightMatch ? query : undefined}
+      renderOption={renderOption && ((o) => renderOption(o, { highlight: (text) => searchMatchNode(text, query) }))}
       onValueChange={update}
       onSelect={(o) => {
         model.select(optionLabel(o, labelField));
@@ -126,7 +146,11 @@ export const KjunSearchInput = forwardRef(function KjunSearchInput<T extends Sel
         setOpen(false);
       }}
       onClear={clear}
-      onEnter={onEnter}
+      onEnter={() => {
+        // A search started with Enter shows its results elsewhere; the suggestions step aside.
+        setOpen(false);
+        onEnter?.(query);
+      }}
     />
   );
 }) as <T extends SelectOption = SelectOption>(

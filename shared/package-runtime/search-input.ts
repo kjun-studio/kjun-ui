@@ -27,24 +27,39 @@ export function useSearchInputModel<T>({
   notify.current = onSearchError;
   load.current = loadOptions;
   const remote = !!loadOptions;
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined),
+    // The draft a debounced plain input still owes its owner; null when nothing waits.
+    pending = useRef<string | null>(null),
+    // The last answered query: reopening the panel on it shows its results without asking again.
+    answered = useRef<{ query: string; options: T[] } | null>(null);
   const notifyValue = useRef(onValueChange);
   notifyValue.current = onValueChange;
+  const cancel = () => {
+    clearTimeout(timer.current);
+    pending.current = null;
+  };
   // An external value or input mode change supersedes a pending draft notification.
   useLayoutEffect(() => {
-    clearTimeout(timer.current);
+    cancel();
     setQuery(value);
   }, [value]);
   useLayoutEffect(() => {
-    clearTimeout(timer.current);
-    return () => clearTimeout(timer.current);
+    cancel();
+    return cancel;
   }, [disabled, debounce, !!loadOptions]);
   useEffect(() => {
     const current = ++version.current,
       abort = new AbortController();
     setFailed(false);
     if (!remote || !open || disabled || query.length < minChars) {
+      // Results a query can no longer have (too short, plain mode) are asked for again once it qualifies.
+      if (!remote || query.length < minChars) answered.current = null;
       setOptions([]);
+      setLoading(false);
+      return;
+    }
+    if (answered.current?.query === query) {
+      setOptions(answered.current.options);
       setLoading(false);
       return;
     }
@@ -53,8 +68,10 @@ export function useSearchInputModel<T>({
     const timer = setTimeout(async () => {
       try {
         const result = await load.current!(query, { signal: abort.signal });
-        if (current === version.current && !abort.signal.aborted)
+        if (current === version.current && !abort.signal.aborted) {
+          answered.current = { query, options: result };
           setOptions(result);
+        }
       } catch (error) {
         if (current === version.current && !abort.signal.aborted) {
           setOptions([]);
@@ -74,21 +91,37 @@ export function useSearchInputModel<T>({
   }, [query, remote, minChars, open, disabled]);
   const update = (v: string) => {
     setQuery(v);
-    clearTimeout(timer.current);
-    if (!loadOptions && debounce > 0)
-      timer.current = setTimeout(() => notifyValue.current?.(v), debounce);
-    else onValueChange?.(v);
+    cancel();
+    if (!loadOptions && debounce > 0) {
+      pending.current = v;
+      timer.current = setTimeout(() => {
+        pending.current = null;
+        notifyValue.current?.(v);
+      }, debounce);
+    } else onValueChange?.(v);
   };
   const clear = () => {
-    clearTimeout(timer.current);
+    cancel();
     setQuery("");
     // KjunInput already emits the empty value. Flush only a deferred plain input.
     if (!loadOptions && debounce > 0) onValueChange?.("");
   };
   return {
     query, options, loading, failed, update, clear,
+    /** Sends a debounced draft now, so a search started with Enter reads the typed text. */
+    flush: () => {
+      const draft = pending.current;
+      cancel();
+      if (draft !== null) onValueChange?.(draft);
+    },
+    /** Empties the field and tells the owner at once (Escape in a plain field). */
+    reset: () => {
+      cancel();
+      setQuery("");
+      onValueChange?.("");
+    },
     select: (label: string) => {
-      clearTimeout(timer.current);
+      cancel();
       setQuery(label);
       onValueChange?.(label);
     },

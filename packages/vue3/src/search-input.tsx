@@ -7,6 +7,7 @@ import { SearchField } from "./combobox";
 import { KjunInput } from "./input";
 import { useSearchInputModel } from "./runtime/selection";
 import { spinnerGlyph } from "./spinner-glyph";
+import { searchMatchNode } from "./search-match";
 
 const kjunSearchInputProps = {
   modelValue: { type: String, default: "" },
@@ -28,19 +29,22 @@ const kjunSearchInputProps = {
   emptyText: { type: String, default: undefined },
   /** Shown when loadOptions rejects, instead of the empty text. */
   errorText: { type: String, default: undefined },
+  /** Marks the query's first match in each result label. */
+  highlightMatch: { type: Boolean, default: false },
 } as const;
 export type KjunSearchInputProps = ExtractPublicPropTypes<typeof kjunSearchInputProps>;
-/** v-model; with loadOptions it suggests results. Slot option({ option }); events select, enter, clear, search-error.
+/** v-model; with loadOptions it suggests results. Slot option({ option, highlight }) — highlight(text) marks the query;
+ * events select, enter(query) (Enter without a chosen result, after any debounced update), clear, search-error.
  * Other attributes (id, name, class, autofocus, focus listeners) reach the <input>; the template ref has focus() and el. */
 const KjunSearchInputComponent = defineComponent({
   name: "KjunSearchInput",
   props: kjunSearchInputProps,
   emits: {
-    "update:modelValue": (_value: string) => true, select: (_option: SelectOption) => true, enter: () => true,
+    "update:modelValue": (_value: string) => true, select: (_option: SelectOption) => true, enter: (_query: string) => true,
     clear: () => true, "search-error": (_error: unknown) => true,
   },
-  slots: Object as SlotsType<{ option?: (scope: { option: SelectOption }) => VNodeChild }>,
-  setup(props, { slots, emit, expose }) {
+  slots: Object as SlotsType<{ option?: (scope: { option: SelectOption; highlight: (text: string) => VNodeChild }) => VNodeChild }>,
+  setup(props, { slots, emit, expose, attrs }) {
     const m = useKjunMessages();
     const open = ref(false);
     const target = ref<{ focus(): void; el: HTMLInputElement | null } | null>(null);
@@ -51,13 +55,25 @@ const KjunSearchInputComponent = defineComponent({
     });
     const update = (value: string) => { open.value = true; model.update(value); };
     const clear = () => { open.value = false; model.clear(); emit("clear"); };
+    const enter = () => { model.flush(); emit("enter", model.query.value); };
+    // Escape empties a plain field, as a browser search field does; an empty one lets Escape reach a dialog.
+    const escape = (event: KeyboardEvent) => {
+      const flag = attrs.readOnly ?? attrs["read-only"] ?? attrs.readonly, readOnly = flag !== undefined && flag !== false;
+      if (event.key !== "Escape" || event.isComposing || !model.query.value || !props.clearable || props.disabled || readOnly) return;
+      event.preventDefault();
+      event.stopPropagation();
+      model.reset();
+      emit("clear");
+    };
+    const option = slots.option && ((scope: { option: SelectOption }) =>
+      slots.option!({ option: scope.option, highlight: text => searchMatchNode(text, model.query.value) }));
     return () => !props.loadOptions ? (
       <KjunInput ref={target} error={props.error} modelValue={model.query.value} prefixIcon={props.searchIcon ? "search" : undefined} size={props.size}
         ariaLabel={props.ariaLabel || (props.placeholder ?? m.value.search)} disabled={props.disabled} clearable={props.clearable}
         {...{
           // Phone keyboards show a search key in place of return.
           enterkeyhint: "search", "aria-busy": props.loading || undefined,
-          placeholder: (props.placeholder ?? m.value.search), "onUpdate:modelValue": update, onClear: clear, onEnter: () => emit("enter"),
+          placeholder: (props.placeholder ?? m.value.search), "onUpdate:modelValue": update, onClear: clear, onEnter: enter, onKeydown: escape,
         }}>
         {props.loading ? {
           // The spinner takes the search icon's place, so the text inset does not move while results load.
@@ -69,9 +85,11 @@ const KjunSearchInputComponent = defineComponent({
       <SearchField ref={target} error={props.error} value={model.query.value} size={props.size} placeholder={(props.placeholder ?? m.value.search)} ariaLabel={props.ariaLabel}
         disabled={props.disabled} clearable={props.clearable} searchIcon={props.searchIcon} open={open.value && model.query.value.length >= props.minChars}
         onOpenChange={value => { open.value = value; }} options={model.options.value} labelKey={props.labelField} itemKey={props.itemKey}
-        emptyText={(props.emptyText ?? m.value.noResults)} loading={model.loading.value} failed={model.failed.value} errorText={(props.errorText ?? m.value.searchFailed)} renderOption={slots.option}
+        emptyText={(props.emptyText ?? m.value.noResults)} loading={model.loading.value} failed={model.failed.value} errorText={(props.errorText ?? m.value.searchFailed)} renderOption={option}
+        match={props.highlightMatch ? model.query.value : undefined}
         onValueChange={update} onSelect={option => { model.select(optionLabel(option, props.labelField)); emit("select", option); open.value = false; }}
-        onClear={clear} onEnter={() => emit("enter")} {...{ enterkeyhint: "search" }} />
+        // A search started with Enter shows its results elsewhere; the suggestions step aside.
+        onClear={clear} onEnter={() => { open.value = false; emit("enter", model.query.value); }} {...{ enterkeyhint: "search" }} />
     );
   },
 });

@@ -8,6 +8,7 @@ import { KjunIcon } from "./button";
 import { FloatingPanel, focusReturnProp, readFocusReturn } from "./floating-panel";
 import { KjunInput, useCompositionGuard, useKjunId } from "./input";
 import { usePopupFocusGuard } from "./runtime/layers";
+import { searchMatchNode } from "./search-match";
 import { useComboboxModel } from "./runtime/selection";
 
 /** The shared input + listbox of Combobox and SearchInput (React's SearchField). */
@@ -37,6 +38,8 @@ export const SearchField = defineComponent({
     /** The field's chosen option: checked in the list and highlighted when the list opens. */
     isSelected: { type: Function as PropType<(option: SelectOption) => boolean>, default: undefined },
     renderOption: { type: Function as PropType<(scope: { option: SelectOption; selected: boolean }) => VNodeChild>, default: undefined },
+    /** Marks this query in the default option labels (SearchInput highlightMatch). */
+    match: { type: String, default: undefined },
     onOpenChange: { type: Function as PropType<(open: boolean) => void>, required: true },
     onValueChange: { type: Function as PropType<(value: string) => void>, required: true },
     onSelect: { type: Function as PropType<(option: SelectOption) => void>, required: true },
@@ -131,7 +134,7 @@ export const SearchField = defineComponent({
                         aria-disabled={optionDisabled(option) ? "true" : undefined} class="kjun-option" data-focused={active.value === i || undefined}
                         onMousemove={() => { if (!optionDisabled(option)) highlighted.value = i; }}
                         onClick={() => { if (!optionDisabled(option)) select(option); }}>
-                        {custom?.length ? custom : <span>{optionLabel(option, props.labelKey)}</span>}
+                        {custom?.length ? custom : <span>{props.match === undefined ? optionLabel(option, props.labelKey) : searchMatchNode(optionLabel(option, props.labelKey), props.match)}</span>}
                         {selected && <KjunIcon name="check" size={tokens.extensions.menu.iconSize} />}
                       </div>
                     );

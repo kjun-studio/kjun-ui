@@ -222,19 +222,25 @@ export function renderControlExample(name: string, tools: ExampleTools): any {
       return singleField("자산 검색", "이름이나 종목 코드를 입력하세요.", h(name, {
         value: get("search", ""),
         onValueChange: change("search"),
-        loadOptions: searchLoader(settings.response),
         clearable: settings.clearable,
         searchIcon: settings.searchIcon,
         size: settings.size,
-        debounce: settings.debounce,
         error,
-        labelField: "name",
         ariaLabel: "자산 검색",
         placeholder: "한국어 또는 AAA 검색",
-        minChars: settings.minChars,
         disabled,
-        onSelect: (r: any) => message(r.name),
-        onSearchError: () => message("검색 오류"),
+        ...(settings.mode === "일반 입력" ? {
+          debounce: settings.debounce,
+          loading: settings.loading,
+          onEnter: (query: string) => message(query ? query + " 검색" : "검색어 없음"),
+        } : {
+          loadOptions: searchLoader(settings.response),
+          labelField: "name",
+          minChars: settings.minChars,
+          highlightMatch: settings.highlightMatch,
+          onSelect: (r: any) => message(r.name),
+          onSearchError: () => message("검색 오류"),
+        }),
       }), error ? "검색어를 다시 확인해 주세요." : "");
     case "KjunDatePicker":
       return singleField("시작일", "목록을 사용하기 시작할 날짜를 선택하세요.", h(name, {

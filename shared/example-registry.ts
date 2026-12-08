@@ -91,7 +91,9 @@ assign("ExecutionStatusBadge", [choice("indicator", "점 표시", ["running", "a
 assign("MarketSimpleList MarketTable MarketCards MarketListPanel", [loading, error]);
 controls.KjunMarketTable.push(toggle("flash", "가격 깜빡임"), toggle("wide", "열 여러 개"), toggle("active", "열린 행 표시"), toggle("divider", "행 구분선", true));
 assign("Select", [size, toggle("multiple", "복수 선택"), { ...choice("multipleDisplay", "복수 표시", ["count", "labels"]), when: { multiple: [true] } }, toggle("grouped", "옵션 그룹"), toggle("searchable", "검색", true), toggle("clearable", "지우기", true), disabled, toggle("readOnly", "읽기 전용"), loading, error]);
-assign("SearchInput", [size, number("minChars", "최소 글자 수", 1, 10), number("debounce", "검색 대기 시간(ms)", 0, 2000), toggle("clearable", "지우기", true), toggle("searchIcon", "검색 아이콘", true), disabled, toggle("error", "필드 오류"), choice("response", "검색 응답", ["정상", "빈 결과", "느린 응답", "요청 실패", "긴 결과"])]);
+// 자동 완성은 목록 안에서 결과를 보여 주고, 일반 입력은 값만 알린다(debounce·loading은 일반 입력에만 적용).
+const searchAuto = { mode: ["자동 완성"] }, searchPlain = { mode: ["일반 입력"] };
+assign("SearchInput", [choice("mode", "모드", ["자동 완성", "일반 입력"]), size, { ...number("minChars", "최소 글자 수", 1, 10), when: searchAuto }, { ...toggle("highlightMatch", "일치 부분 강조", true), when: searchAuto }, { ...number("debounce", "값 통지 대기(ms)", 0, 2000), when: searchPlain }, { ...loading, when: searchPlain }, toggle("clearable", "지우기", true), toggle("searchIcon", "검색 아이콘", true), disabled, toggle("error", "필드 오류"), { ...choice("response", "검색 응답", ["정상", "빈 결과", "느린 응답", "요청 실패", "긴 결과"]), when: searchAuto }]);
 assign("FormGroup", [field("label", "라벨", "내용"), field("hint", "도움말", "도움말을 입력에 연결합니다."), toggle("required", "필수 입력", true), field("errorMessage", "오류 메시지", ""), toggle("labelEnd", "라벨 끝 글자 수"), toggle("childDisabled", "입력 필드 비활성")]);
 assign("Table", [toggle("sortable", "정렬 허용", true), toggle("selectable", "행 선택", true), toggle("expandable", "행 확장", true), toggle("searchable", "검색", true), choice("responsive", "모바일 표현", ["card", "list", "compact", "none"]), loading, error]);
 controls.KjunTable.unshift(...tableControls);

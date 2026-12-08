@@ -116,6 +116,8 @@ export interface SearchFieldProps<T extends SelectOption> {
   /** The field's chosen option: checked in the list. */
   isSelected?: (o: T) => boolean;
   renderOption?: (o: T, selected: boolean) => ReactNode;
+  /** Marks this query in the default option labels (SearchInput highlightMatch). */
+  match?: string;
   onValueChange: (v: string) => void;
   onSelect: (o: T) => void;
   onClear?: () => void;
@@ -147,6 +149,7 @@ export function SearchField<T extends SelectOption>({
   errorText = "",
   isSelected,
   renderOption,
+  match,
   onValueChange,
   onSelect,
   onClear,
@@ -234,6 +237,7 @@ export function SearchField<T extends SelectOption>({
                 selected={selected}
                 disabled={optionDisabled(o)}
                 label={optionLabel(o, labelKey)}
+                match={match}
                 onPress={() => {
                   onSelect(o);
                   onOpenChange(false);

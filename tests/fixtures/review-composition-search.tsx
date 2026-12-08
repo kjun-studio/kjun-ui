@@ -33,9 +33,10 @@ export function SearchContracts({ Search }: { Search: ComponentType<any> }) {
     {config.show && <Search value={value} disabled={config.disabled} ariaLabel="Search" itemKey={itemKey} minChars={config.minChars}
       debounce={config.debounce}
       loadOptions={config.async ? loadOptions : undefined}
-      renderOption={(item: typeof records[number]) => <Result name={item.name} />}
+      highlightMatch={params.has('highlight')}
+      renderOption={params.has('highlight') ? undefined : (item: typeof records[number]) => <Result name={item.name} />}
       onValueChange={(next: string) => { if (!params.has('reject')) setValue(next); log(['value', next]); }}
-      onClear={() => log(['clear'])} onSelect={() => log(['select'])} onEnter={() => log(['enter'])} onSearchError={(error: unknown) => log(['error', String(error)])} />}
+      onClear={() => log(['clear'])} onSelect={() => log(['select'])} onEnter={(query: string) => log(['enter', query])} onSearchError={(error: unknown) => log(['error', String(error)])} />}
     <output data-testid="events">{JSON.stringify(events)}</output>
   </>;
 }

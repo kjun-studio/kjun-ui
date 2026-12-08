@@ -67,9 +67,14 @@ export function useSearchInputModel<T>(props: () => SearchInputModelProps<T>, op
   // A failed request is its own state so the panel never reads it as an empty result.
   const failed = ref(false);
   let version = 0, timer: ReturnType<typeof setTimeout> | undefined;
+  // The draft a debounced plain input still owes its owner; null when nothing waits.
+  let pending: string | null = null;
+  // The last answered query: reopening the panel on it shows its results without asking again.
+  let answered: { query: string; options: T[] } | null = null;
+  const stop = () => { clearTimeout(timer); pending = null; };
   // An external value or input mode change supersedes a pending draft notification.
-  watch(() => props().value, value => { clearTimeout(timer); query.value = value; }, { flush: "sync" });
-  watch(() => [props().disabled, props().debounce, !!props().loadOptions], () => clearTimeout(timer), { flush: "sync" });
+  watch(() => props().value, value => { stop(); query.value = value; }, { flush: "sync" });
+  watch(() => [props().disabled, props().debounce, !!props().loadOptions], stop, { flush: "sync" });
   let abort: AbortController | undefined, request: ReturnType<typeof setTimeout> | undefined;
   const cancel = () => { abort?.abort(); clearTimeout(request); version++; };
   // A new loadOptions function on every parent render must not refetch; the latest one answers the next query.
@@ -79,12 +84,17 @@ export function useSearchInputModel<T>(props: () => SearchInputModelProps<T>, op
     abort = controller;
     failed.value = false;
     const { loadOptions, disabled, minChars } = props();
-    if (!loadOptions || !open() || disabled || query.value.length < minChars) { options.value = []; loading.value = false; return; }
+    if (!loadOptions || !open() || disabled || query.value.length < minChars) {
+      // Results a query can no longer have (too short, plain mode) are asked for again once it qualifies.
+      if (!loadOptions || query.value.length < minChars) answered = null;
+      options.value = []; loading.value = false; return;
+    }
+    if (answered?.query === query.value) { options.value = answered.options; loading.value = false; return; }
     loading.value = true; options.value = [];
     request = setTimeout(async () => {
       try {
-        const result = await (props().loadOptions ?? loadOptions)(query.value, { signal: controller.signal });
-        if (current === version && !controller.signal.aborted) options.value = result;
+        const asked = query.value, result = await (props().loadOptions ?? loadOptions)(asked, { signal: controller.signal });
+        if (current === version && !controller.signal.aborted) { answered = { query: asked, options: result }; options.value = result; }
       } catch (error) {
         if (current === version && !controller.signal.aborted) { options.value = []; failed.value = true; events.error(error); }
       } finally {
@@ -92,22 +102,26 @@ export function useSearchInputModel<T>(props: () => SearchInputModelProps<T>, op
       }
     }, searchLoadDelay);
   }, { immediate: true });
-  onBeforeUnmount(() => { cancel(); clearTimeout(timer); });
+  onBeforeUnmount(() => { cancel(); stop(); });
   return {
     query, options, loading, failed,
     update(value: string) {
       query.value = value;
-      clearTimeout(timer);
+      stop();
       const { loadOptions, debounce } = props();
-      if (!loadOptions && debounce > 0) timer = setTimeout(() => events.change(value), debounce);
+      if (!loadOptions && debounce > 0) { pending = value; timer = setTimeout(() => { pending = null; events.change(value); }, debounce); }
       else events.change(value);
     },
     clear() {
-      clearTimeout(timer);
+      stop();
       query.value = "";
       // KjunInput already emits the empty value. Flush only a deferred plain input.
       if (!props().loadOptions && props().debounce > 0) events.change("");
     },
-    select(label: string) { clearTimeout(timer); query.value = label; events.change(label); },
+    /** Sends a debounced draft now, so a search started with Enter reads the typed text. */
+    flush() { const draft = pending; stop(); if (draft !== null) events.change(draft); },
+    /** Empties the field and tells the owner at once (Escape in a plain field). */
+    reset() { stop(); query.value = ""; events.change(""); },
+    select(label: string) { stop(); query.value = label; events.change(label); },
   };
 }

@@ -37,9 +37,9 @@ const search = () => state.config.show && <K.KjunSearchInput modelValue={searchV
   itemKey={state.itemKey} minChars={state.config.minChars} debounce={state.config.debounce}
   loadOptions={state.config.async ? loadOptions : undefined}
   onUpdate:modelValue={(next: string) => { if (!params.has('reject')) searchValue.value = next; log(['value', next]); }}
-  onClear={() => log(['clear'])} onSelect={() => log(['select'])} onEnter={() => log(['enter'])}
-  onSearch-error={(error: unknown) => log(['error', String(error)])}>
-  {{ option: ({ option }: { option: any }) => <Result name={option.name} /> }}
+  onClear={() => log(['clear'])} onSelect={() => log(['select'])} onEnter={(query: string) => log(['enter', query])}
+  onSearch-error={(error: unknown) => log(['error', String(error)])} highlightMatch={params.has('highlight')}>
+  {params.has('highlight') ? {} : { option: ({ option }: { option: any }) => <Result name={option.name} /> }}
 </K.KjunSearchInput>;
 const market = () => ({
   rows: [{ id: 1, name: 'Alpha', current_price: 1 }], primaryLabel: (row: any) => row.name,

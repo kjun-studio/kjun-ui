@@ -491,6 +491,7 @@
       "minChars",
       "emptyText",
       "errorText",
+      "highlightMatch",
       "loading"
     ],
     "react": [
@@ -509,6 +510,7 @@
       "minChars",
       "emptyText",
       "errorText",
+      "highlightMatch",
       "renderOption",
       "onValueChange",
       "onSelect",
@@ -540,6 +542,7 @@
       "minChars",
       "emptyText",
       "errorText",
+      "highlightMatch",
       "renderOption",
       "onValueChange",
       "onSelect",

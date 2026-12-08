@@ -13,6 +13,7 @@ type Ref
 } from "react";
 import { KjunSpinner } from "./display";
 import { KjunIcon } from "./button";
+import { searchMatchNode } from "./search-match";
 import { KjunInput, type KjunInputProps } from "./input";
 import { useCompositionGuard } from "./composition";
 import { FloatingPanel } from "./layers";
@@ -125,6 +126,8 @@ export interface SearchFieldProps<T extends SelectOption> {
   /** The field's chosen option: checked in the list and highlighted when the list opens. */
   isSelected?: (o: T) => boolean;
   renderOption?: (o: T, selected: boolean) => ReactNode;
+  /** Marks this query in the default option labels (SearchInput highlightMatch). */
+  match?: string;
   onValueChange: (v: string) => void;
   onSelect: (o: T) => void;
   onClear?: () => void;
@@ -157,6 +160,7 @@ export function SearchField<T extends SelectOption>({
   errorText = "",
   isSelected,
   renderOption,
+  match,
   onValueChange,
   onSelect,
   onClear,
@@ -325,7 +329,7 @@ export function SearchField<T extends SelectOption>({
                   if (!optionDisabled(o)) select(o);
                 }}
               >
-                {renderOption?.(o, isSelected?.(o) ?? false) || <span>{optionLabel(o, labelKey)}</span>}
+                {renderOption?.(o, isSelected?.(o) ?? false) || <span>{match === undefined ? optionLabel(o, labelKey) : searchMatchNode(optionLabel(o, labelKey), match)}</span>}
                 {isSelected?.(o) && <KjunIcon name="check" size={tokens.extensions.menu.iconSize} />}
               </div>
             ))

@@ -667,6 +667,8 @@
   outline: none;
   color: var(--_kjun-color-text);
 }
+/* SearchInput highlightMatch: the query's match in a result reads heavier, in the label's own colour. */
+.kjun-search-match { background: none; color: inherit; font-weight: var(--_kjun-type-control-weight); }
 .kjun-option[data-focused]:not([aria-disabled="true"]):not([aria-selected="true"]),
 .kjun-option:hover:not([aria-disabled="true"]):not([aria-selected="true"]) {
   background: var(--_kjun-color-hover);

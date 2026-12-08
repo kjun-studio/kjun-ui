@@ -119,7 +119,7 @@ for (const platform of ['react', 'native', 'vue3']) {
     await expect(page.getByRole(platform === 'native' ? 'dialog' : 'listbox')).toHaveCount(0);
     if (platform === 'react' || platform === 'vue3') {
       await input.press('Enter');
-      await expect(page.getByTestId('events')).toHaveText('[["value","Missing"],["select"],["enter"]]');
+      await expect(page.getByTestId('events')).toHaveText('[["value","Missing"],["select"],["enter","Missing"]]');
     }
   });
   test(`${platform} SearchInput itemKey controls result identity, including numeric and string zero`, async ({ page }) => {
@@ -194,3 +194,53 @@ for (const platform of ['vue3']) test(`${platform} SearchInput aborts remote res
   expect((await requests(page))[3].aborted).toBe(true);
   await expect(page.getByRole("option")).toHaveCount(0);
 });
+
+for (const platform of ['react', 'native', 'vue3']) {
+  test(`${platform} SearchInput Enter sends a debounced draft before enter`, async ({ page }) => {
+    await compositionFixture(page, platform, '?plain&debounce=1000');
+    await page.clock.install(); const input = page.getByRole('textbox');
+    await input.fill('Beta'); await input.press('Enter');
+    await expect(events(page)).toHaveText('[["value","Beta"],["enter","Beta"]]');
+    await page.clock.runFor(1100);
+    await expect(events(page)).toHaveText('[["value","Beta"],["enter","Beta"]]');
+  });
+  test(`${platform} SearchInput Enter without a chosen result closes the suggestions`, async ({ page }) => {
+    await compositionFixture(page, platform); const input = await search(page, platform);
+    await expect.poll(() => requests(page)).toHaveLength(1); await resolve(page);
+    await expect(page.getByTestId('Missing')).toBeVisible();
+    await input.press('Enter');
+    await expect(events(page)).toHaveText('[["enter","Alpha"]]');
+    await expect(page.getByRole(platform === 'native' ? 'dialog' : 'listbox')).toHaveCount(0);
+  });
+  test(`${platform} SearchInput highlightMatch marks the query in result labels`, async ({ page }) => {
+    await compositionFixture(page, platform, '?highlight'); const input = await search(page, platform);
+    // Typed within the request delay, so only the new query is asked for.
+    await input.fill('ZERO'); await expect.poll(() => requests(page)).toEqual([{ query: 'ZERO', aborted: false }]); await resolve(page);
+    const scope = page.getByRole(platform === 'native' ? 'dialog' : 'listbox');
+    const marks = platform === 'native' ? scope.getByText('zero', { exact: true }) : scope.locator('.kjun-search-match');
+    await expect(marks).toHaveText(['zero', 'zero']);
+    expect(await marks.first().evaluate(el => getComputedStyle(el).fontWeight)).toBe('600');
+    await expect(scope.getByText('Missing', { exact: true })).toBeVisible();
+  });
+}
+
+for (const platform of ['react', 'vue3']) {
+  test(`${platform} SearchInput reopens on the answered query without asking again`, async ({ page }) => {
+    await compositionFixture(page, platform); const input = await search(page, platform);
+    await expect.poll(() => requests(page)).toHaveLength(1); await resolve(page);
+    await expect(page.getByTestId('Missing')).toBeVisible();
+    await input.press('Escape'); await expect(page.getByRole('listbox')).toHaveCount(0);
+    await input.click(); await expect(page.getByTestId('Missing')).toBeVisible();
+    await expect(page.getByText('검색 중...', { exact: true })).toHaveCount(0);
+    await page.waitForTimeout(400); expect(await requests(page)).toHaveLength(1);
+  });
+  test(`${platform} SearchInput Escape empties a plain field once`, async ({ page }) => {
+    await compositionFixture(page, platform, '?plain&debounce=1000');
+    await page.clock.install(); const input = page.getByRole('textbox');
+    await input.fill('Beta'); await input.press('Escape');
+    await expect(input).toHaveValue('');
+    await expect(events(page)).toHaveText('[["value",""],["clear"]]');
+    await input.press('Escape'); await page.clock.runFor(1100);
+    await expect(events(page)).toHaveText('[["value",""],["clear"]]');
+  });
+}

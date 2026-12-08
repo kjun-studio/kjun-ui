@@ -4,6 +4,7 @@ import { View, type PressableProps } from "react-native";
 import { AccessiblePressable as Pressable } from "./a11y";
 import { KjunIcon } from "./button";
 import { content } from "./internal";
+import { searchMatchNode } from "./search-match";
 import { useKjunStyles } from "./provider";
 
 export { optionValue, optionKey, optionLabel, optionDisabled } from "../../../shared/package-runtime/options";
@@ -13,6 +14,7 @@ export function OptionRow({
   disabled,
   multiple,
   label,
+  match,
   children,
   onPress,
   onLayout,
@@ -21,6 +23,8 @@ export function OptionRow({
   disabled?: boolean;
   multiple?: boolean;
   label: string;
+  /** Marks this query in the label (SearchInput highlightMatch). */
+  match?: string;
   children?: ReactNode;
   onPress: () => void;
   onLayout?: PressableProps["onLayout"];
@@ -51,7 +55,8 @@ export function OptionRow({
         opacity: disabled ? tokens.states.opacity.disabled : 1,
       })}
     >
-      <View style={{ flex: 1 }}>{content(children || label, { fontSize: tokens.extensions.menu.optionFontSize, lineHeight: tokens.extensions.menu.optionLineHeight })}</View>
+      <View style={{ flex: 1 }}>{content(children || label, { fontSize: tokens.extensions.menu.optionFontSize, lineHeight: tokens.extensions.menu.optionLineHeight },
+        match === undefined ? undefined : (text) => searchMatchNode(String(text), match))}</View>
       {selected && <KjunIcon name="check" size={tokens.extensions.menu.iconSize} color={colors.brand} />}
     </Pressable>
   );
