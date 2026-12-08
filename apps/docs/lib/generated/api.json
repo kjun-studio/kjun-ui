@@ -24306,6 +24306,13 @@
         "description": ""
       },
       {
+        "name": "searchIcon",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "The leading search icon. False drops it; a plain-mode loading spinner then sits at the end of the field."
+      },
+      {
         "name": "debounce",
         "type": "number",
         "required": false,
@@ -24428,6 +24435,13 @@
         "required": false,
         "default": "—",
         "description": ""
+      },
+      {
+        "name": "searchIcon",
+        "type": "boolean | undefined",
+        "required": false,
+        "default": "—",
+        "description": "The leading search icon. False drops it; a plain-mode loading spinner then sits at the end of the field."
       },
       {
         "name": "size",
@@ -24626,6 +24640,13 @@
         "required": false,
         "default": "—",
         "description": ""
+      },
+      {
+        "name": "searchIcon",
+        "type": "boolean | undefined",
+        "required": false,
+        "default": "—",
+        "description": "The leading search icon. False drops it; a plain-mode loading spinner then sits at the end of the field."
       },
       {
         "name": "size",
