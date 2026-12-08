@@ -15838,7 +15838,7 @@
               },
               {
                 "label": "상태 책임",
-                "text": "새 검색·닫힘·해제 시 이전 요청을 취소하고 늦은 결과를 무시합니다. 부모가 다시 그려져 함수 참조가 바뀌어도 다시 검색하지 않고, 다음 검색부터 최신 함수를 씁니다. 조건이 바뀌어 지금 다시 찾아야 하면 컴포넌트 key를 바꾸세요."
+                "text": "새 검색·닫힘·해제 시 이전 요청을 취소하고 늦은 결과를 무시합니다. 마지막으로 응답한 검색어 그대로 목록을 다시 열면 그 결과를 바로 표시하고 다시 요청하지 않습니다. 검색어가 minChars보다 짧아지거나 일반 입력으로 바뀌면 이 결과를 버립니다. 부모가 다시 그려져 함수 참조가 바뀌어도 다시 검색하지 않고, 다음 검색부터 최신 함수를 씁니다. 조건이 바뀌어 지금 다시 찾아야 하면 컴포넌트 key를 바꾸세요."
               }
             ],
             "source": "packages/vue3/src/search-input.tsx",
@@ -15909,6 +15909,22 @@
             "description": "Shown when loadOptions rejects, instead of the empty text.",
             "summary": "검색 요청이 실패했을 때 빈 결과 문구 대신 표시할 오류 문구입니다.",
             "source": "packages/vue3/src/search-input.tsx"
+          },
+          {
+            "name": "highlightMatch",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "Marks the query's first match in each result label.",
+            "summary": "검색 결과 라벨에서 검색어와 일치하는 부분을 굵게 표시합니다.",
+            "details": [
+              {
+                "label": "적용 조건",
+                "text": "기본값은 false입니다. 자동 완성 모드의 기본 라벨에서 대소문자를 무시한 첫 일치 한 곳만 control 굵기로 표시하며 색·크기·줄 높이는 그대로입니다. 결과 표시를 직접 그릴 때는 renderOption(React·Native)의 두 번째 인자나 option 슬롯(Vue 3)의 highlight(text)로 같은 표시를 쓸 수 있습니다. Native에서는 highlight 결과를 Text 안에 넣으세요."
+              }
+            ],
+            "source": "packages/vue3/src/search-input.tsx",
+            "example": "/components/search-input#preview"
           }
         ],
         "events": [
@@ -15974,7 +15990,7 @@
               },
               {
                 "label": "전달값",
-                "text": "없음"
+                "text": "query: 현재 입력 문자열"
               },
               {
                 "label": "반환값",
@@ -15982,7 +15998,7 @@
               },
               {
                 "label": "상태 책임",
-                "text": "활성 결과를 Enter로 선택하면 select만 통지하며 enter를 중복 통지하지 않습니다. 활성 결과가 없으면 enter로 제출 동작을 처리합니다."
+                "text": "활성 결과를 Enter로 선택하면 select만 통지하며 enter를 중복 통지하지 않습니다. 활성 결과가 없으면 enter로 제출 동작을 처리합니다. debounce 대기 중이면 값 변경을 먼저 통지하고, 자동 완성 목록은 닫습니다."
               }
             ],
             "example": "/components/search-input#preview"
@@ -15995,7 +16011,7 @@
             "details": [
               {
                 "label": "발생 시점",
-                "text": "빈 문자열 값 변경 통지 다음"
+                "text": "지우기 버튼, 또는 웹 일반 입력에서 Escape로 비울 때. 빈 문자열 값 변경 통지 다음"
               },
               {
                 "label": "전달값",
@@ -16007,7 +16023,7 @@
               },
               {
                 "label": "상태 책임",
-                "text": "검색 중에도 지우기를 사용할 수 있습니다. 자동 완성 결과와 진행 중인 요청을 정리하고 팝업을 닫습니다. 대기 중인 일반 입력 통지도 취소합니다. 빈 문자열 값 변경 한 번 → clear 한 번 순서입니다."
+                "text": "웹 일반 입력은 검색어가 있고 clearable·활성·편집 가능 상태일 때 Escape로 비우며, 이때는 Escape가 대화상자까지 전달되지 않습니다. 빈 입력의 Escape는 그대로 전달됩니다. 검색 중에도 지우기를 사용할 수 있습니다. 자동 완성 결과와 진행 중인 요청을 정리하고 팝업을 닫습니다. 대기 중인 일반 입력 통지도 취소합니다. 빈 문자열 값 변경 한 번 → clear 한 번 순서입니다."
               }
             ],
             "example": "/components/search-input#preview"
@@ -16042,15 +16058,16 @@
           {
             "name": "option",
             "data": [
-              "option"
+              "option",
+              "highlight"
             ],
             "source": "packages/vue3/src/search-input.tsx",
-            "type": "{ option }",
+            "type": "{ option, highlight }",
             "summary": "검색 결과의 표시 내용을 교체합니다.",
             "details": [
               {
                 "label": "슬롯 데이터",
-                "text": "{ option: 결과 객체 }"
+                "text": "{ option: 결과 객체, highlight: (text) → 검색어 일치 부분을 굵게 표시한 내용 }"
               },
               {
                 "label": "사용 계약",
@@ -16207,16 +16224,32 @@
             "source": "packages/react/src/search-input.tsx"
           },
           {
+            "name": "highlightMatch",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "false",
+            "description": "Marks the query's first match in each result label.",
+            "summary": "검색 결과 라벨에서 검색어와 일치하는 부분을 굵게 표시합니다.",
+            "details": [
+              {
+                "label": "적용 조건",
+                "text": "기본값은 false입니다. 자동 완성 모드의 기본 라벨에서 대소문자를 무시한 첫 일치 한 곳만 control 굵기로 표시하며 색·크기·줄 높이는 그대로입니다. 결과 표시를 직접 그릴 때는 renderOption(React·Native)의 두 번째 인자나 option 슬롯(Vue 3)의 highlight(text)로 같은 표시를 쓸 수 있습니다. Native에서는 highlight 결과를 Text 안에 넣으세요."
+              }
+            ],
+            "source": "packages/react/src/search-input.tsx",
+            "example": "/components/search-input#preview"
+          },
+          {
             "name": "renderOption",
-            "type": "((option: T) => ReactNode) | undefined",
+            "type": "((option: T, context: { highlight: (text: string) => ReactNode; }) => ReactNode) | undefined",
             "required": false,
             "default": "—",
-            "description": "",
+            "description": "highlight(text) marks the query in any text the option shows.",
             "summary": "검색 결과 내용을 반환합니다.",
             "details": [
               {
                 "label": "슬롯 데이터",
-                "text": "(option: T) → ReactNode"
+                "text": "(option: T, { highlight: (text) → ReactNode }) → ReactNode"
               },
               {
                 "label": "사용 계약",
@@ -16256,10 +16289,10 @@
           },
           {
             "name": "onEnter",
-            "type": "(() => void) | undefined",
+            "type": "((query: string) => void) | undefined",
             "required": false,
             "default": "—",
-            "description": "",
+            "description": "Enter without a chosen result; gets the typed query, sent to onValueChange first even inside a debounce.",
             "summary": "입력의 Enter 행동을 통지합니다.",
             "details": [
               {
@@ -16268,7 +16301,7 @@
               },
               {
                 "label": "전달값",
-                "text": "없음"
+                "text": "query: 현재 입력 문자열"
               },
               {
                 "label": "반환값",
@@ -16276,7 +16309,7 @@
               },
               {
                 "label": "상태 책임",
-                "text": "활성 결과를 Enter로 선택하면 onSelect만 호출하며 onEnter를 중복 호출하지 않습니다. 활성 결과가 없으면 onEnter로 제출 동작을 처리합니다."
+                "text": "활성 결과를 Enter로 선택하면 onSelect만 호출하며 onEnter를 중복 호출하지 않습니다. 활성 결과가 없으면 onEnter로 제출 동작을 처리합니다. debounce 대기 중이면 onValueChange를 먼저 호출하므로 같은 렌더의 상태 대신 인자로 받은 검색어를 쓰세요. 자동 완성 목록은 닫습니다."
               }
             ],
             "source": "packages/react/src/search-input.tsx",
@@ -16292,7 +16325,7 @@
             "details": [
               {
                 "label": "발생 시점",
-                "text": "빈 문자열 값 변경 통지 다음"
+                "text": "지우기 버튼, 또는 웹 일반 입력에서 Escape로 비울 때. 빈 문자열 값 변경 통지 다음"
               },
               {
                 "label": "전달값",
@@ -16304,7 +16337,7 @@
               },
               {
                 "label": "상태 책임",
-                "text": "검색 중에도 지우기를 사용할 수 있습니다. 자동 완성 결과와 진행 중인 요청을 정리하고 팝업을 닫습니다. 대기 중인 일반 입력 통지도 취소합니다. 빈 문자열 값 변경 한 번 → clear 한 번 순서입니다."
+                "text": "웹 일반 입력은 검색어가 있고 clearable·활성·편집 가능 상태일 때 Escape로 비우며, 이때는 Escape가 대화상자까지 전달되지 않습니다. 빈 입력의 Escape는 그대로 전달됩니다. 검색 중에도 지우기를 사용할 수 있습니다. 자동 완성 결과와 진행 중인 요청을 정리하고 팝업을 닫습니다. 대기 중인 일반 입력 통지도 취소합니다. 빈 문자열 값 변경 한 번 → clear 한 번 순서입니다."
               }
             ],
             "source": "packages/react/src/search-input.tsx",
@@ -16377,7 +16410,7 @@
               },
               {
                 "label": "상태 책임",
-                "text": "새 검색·닫힘·해제 시 이전 요청을 취소하고 늦은 결과를 무시합니다. 부모가 다시 그려져 함수 참조가 바뀌어도 다시 검색하지 않고, 다음 검색부터 최신 함수를 씁니다. 조건이 바뀌어 지금 다시 찾아야 하면 컴포넌트 key를 바꾸세요."
+                "text": "새 검색·닫힘·해제 시 이전 요청을 취소하고 늦은 결과를 무시합니다. 마지막으로 응답한 검색어 그대로 목록을 다시 열면 그 결과를 바로 표시하고 다시 요청하지 않습니다. 검색어가 minChars보다 짧아지거나 일반 입력으로 바뀌면 이 결과를 버립니다. 부모가 다시 그려져 함수 참조가 바뀌어도 다시 검색하지 않고, 다음 검색부터 최신 함수를 씁니다. 조건이 바뀌어 지금 다시 찾아야 하면 컴포넌트 key를 바꾸세요."
               }
             ],
             "source": "packages/react/src/search-input.tsx",
@@ -16668,16 +16701,32 @@
             "source": "packages/native/src/search-input.tsx"
           },
           {
+            "name": "highlightMatch",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "false",
+            "description": "Marks the query's first match in each result label.",
+            "summary": "검색 결과 라벨에서 검색어와 일치하는 부분을 굵게 표시합니다.",
+            "details": [
+              {
+                "label": "적용 조건",
+                "text": "기본값은 false입니다. 자동 완성 모드의 기본 라벨에서 대소문자를 무시한 첫 일치 한 곳만 control 굵기로 표시하며 색·크기·줄 높이는 그대로입니다. 결과 표시를 직접 그릴 때는 renderOption(React·Native)의 두 번째 인자나 option 슬롯(Vue 3)의 highlight(text)로 같은 표시를 쓸 수 있습니다. Native에서는 highlight 결과를 Text 안에 넣으세요."
+              }
+            ],
+            "source": "packages/native/src/search-input.tsx",
+            "example": "/components/search-input#preview"
+          },
+          {
             "name": "renderOption",
-            "type": "((option: T) => ReactNode) | undefined",
+            "type": "((option: T, context: { highlight: (text: string) => ReactNode; }) => ReactNode) | undefined",
             "required": false,
             "default": "—",
-            "description": "",
+            "description": "highlight(text) marks the query in any text the option shows; put its result inside a Text.",
             "summary": "검색 결과 내용을 반환합니다.",
             "details": [
               {
                 "label": "슬롯 데이터",
-                "text": "(option: T) → ReactNode"
+                "text": "(option: T, { highlight: (text) → ReactNode }) → ReactNode"
               },
               {
                 "label": "사용 계약",
@@ -16717,10 +16766,10 @@
           },
           {
             "name": "onEnter",
-            "type": "(() => void) | undefined",
+            "type": "((query: string) => void) | undefined",
             "required": false,
             "default": "—",
-            "description": "",
+            "description": "The keyboard's search key without a chosen result; gets the typed query, sent to onValueChange first even inside a debounce.",
             "summary": "입력의 Enter 행동을 통지합니다.",
             "details": [
               {
@@ -16729,7 +16778,7 @@
               },
               {
                 "label": "전달값",
-                "text": "없음"
+                "text": "query: 현재 입력 문자열"
               },
               {
                 "label": "반환값",
@@ -16753,7 +16802,7 @@
             "details": [
               {
                 "label": "발생 시점",
-                "text": "빈 문자열 값 변경 통지 다음"
+                "text": "지우기 버튼, 또는 웹 일반 입력에서 Escape로 비울 때. 빈 문자열 값 변경 통지 다음"
               },
               {
                 "label": "전달값",
@@ -16765,7 +16814,7 @@
               },
               {
                 "label": "상태 책임",
-                "text": "검색 중에도 지우기를 사용할 수 있습니다. 자동 완성 결과와 진행 중인 요청을 정리하고 팝업을 닫습니다. 대기 중인 일반 입력 통지도 취소합니다. 빈 문자열 값 변경 한 번 → clear 한 번 순서입니다."
+                "text": "웹 일반 입력은 검색어가 있고 clearable·활성·편집 가능 상태일 때 Escape로 비우며, 이때는 Escape가 대화상자까지 전달되지 않습니다. 빈 입력의 Escape는 그대로 전달됩니다. 검색 중에도 지우기를 사용할 수 있습니다. 자동 완성 결과와 진행 중인 요청을 정리하고 팝업을 닫습니다. 대기 중인 일반 입력 통지도 취소합니다. 빈 문자열 값 변경 한 번 → clear 한 번 순서입니다."
               }
             ],
             "source": "packages/native/src/search-input.tsx",
@@ -16838,7 +16887,7 @@
               },
               {
                 "label": "상태 책임",
-                "text": "새 검색·닫힘·해제 시 이전 요청을 취소하고 늦은 결과를 무시합니다. 부모가 다시 그려져 함수 참조가 바뀌어도 다시 검색하지 않고, 다음 검색부터 최신 함수를 씁니다. 조건이 바뀌어 지금 다시 찾아야 하면 컴포넌트 key를 바꾸세요."
+                "text": "새 검색·닫힘·해제 시 이전 요청을 취소하고 늦은 결과를 무시합니다. 마지막으로 응답한 검색어 그대로 목록을 다시 열면 그 결과를 바로 표시하고 다시 요청하지 않습니다. 검색어가 minChars보다 짧아지거나 일반 입력으로 바뀌면 이 결과를 버립니다. 부모가 다시 그려져 함수 참조가 바뀌어도 다시 검색하지 않고, 다음 검색부터 최신 함수를 씁니다. 조건이 바뀌어 지금 다시 찾아야 하면 컴포넌트 key를 바꾸세요."
               }
             ],
             "source": "packages/native/src/search-input.tsx",

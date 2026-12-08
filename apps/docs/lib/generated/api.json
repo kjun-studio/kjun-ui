@@ -24374,6 +24374,13 @@
         "required": false,
         "default": "—",
         "description": "Shown when loadOptions rejects, instead of the empty text."
+      },
+      {
+        "name": "highlightMatch",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Marks the query's first match in each result label."
       }
     ],
     "events": [
@@ -24402,7 +24409,8 @@
       {
         "name": "option",
         "data": [
-          "option"
+          "option",
+          "highlight"
         ],
         "source": "packages/vue3/src/search-input.tsx"
       }
@@ -24486,11 +24494,18 @@
         "description": "Shown when loadOptions rejects, instead of the empty text."
       },
       {
-        "name": "renderOption",
-        "type": "((option: T) => import(\"/workspace/node_modules/@types/react/index\").ReactNode) | undefined",
+        "name": "highlightMatch",
+        "type": "boolean | undefined",
         "required": false,
         "default": "—",
-        "description": ""
+        "description": "Marks the query's first match in each result label."
+      },
+      {
+        "name": "renderOption",
+        "type": "((option: T, context: { highlight: (text: string) => import(\"/workspace/node_modules/@types/react/index\").ReactNode; }) => import(\"/workspace/node_modules/@types/react/index\").ReactNode) | undefined",
+        "required": false,
+        "default": "—",
+        "description": "highlight(text) marks the query in any text the option shows."
       },
       {
         "name": "onSelect",
@@ -24501,10 +24516,10 @@
       },
       {
         "name": "onEnter",
-        "type": "(() => void) | undefined",
+        "type": "((query: string) => void) | undefined",
         "required": false,
         "default": "—",
-        "description": ""
+        "description": "Enter without a chosen result; gets the typed query, sent to onValueChange first even inside a debounce."
       },
       {
         "name": "onClear",
@@ -24691,11 +24706,18 @@
         "description": "Shown when loadOptions rejects, instead of the empty text."
       },
       {
-        "name": "renderOption",
-        "type": "((option: T) => import(\"/workspace/node_modules/@types/react/index\").ReactNode) | undefined",
+        "name": "highlightMatch",
+        "type": "boolean | undefined",
         "required": false,
         "default": "—",
-        "description": ""
+        "description": "Marks the query's first match in each result label."
+      },
+      {
+        "name": "renderOption",
+        "type": "((option: T, context: { highlight: (text: string) => import(\"/workspace/node_modules/@types/react/index\").ReactNode; }) => import(\"/workspace/node_modules/@types/react/index\").ReactNode) | undefined",
+        "required": false,
+        "default": "—",
+        "description": "highlight(text) marks the query in any text the option shows; put its result inside a Text."
       },
       {
         "name": "onSelect",
@@ -24706,10 +24728,10 @@
       },
       {
         "name": "onEnter",
-        "type": "(() => void) | undefined",
+        "type": "((query: string) => void) | undefined",
         "required": false,
         "default": "—",
-        "description": ""
+        "description": "The keyboard's search key without a chosen result; gets the typed query, sent to onValueChange first even inside a debounce."
       },
       {
         "name": "onClear",
