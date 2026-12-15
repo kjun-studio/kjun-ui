@@ -11,7 +11,7 @@ test('discovery covers every public component exactly once and keeps structural 
   const entries = index.documents.filter(document => document.component);
   assert.equal(entries.length, catalog.filter(entry => entry.kind !== "internal").length);
   assert.deepEqual(new Set(entries.map(entry => entry.component)), new Set(catalog.filter(entry => entry.kind !== 'internal').map(entry => entry.name)));
-  assert.deepEqual(index.categories.map(category => category.count), [15, 21, 11, 14, 10, 21, 10]);
+  assert.deepEqual(index.categories.map(category => category.count), [15, 21, 11, 16, 10, 21, 10]);
   assert.equal(entries.filter(entry => entry.parent).length, 7);
   assert.deepEqual(Object.fromEntries(entries.filter(entry => entry.parent).map(entry => [entry.component, entry.parent])), {
     KjunDropdownDivider: 'KjunDropdown', KjunDropdownItem: 'KjunDropdown', KjunDropdownSection: 'KjunDropdown', KjunDropdownSubmenu: 'KjunDropdown', KjunTabPane: 'KjunTabs', KjunAccordionItem: 'KjunAccordion', KjunListItem: 'KjunListSection',
@@ -24,6 +24,9 @@ test('discovery covers every public component exactly once and keeps structural 
 });
 
 test('names, Korean synonyms, purpose and API queries resolve to public documents', () => {
+  for (const [query, id] of [['상세 영역', 'collapse'], ['드래그 정렬', 'reorder']])
+    assert.ok(search(query).some(result => result.document.id === id), query);
+  assert.equal(search('Reorder controlsPlacement')[0].href, '/components/reorder#api');
   for (const query of ['즐겨찾기', '관심', '별 토글', '하트 토글'])
     assert.ok(search(query).some(result => result.document.id === 'icon-toggle'), query);
   for (const id of ['collection-toggle', 'favorite-toggle', 'interest-toggle'])
