@@ -15,7 +15,7 @@ function declarations(statement, file) {
     if (ts.isIdentifier(declaration.name) && declaration.initializer)
       helpers.set(declaration.name.text, `const ${declaration.getText(file)};`);
 }
-for (const path of ['previews/catalog/example-tools.ts', 'shared/swatch-examples.ts']) {
+for (const path of ['previews/catalog/example-tools.ts', 'shared/swatch-examples.ts', 'shared/text-examples.ts']) {
   const helperFile = parse(path, await read(path));
   for (const statement of helperFile.statements) {
     declarations(statement, helperFile);

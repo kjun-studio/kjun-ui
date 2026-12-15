@@ -1,4 +1,5 @@
 import { part as p, textPart as t, control as c, type GuideAuthor } from "./types.ts";
+import { textExample } from "../text-examples.ts";
 export const layout: Record<string, GuideAuthor> = {
   KjunCollapse: {
     parts: [t("여는 버튼", "앱에서 펼침 상태를 버튼에 연결합니다.", "상세 조건", true),
@@ -73,8 +74,8 @@ export const layout: Record<string, GuideAuthor> = {
   },
   KjunText: {
     parts: [
-      t("글자 역할", "variant가 크기·줄 높이·굵기를 정합니다. 예시는 sectionTitle입니다.", "섹션 제목"),
-      t("보조 문구", "tone=\"secondary\"는 보조 글자색 역할을 씁니다.", "보조 설명 문구입니다."),
+      t("글자 역할", "variant가 크기·줄 높이·굵기를 정합니다. 예시는 sectionTitle입니다.", textExample.title),
+      t("보조 문구", "tone=\"secondary\"는 보조 글자색 역할을 씁니다.", textExample.description),
     ],
     related: "form",
   },

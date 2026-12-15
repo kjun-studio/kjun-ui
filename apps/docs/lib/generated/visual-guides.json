@@ -20064,13 +20064,13 @@
               {
                 "label": "글자 역할",
                 "description": "variant가 크기·줄 높이·굵기를 정합니다. 예시는 sectionTitle입니다.",
-                "target": "text=섹션 제목",
+                "target": "text=글자 굵기와 줄 높이",
                 "optional": false
               },
               {
                 "label": "보조 문구",
                 "description": "tone=\"secondary\"는 보조 글자색 역할을 씁니다.",
-                "target": "text=보조 설명 문구입니다.",
+                "target": "text=라벨과 보조 문구는 굵기만, 본문은 줄 높이만 달라집니다.",
                 "optional": false
               }
             ]
@@ -20097,13 +20097,13 @@
               {
                 "label": "글자 역할",
                 "description": "variant가 크기·줄 높이·굵기를 정합니다. 예시는 sectionTitle입니다.",
-                "target": "text=섹션 제목",
+                "target": "text=글자 굵기와 줄 높이",
                 "optional": false
               },
               {
                 "label": "보조 문구",
                 "description": "tone=\"secondary\"는 보조 글자색 역할을 씁니다.",
-                "target": "text=보조 설명 문구입니다.",
+                "target": "text=라벨과 보조 문구는 굵기만, 본문은 줄 높이만 달라집니다.",
                 "optional": false
               }
             ]
@@ -20130,13 +20130,13 @@
               {
                 "label": "글자 역할",
                 "description": "variant가 크기·줄 높이·굵기를 정합니다. 예시는 sectionTitle입니다.",
-                "target": "text=섹션 제목",
+                "target": "text=글자 굵기와 줄 높이",
                 "optional": false
               },
               {
                 "label": "보조 문구",
                 "description": "tone=\"secondary\"는 보조 글자색 역할을 씁니다.",
-                "target": "text=보조 설명 문구입니다.",
+                "target": "text=라벨과 보조 문구는 굵기만, 본문은 줄 높이만 달라집니다.",
                 "optional": false
               }
             ]
