@@ -867,6 +867,8 @@ set("Collapse", {
 set("Reorder", {
   order: "현재 순서대로 나열한 고유한 문자열 또는 숫자 ID입니다. 중복되면 이동할 수 없습니다.",
   controls: { default: '"both"', summary: "buttons는 위·아래 버튼, handle은 손잡이, both는 둘 다 표시합니다. Native에서는 항상 버튼을 사용합니다." },
+  handlePress: '웹에서 controls="handle"과 함께 "menu"를 지정하면 손잡이를 짧게 눌러 위·아래 이동 메뉴를 엽니다. 끌기와 키보드 이동도 유지합니다. Native는 위·아래 버튼을 씁니다.',
+  fixedValues: "위치를 고정할 ID 배열입니다. 고정한 항목은 자물쇠와 고정 문구로 표시하며 다른 항목도 그 자리를 넘어갈 수 없습니다. 본문은 계속 편집할 수 있습니다.",
   controlsPlacement: { default: '"end"', summary: "end는 항목 끝에 배치합니다. custom은 항목 안에서 moveControls를 한 번 직접 배치합니다." },
   itemLabel: "ID와 현재 위치로 이동 버튼과 안내에 쓸 이름을 반환합니다. 생략하면 ID를 읽습니다.",
   gap: { default: '"md"', summary: "항목 사이의 세로 간격을 Stack의 간격 단계로 지정합니다." },

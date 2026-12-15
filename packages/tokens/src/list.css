@@ -177,10 +177,10 @@
 .kjun-list-reorder{display:inline-flex;align-items:center;flex:0 0 auto;gap:var(--_kjun-extension-list-actions-gap)}
 /* The handle drags, so a touch on it never scrolls; the held row stays in the flow with the pressed fill (a step past
    hover, so it reads apart from a row the pointer is merely over) and no divider on either side. */
-.kjun-list-reorder>[data-reorder=handle]{cursor:grab;touch-action:none}
+.kjun-list-reorder [data-reorder=handle]:enabled{cursor:grab;touch-action:none}
 .kjun-list-row[data-reordering]{background-color:var(--_kjun-color-active)}
 .kjun-list>.kjun-list-row[data-reordering]::after,.kjun-list>:has(+ .kjun-list-row[data-reordering])::after{content:none}
-.kjun-list-row[data-reordering] .kjun-list-reorder>[data-reorder=handle]{cursor:grabbing}
+.kjun-list-row[data-reordering] .kjun-list-reorder>[data-reorder=handle]:enabled{cursor:grabbing}
 /* A disabled row disables its actions too, so the row never reads as partly available. */
 .kjun-list-actions[data-disabled]{opacity:var(--_kjun-state-opacity-disabled)}
 .kjun-list-item{padding:var(--_kjun-extension-list-padding) var(--_kjun-list-inset,var(--_kjun-extension-list-padding));position:relative;min-width:0}
@@ -280,5 +280,23 @@
 /* Standalone blocks keep their own surfaces and spacing. Only the control group owns a drag. */
 .kjun-reorder-item{display:flex;align-items:flex-start;gap:var(--_kjun-geometry-space-inline-sm);min-width:0}
 .kjun-reorder-body{flex:1;min-width:0}
-.kjun-reorder-item[data-reordering]{background-color:var(--_kjun-color-active)}
-.kjun-list-reorder>[data-reorder=handle][aria-pressed=true]{cursor:grabbing}
+/* Keep outside controls beside the title on tall cards. A shorter row provides its own height. */
+.kjun-reorder-item > :is(.kjun-list-reorder,.kjun-reorder-fixed){
+  align-self:stretch;
+  max-height:calc(var(--_kjun-geometry-button-heights-sm) + 2 * var(--_kjun-geometry-space-stack-sm));
+}
+.kjun-reorder-item[data-reordering]{background-color:var(--_kjun-color-active);border-radius:var(--_kjun-extension-list-open-row-radius)}
+.kjun-reorder-item[data-reordering] .kjun-list-reorder [data-reorder=handle][aria-pressed=true]{
+  background:var(--_kjun-color-active);color:var(--_kjun-color-text);
+}
+.kjun-list-reorder [data-reorder=handle]:enabled[aria-pressed=true]{cursor:grabbing}
+.kjun-list-reorder [data-reorder=handle][aria-expanded=true]{background:var(--_kjun-color-hover)}
+.kjun-reorder-fixed{
+  --_kjun-reorder-control:var(--_kjun-geometry-button-heights-sm);
+  --_kjun-reorder-gap:var(--_kjun-extension-list-actions-gap);
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  gap:var(--_kjun-geometry-space-inline-xs);min-height:var(--_kjun-reorder-control);color:var(--_kjun-color-text-secondary);
+}
+.kjun-reorder-fixed[data-controls=handle]{flex-direction:column;gap:0;min-width:var(--_kjun-reorder-control)}
+.kjun-reorder-fixed[data-controls=buttons]{min-width:calc(2 * var(--_kjun-reorder-control) + var(--_kjun-reorder-gap))}
+.kjun-reorder-fixed[data-controls=both]{min-width:calc(3 * var(--_kjun-reorder-control) + 2 * var(--_kjun-reorder-gap))}

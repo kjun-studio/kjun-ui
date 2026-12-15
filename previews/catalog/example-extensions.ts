@@ -23,14 +23,16 @@ export function renderExtensionExample(name: string, tools: ExampleTools): any {
     }
     case "KjunReorder": {
       const nested = settings.placement === "중첩", custom = nested || settings.placement === "카드 헤더";
+      const handlePress = settings.controls === "handle" && settings.handleMenu ? "menu" : undefined;
       return h("KjunReorder", {
+        handlePress, fixedValues: settings.fixedLast ? ["최종 검토"] : undefined,
         order: get("order", ["자료 수집", "초안 작성", "최종 검토"]), onOrderChange: change("order"),
         controls: settings.controls, controlsPlacement: custom ? "custom" : "end", gap: settings.gap, ariaLabel: "작업 순서",
         disabled, disabledText: "저장하는 동안 순서를 변경할 수 없습니다.",
         renderItem: ({ value, moveControls }: any) => h("KjunCard", { title: value, surface: "muted", padding: "sm" },
           nested && value === "자료 수집" ? h("KjunReorder", {
             order: get("steps", ["자료 찾기", "출처 확인"]), onOrderChange: change("steps"), ariaLabel: "세부 단계",
-            gap: "sm", controls: settings.controls, disabled,
+            gap: "sm", controls: settings.controls, handlePress, disabled,
             renderItem: ({ value: step }: any) => h("KjunInput", { ariaLabel: step, value: get(step, step), onValueChange: change(step) }),
           }) : undefined, custom ? { headerActions: moveControls } : {}),
       });

@@ -4,7 +4,7 @@ import { useKjunMessages } from "./runtime/messages";
 import { useKjunId } from "./input";
 import { KjunStack, type StackGap } from "./layout-primitives";
 import { renderReorderControls, useReorder, type KjunListReorderControls } from "./reorder-controls";
-import { reorderBlocks, reorderDuplicates, reorderPlace, type ReorderKey, type ReorderMove } from "../../../shared/package-runtime/reorder";
+import { reorderBlocks, reorderDuplicates, type ReorderKey, type ReorderMove } from "../../../shared/package-runtime/reorder";
 
 export type KjunReorderKey = ReorderKey;
 export type KjunReorderMove = ReorderMove;
@@ -18,6 +18,8 @@ export interface KjunReorderItem {
 const reorderProps = {
   order: { type: Array as PropType<readonly ReorderKey[]>, required: true },
   controls: { type: String as PropType<KjunReorderControls>, default: "both" },
+  handlePress: { type: String as PropType<"menu">, default: undefined },
+  fixedValues: { type: Array as PropType<readonly ReorderKey[]>, default: undefined },
   controlsPlacement: { type: String as PropType<"end" | "custom">, default: "end" },
   gap: { type: String as PropType<StackGap>, default: "md" },
   itemLabel: { type: Function as PropType<(value: ReorderKey, index: number) => string>, default: undefined },
@@ -35,10 +37,11 @@ export const KjunReorder = defineComponent({
   slots: Object as SlotsType<{ item: (item: KjunReorderItem) => VNodeChild }>,
   setup(props, { slots, emit }) {
     const list = ref<HTMLElement | null>(null), id = useKjunId("kjun-reorder-"), messages = useKjunMessages();
+    const fixed = computed(() => props.fixedValues && new Set(props.fixedValues));
     const disabled = computed(() => props.disabled || reorderDuplicates(props.order));
     const note = () => disabled.value && props.disabledText ? id : undefined;
     const { context, said } = useReorder({
-      reorderable: () => true, order: () => props.order, disabled: () => disabled.value, controls: () => props.controls,
+      reorderable: () => true, order: () => props.order, fixed: () => fixed.value, disabled: () => disabled.value, controls: () => props.controls,
       noteId: note, list: () => list.value, selector: "[data-reorder-index]", owner: ".kjun-reorder", confirmButtons: true, isolateContent: true,
       onOrderChange: order => emit("update:order", order), onReorder: move => emit("reorder", move),
     });
@@ -46,9 +49,8 @@ export const KjunReorder = defineComponent({
       const custom = props.controlsPlacement === "custom", scope = context.value!;
       return <div ref={list} class="kjun-reorder">
         <KjunStack as="ul" gap={props.gap} aria-label={props.ariaLabel}>
-          {{ default: () => reorderBlocks(props.order, props.itemLabel).map(({ key, value, index, name }) => {
-            const place = reorderPlace(props.order, value);
-            const moves = place && renderReorderControls(scope, place, value, name, messages.value);
+          {{ default: () => reorderBlocks(props.order, props.itemLabel, fixed.value).map(({ key, value, index, name, place }) => {
+            const moves = renderReorderControls(scope, place, value, name, messages.value, props.handlePress === "menu");
             return <li key={key} class="kjun-reorder-item" data-reordering={scope.grabbed === value || undefined}>
               <div class="kjun-reorder-body">{slots.item({ value, index, moveControls: custom ? moves : null })}</div>
               {!custom && moves}

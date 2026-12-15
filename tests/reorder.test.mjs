@@ -164,3 +164,45 @@ test('a tall block moves at its midpoint, independent of the position of its han
   assert.equal(reorderDragStep(177, rows, 0), 1);
   assert.equal(reorderDragStep(175, rows, 2), -1);
 });
+
+test('고정 항목과 양옆의 경계를 한 번의 순회에서 계산하고 실제 이동과 포커스에도 적용한다', () => {
+  const ids = [1, '1', 'fixed', 'D', 'E'];
+  const fixed = new Set(['fixed', 'missing']);
+  const blocks = reorderBlocks(ids, undefined, fixed);
+  assert.deepEqual(blocks.map(({ place }) => [place.index, place.up, place.down]), [
+    [0, false, true], [1, true, false], [2, false, false], [3, false, true], [4, true, false],
+  ]);
+  assert.equal(blocks[2].place.fixed, true);
+  assert.equal(reorderStep(ids, 'fixed', 1, fixed), null);
+  assert.equal(reorderStep(ids, '1', 1, fixed), null);
+  assert.equal(reorderStep(ids, 'D', -1, fixed), null);
+  assert.deepEqual(reorderStep(ids, '1', -1, fixed).order, ['1', 1, 'fixed', 'D', 'E']);
+  assert.equal(reorderFocus(ids, '1', 1, fixed), 'up');
+  assert.equal(reorderFocus(ids, 'D', -1, fixed), 'down');
+  assert.equal(reorderFocus(ids, 'fixed', -1, fixed), null);
+  assert.equal(reorderBlocks(ids, undefined, new Set([1]))[1].place.fixed, undefined);
+  assert.deepEqual(reorderBlocks([1, 1]).map(row => row.place.index), [0, 1]);
+});
+
+test('요청한 전체 순서만 한 번 확정하고 외부 변경 후에는 늦은 응답도 무시한다', () => {
+  const ids = ['A', 'B', 'C'], said = [];
+  let request;
+  const moves = createReorderMoves({
+    order: () => ids, disabled: () => false, confirmButtons: true, say: text => said.push(text),
+    moved: name => name, change: next => { request = next; },
+  });
+  for (const changed of [['X', 'A', 'B', 'C'], ['C', 'A', 'B'], ['B', 'A', 'A'], ['B', 'C']]) {
+    moves.step('A', 1, 'A');
+    assert.equal(moves.confirm(ids.slice()), null);
+    assert.ok(moves.waiting());
+    assert.equal(moves.confirm(changed), null);
+    assert.equal(moves.confirm(request), null);
+  }
+  assert.deepEqual(said.filter(Boolean), []);
+  moves.step('A', 1, 'A');
+  ids.splice(0, ids.length, ...request);
+  request.reverse();
+  assert.equal(moves.confirm(ids)?.value, 'A');
+  assert.equal(moves.confirm(ids), null);
+  assert.deepEqual(said.filter(Boolean), ['A']);
+});

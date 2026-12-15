@@ -2,7 +2,7 @@
 // the order (an array of row values) and renders its rows in it; these say where a row is and what a move produces.
 
 export type ReorderKey = string | number;
-export interface ReorderPlace { index: number; total: number; up: boolean; down: boolean }
+export interface ReorderPlace { index: number; total: number; up: boolean; down: boolean; fixed?: boolean }
 export interface ReorderMove<T extends ReorderKey = ReorderKey> { value: T; from: number; to: number; order: T[] }
 
 const inside = (index: number, length: number) => Number.isInteger(index) && index >= 0 && index < length;
@@ -15,28 +15,42 @@ export function reorderMove<T>(order: readonly T[], from: number, to: number): T
   return next;
 }
 
+/** Blocks already know their index. A fixed neighbour is also a boundary for every input method. */
+function placeAt(order: readonly ReorderKey[], index: number, fixed?: ReadonlySet<ReorderKey>): ReorderPlace {
+  const total = order.length;
+  if (fixed?.has(order[index])) return { index, total, fixed: true, up: false, down: false };
+  return { index, total, up: index > 0 && !fixed?.has(order[index - 1]), down: index + 1 < total && !fixed?.has(order[index + 1]) };
+}
+
 /** Where a row sits and which way it can go; null for a row the order does not list. */
-export function reorderPlace(order: readonly ReorderKey[] | undefined, value: ReorderKey | undefined): ReorderPlace | null {
+export function reorderPlace(order: readonly ReorderKey[] | undefined, value: ReorderKey | undefined, fixed?: ReadonlySet<ReorderKey>): ReorderPlace | null {
   const index = order && value !== undefined ? order.indexOf(value) : -1;
-  return index < 0 ? null : { index, total: order!.length, up: index > 0, down: index < order!.length - 1 };
+  return index < 0 ? null : placeAt(order!, index, fixed);
 }
 
 /** One step up (-1) or down (1); null at an end or for an unknown row. */
-export function reorderStep<T extends ReorderKey>(order: readonly T[] | undefined, value: T, step: -1 | 1): ReorderMove<T> | null {
-  const place = reorderPlace(order, value);
+export function reorderStep<T extends ReorderKey>(order: readonly T[] | undefined, value: T, step: -1 | 1, fixed?: ReadonlySet<ReorderKey>): ReorderMove<T> | null {
+  const place = reorderPlace(order, value, fixed);
   if (!place || !(step < 0 ? place.up : place.down)) return null;
   return { value, from: place.index, to: place.index + step, order: reorderMove(order!, place.index, place.index + step) };
 }
 
 /** The button to focus after a move: the one pressed while it is still usable, else the other; null when neither is. */
-export function reorderFocus(order: readonly ReorderKey[] | undefined, value: ReorderKey, step: -1 | 1): "up" | "down" | null {
-  const place = reorderPlace(order, value);
+export function reorderFocus(order: readonly ReorderKey[] | undefined, value: ReorderKey, step: -1 | 1, fixed?: ReadonlySet<ReorderKey>): "up" | "down" | null {
+  const place = reorderPlace(order, value, fixed);
   if (!place || (!place.up && !place.down)) return null;
   return step < 0 ? place.up ? "up" : "down" : place.down ? "down" : "up";
 }
 
 /** A move waiting for the app to apply it: the row, where it should land and when it was pressed (ms). */
-export interface ReorderPending { value: ReorderKey; to: number; at: number }
+export interface ReorderPending {
+  value: ReorderKey; to: number; at: number;
+  snapshot?: { before: readonly ReorderKey[]; expected: readonly ReorderKey[] };
+}
+
+export function sameOrder(order: readonly ReorderKey[] | undefined, expected: readonly ReorderKey[]) {
+  return order?.length === expected.length && order.every((value, index) => value === expected[index]);
+}
 /** How long a pressed move may wait for its order; after that an order change is someone else's. */
 export const REORDER_CONFIRM_MS = 10000;
 
@@ -45,7 +59,8 @@ export const REORDER_CONFIRM_MS = 10000;
  * press. An order the app drew again unchanged, or changed for another reason, confirms nothing.
  */
 export function reorderConfirmed(order: readonly ReorderKey[] | undefined, pending: ReorderPending | null, now: number) {
-  return !!pending && now - pending.at <= REORDER_CONFIRM_MS && reorderPlace(order, pending.value)?.index === pending.to;
+  return !!pending && now - pending.at <= REORDER_CONFIRM_MS &&
+    (pending.snapshot ? sameOrder(order, pending.snapshot.expected) : reorderPlace(order, pending.value)?.index === pending.to);
 }
 
 /** True when a value appears twice: such rows would share one place. */
@@ -92,6 +107,8 @@ export function reorderWarning(order: readonly ReorderKey[] | undefined, model: 
 /** A requested step: `focus` is where focus goes once it is applied, and `quiet` skips the sentence. */
 export interface ReorderRequest extends ReorderPending { name: string; focus: -1 | 1 | "handle"; quiet: boolean }
 export interface ReorderMovesHost {
+  confirmButtons?: boolean;
+  fixed?: () => ReadonlySet<ReorderKey> | undefined;
   order: () => readonly ReorderKey[] | undefined;
   disabled: () => boolean;
   /** Says a sentence to screen readers; an empty one clears the last. */
@@ -115,9 +132,12 @@ export function createReorderMoves(host: ReorderMovesHost) {
     /** Waits for this request (an order the caller asked for itself), or for nothing. */
     expect(request: ReorderRequest | null) { pending = request; },
     step(value: ReorderKey, direction: -1 | 1, name: string, focus: -1 | 1 | "handle" = direction, quiet = false) {
-      const result = host.disabled() ? null : reorderStep(host.order() as ReorderKey[] | undefined, value, direction);
+      const order = host.order();
+      const result = host.disabled() ? null : reorderStep(order, value, direction, host.fixed?.());
       if (!result) return null;
-      pending = { value, name, to: result.to, at: Date.now(), focus, quiet };
+      // Copy before calling the app. Vue consumers may splice the existing order in place.
+      const snapshot = host.confirmButtons || focus === "handle" ? { before: order!.slice(), expected: result.order.slice() } : undefined;
+      pending = { value, name, to: result.to, at: Date.now(), focus, quiet, snapshot };
       // Cleared first, so the same sentence is read again when the same move is made twice.
       host.say("");
       host.change(result.order);
@@ -126,7 +146,11 @@ export function createReorderMoves(host: ReorderMovesHost) {
     /** The request this order confirms, announced unless it is quiet or `announce` is off; null when it confirms none. */
     confirm(order: readonly ReorderKey[] | undefined, announce = true) {
       const done = waiting();
-      if (!done || !reorderConfirmed(order, done, Date.now())) return null;
+      if (!done) return null;
+      if (!reorderConfirmed(order, done, Date.now())) {
+        if (done.snapshot && !sameOrder(order, done.snapshot.before)) pending = null;
+        return null;
+      }
       pending = null;
       if (announce && !done.quiet) host.say(host.moved(done.name, done.to + 1, order!.length));
       return done;
@@ -136,11 +160,11 @@ export function createReorderMoves(host: ReorderMovesHost) {
 
 /** A block key must distinguish 1 and "1" even on React, which stringifies keys.
  * Keep duplicate content visible but never allow an ambiguous order to move. */
-export function reorderBlocks(order: readonly ReorderKey[], label?: (value: ReorderKey, index: number) => string) {
+export function reorderBlocks(order: readonly ReorderKey[], label?: (value: ReorderKey, index: number) => string, fixed?: ReadonlySet<ReorderKey>) {
   const seen = new Map<ReorderKey, number>();
   return order.map((value, index) => {
     const count = seen.get(value) ?? 0;
     seen.set(value, count + 1);
-    return { value, index, key: `${typeof value}:${count}:${value}`, name: label?.(value, index) || String(value) };
+    return { value, index, place: placeAt(order, index, fixed), key: `${typeof value}:${count}:${value}`, name: label?.(value, index) || String(value) };
   });
 }

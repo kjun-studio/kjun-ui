@@ -2,9 +2,11 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { AccessibilityInfo, Platform, View } from "react-native";
 import { tokens } from "@kjun-ui/tokens";
 import { useKjunMessages } from "../../../shared/package-runtime/messages-context";
-import { createReorderMoves, reorderPlaceAmong, reorderWarning, type ReorderMove } from "../../../shared/package-runtime/reorder";
+import { createReorderMoves, reorderPlaceAmong, reorderWarning, type ReorderMove, type ReorderPlace } from "../../../shared/package-runtime/reorder";
 import type { ListChoiceValue } from "../../../shared/package-runtime/list-row";
-import { KjunButton } from "./button";
+import { KjunButton, KjunIcon } from "./button";
+import { KjunText } from "./layout-primitives";
+import { useKjunStyles } from "./provider";
 import { KText } from "./internal";
 
 export type KjunListReorderMove = ReorderMove<ListChoiceValue>;
@@ -21,10 +23,19 @@ export interface ReorderScope {
 export const ReorderContext = createContext<ReorderScope | null>(null);
 
 /** A row's up and down buttons; the row draws them only when the section's order lists its value. */
-export function ReorderControls({ value, name }: { value: ListChoiceValue; name: string }) {
+export function ReorderControls({ value, name, place: position }: { value: ListChoiceValue; name: string; place?: ReorderPlace }) {
+  const { colors } = useKjunStyles();
   const reorder = useContext(ReorderContext), m = useKjunMessages();
-  const place = reorder ? reorderPlaceAmong(reorder.order, value, reorder.shown) : null;
+  const place = position ?? (reorder ? reorderPlaceAmong(reorder.order, value, reorder.shown) : null);
   if (!reorder || !place) return null;
+  if (place.fixed) return (
+    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", flexShrink: 0,
+      minHeight: tokens.button.heights.sm, minWidth: tokens.button.heights.sm * 2 + tokens.extensions.list.actionsGap,
+      gap: tokens.space.inline.xs }}>
+      <KjunIcon name="lock" size={tokens.extensions.menu.iconSize} color={colors.textSecondary} />
+      <KjunText variant="caption" tone="secondary">{m.reorderFixed}</KjunText>
+    </View>
+  );
   const note = reorder.disabled ? reorder.note : undefined;
   const described = !note ? {} : Platform.OS === "web" ? { "aria-describedby": note.id } : { accessibilityHint: note.text };
   const button = (direction: "up" | "down") => (
@@ -36,18 +47,19 @@ export function ReorderControls({ value, name }: { value: ListChoiceValue; name:
 }
 
 /** The section's side: reports moves and announces them (a live region on Native Web, the screen reader on devices). */
-export function useReorder({ reorderable, order, shown, disabled, note, confirmButtons, onOrderChange, onReorder }: {
-  reorderable: boolean; order?: readonly ListChoiceValue[]; shown?: ReadonlySet<ListChoiceValue>; disabled: boolean; note?: { id: string; text: string };
+export function useReorder({ reorderable, order, shown, disabled, fixed, note, confirmButtons, onOrderChange, onReorder }: {
+  reorderable: boolean; order?: readonly ListChoiceValue[]; fixed?: ReadonlySet<ListChoiceValue>; shown?: ReadonlySet<ListChoiceValue>; disabled: boolean; note?: { id: string; text: string };
   confirmButtons?: boolean;
   onOrderChange?: (order: ListChoiceValue[]) => void; onReorder?: (move: KjunListReorderMove) => void;
 }) {
   const m = useKjunMessages();
   const [said, setSaid] = useState("");
-  const latest = useRef({ order, disabled, onOrderChange, onReorder, m });
-  latest.current = { order, disabled, onOrderChange, onReorder, m };
+  const latest = useRef({ order, disabled, fixed, onOrderChange, onReorder, m });
+  latest.current = { order, disabled, fixed, onOrderChange, onReorder, m };
   // The same request-and-confirm rules as Web: a move is announced once the app's order shows it.
   const moves = useMemo(() => createReorderMoves({
-    order: () => latest.current.order, disabled: () => latest.current.disabled,
+    confirmButtons,
+    order: () => latest.current.order, fixed: () => latest.current.fixed, disabled: () => latest.current.disabled,
     moved: (name, position, total) => latest.current.m.reorderMoved(name, position, total),
     say: text => { if (Platform.OS === "web") setSaid(text); else if (text) AccessibilityInfo.announceForAccessibility(text); },
     change: next => latest.current.onOrderChange?.(next),

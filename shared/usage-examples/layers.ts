@@ -54,7 +54,8 @@ export function generate(input: UsageInput) {
       const list = (props: Record<string, unknown>, fields: string, body: string) => b.vue
         ? b.node(name, props, `<template #item="{ ${fields} }">\n${body}\n</template>`)
         : b.node(name, { ...props, renderItem: expr(`({ ${fields} }) => (\n${body}\n)`) });
-      const common = { controls: s.controls, disabled: !!s.disabled };
+      const common = { controls: s.controls, disabled: !!s.disabled,
+        ...(s.controls === 'handle' && s.handleMenu ? { handlePress: 'menu' } : {}) };
       let steps = '';
       if (nested) {
         const fields = { '자료 찾기': input.values['자료 찾기'] ?? '자료 찾기', '출처 확인': input.values['출처 확인'] ?? '출처 확인' };
@@ -67,7 +68,7 @@ export function generate(input: UsageInput) {
       }
       const card = b.node('KjunCard', { title: expr('value'), surface: 'muted', padding: 'sm',
         ...(!b.vue && custom ? { headerActions: expr('moveControls') } : {}) }, steps, b.vue && custom ? { headerActions: '<component :is="moveControls" />' } : {});
-      content = list({ ...common, order: b.state('order', ['자료 수집', '초안 작성', '최종 검토']), onOrderChange: b.update('order'),
+      content = list({ ...common, ...(s.fixedLast ? { fixedValues: ['최종 검토'] } : {}), order: b.state('order', ['자료 수집', '초안 작성', '최종 검토']), onOrderChange: b.update('order'),
         controlsPlacement: custom ? 'custom' : 'end', gap: s.gap, ariaLabel: '작업 순서', disabledText: '저장하는 동안 순서를 변경할 수 없습니다.' },
         custom ? 'value, moveControls' : 'value', card);
       break;

@@ -215,6 +215,9 @@ export const kjunMessagesKo = {
   // List reorder
   moveUp: (name: string) => `${name} 위로 이동`,
   moveDown: (name: string) => `${name} 아래로 이동`,
+  reorderFixed: "고정",
+  reorderUp: "위로 이동",
+  reorderDown: "아래로 이동",
   reorderMoved: (name: string, position: number, total: number) => `${name}, ${total}개 중 ${position}번째로 이동`,
   reorderHandle: (name: string) => `${name} 순서 바꾸기`,
   reorderGrabbed: (name: string) => `${name} 잡음. 위아래 화살표로 옮기고 Enter로 놓습니다. Escape는 취소합니다.`,

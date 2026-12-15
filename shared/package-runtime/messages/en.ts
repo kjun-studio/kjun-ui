@@ -202,6 +202,9 @@ export const kjunMessagesEn: KjunMessages = {
   // List reorder
   moveUp: (name: string) => `Move ${name} up`,
   moveDown: (name: string) => `Move ${name} down`,
+  reorderFixed: "Fixed",
+  reorderUp: "Move up",
+  reorderDown: "Move down",
   reorderMoved: (name: string, position: number, total: number) => `${name} moved to ${position} of ${total}`,
   reorderHandle: (name: string) => `Reorder ${name}`,
   reorderGrabbed: (name: string) => `${name} grabbed. Use the up and down arrows to move it and Enter to drop it. Escape cancels.`,

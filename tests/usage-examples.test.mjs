@@ -82,6 +82,16 @@ test('implementation examples use recommended initial state and delegate common 
   }
 });
 
+test('KjunReorder 프리셋은 각 플랫폼의 사용 코드에 선택한 손잡이 메뉴와 위치 고정을 반영한다', async () => {
+  const name = 'KjunReorder', generate = await usageTools.loadUsageGenerator(name);
+  for (const platform of platforms) {
+    const code = id => generate({ name, platform, ...presetConfig(name, id) }).code;
+    assert.match(code('menu'), /handle-?press=\{?["']menu["']/i);
+    assert.match(code('fixed'), /fixed-?values=[^>]*최종 검토/i);
+    assert.doesNotMatch(code('default'), /handle-?press|fixed-?values/i);
+  }
+});
+
 test('목록의 복사용 코드는 알림 토글과 거래 상세 이동을 연결한다', async () => {
   const group = await usageTools.usageExample({ name: 'KjunListGroup', platform: 'vue3', ...presetConfig('KjunListGroup') });
   assert.match(group.code, /v-model:checked="state.push"/);

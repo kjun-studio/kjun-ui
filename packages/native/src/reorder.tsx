@@ -8,19 +8,20 @@ export type { KjunReorderProps, KjunReorderItem, KjunReorderKey, KjunReorderMove
 
 /** As in ListSection, Native gives every item an accessible pair of move buttons. */
 export function KjunReorder(props: KjunReorderProps) {
-  const { disabled, note, custom, blocks } = useReorderBlocks(props);
+  const { disabled, note, custom, blocks, fixed } = useReorderBlocks(props);
   const { context, status } = useReorder({
-    order: props.order, reorderable: true, disabled, note, confirmButtons: true,
+    order: props.order, fixed, reorderable: true, disabled, note, confirmButtons: true,
     onOrderChange: props.onOrderChange, onReorder: props.onReorder,
   });
   return <ReorderContext.Provider value={null}>
     <View>
       <KjunStack role="list" accessibilityLabel={props.ariaLabel} gap={props.gap}>
-        {blocks.map(({ key, value, index, name }) => {
-          const moves = <ReorderContext.Provider value={context}><ReorderControls value={value} name={name} /></ReorderContext.Provider>;
+        {blocks.map(({ key, value, index, name, place }) => {
+          const moves = <ReorderContext.Provider value={context}><ReorderControls place={place} value={value} name={name} /></ReorderContext.Provider>;
           return <View key={key} role="listitem" style={{ flexDirection: "row", alignItems: "flex-start", gap: tokens.space.inline.sm }}>
             <View style={{ flex: 1, minWidth: 0 }}>{props.renderItem({ value, index, moveControls: custom ? moves : null })}</View>
-            {!custom && moves}
+            {!custom && <View style={{ alignSelf: "stretch", justifyContent: "center", flexShrink: 0,
+              maxHeight: tokens.button.heights.sm + 2 * tokens.space.stack.sm }}>{moves}</View>}
           </View>;
         })}
       </KjunStack>

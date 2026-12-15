@@ -63,5 +63,18 @@ for (const platform of ['vue3', 'react', 'native']) {
     }
     await expect(fields.nth(1)).toHaveValue('검색 결과');
     await expect(fields.first()).toHaveValue('출처 확인');
+    await choosePreset(page, '위치 고정');
+    await expect(frame.getByText('고정', { exact: true })).toBeVisible();
+    await expect(frame.getByRole('button', { name: '초안 작성 아래로 이동', exact: true })).toBeDisabled();
+    await expect(page.locator('#usage pre').first()).toContainText(/fixed-?values/i);
+    await choosePreset(page, '손잡이 메뉴');
+    await expect(page.locator('#usage pre').first()).toContainText(/handle-?press/i);
+    if (platform === 'native') {
+      await expect(frame.getByRole('button', { name: '자료 수집 아래로 이동', exact: true })).toBeEnabled();
+    } else {
+      await frame.getByRole('button', { name: '자료 수집 순서 바꾸기', exact: true }).click();
+      await frame.getByRole('menuitem', { name: '아래로 이동' }).click();
+      await expect(frame.getByRole('status')).toContainText('2번째');
+    }
   });
 }

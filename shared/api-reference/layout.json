@@ -646,6 +646,8 @@
     "vue3": [
       "order",
       "controls",
+      "handlePress",
+      "fixedValues",
       "controlsPlacement",
       "gap",
       "itemLabel",
@@ -656,6 +658,8 @@
     "react": [
       "order",
       "controls",
+      "handlePress",
+      "fixedValues",
       "controlsPlacement",
       "gap",
       "itemLabel",
@@ -669,6 +673,8 @@
     "native": [
       "order",
       "controls",
+      "handlePress",
+      "fixedValues",
       "controlsPlacement",
       "gap",
       "itemLabel",

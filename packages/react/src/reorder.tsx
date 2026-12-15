@@ -8,17 +8,17 @@ export type { KjunReorderProps, KjunReorderItem, KjunReorderKey, KjunReorderMove
 /** Only the move controls own a gesture. Editing a block never starts a drag. */
 export function KjunReorder(props: KjunReorderProps) {
   const [list, setList] = useState<HTMLDivElement | null>(null);
-  const { disabled, note, custom, blocks } = useReorderBlocks(props);
+  const { disabled, note, custom, blocks, fixed } = useReorderBlocks(props);
   const { context, said } = useReorder({
-    order: props.order, reorderable: true, disabled, controls: props.controls ?? "both", noteId: note?.id,
+    order: props.order, fixed, reorderable: true, disabled, controls: props.controls ?? "both", noteId: note?.id,
     list, selector: "[data-reorder-index]", owner: ".kjun-reorder", confirmButtons: true,
     onOrderChange: props.onOrderChange, onReorder: props.onReorder,
   });
   return <ReorderContext.Provider value={null}>
     <div className="kjun-reorder" ref={setList}>
       <KjunStack as="ul" gap={props.gap} aria-label={props.ariaLabel}>
-        {blocks.map(({ key, value, index, name }) => {
-          const moves = <ReorderContext.Provider value={context}><ReorderControls value={value} name={name} /></ReorderContext.Provider>;
+        {blocks.map(({ key, value, index, name, place }) => {
+          const moves = <ReorderContext.Provider value={context}><ReorderControls place={place} value={value} name={name} menu={props.handlePress === "menu"} /></ReorderContext.Provider>;
           return <li key={key} className="kjun-reorder-item" data-reordering={context?.grabbed === value || undefined}>
             <div className="kjun-reorder-body">{props.renderItem({ value, index, moveControls: custom ? moves : null })}</div>
             {!custom && moves}
