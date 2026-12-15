@@ -58,7 +58,8 @@ for (const width of [1440, 390]) test(`${width}: coverage cards keep spacing and
   await page.setViewportSize({ width, height: 1000 });
   await page.goto('/catalog?q=KjunCard&platform=react'); await ready(page);
   const cards = page.locator('.coverage-page .kjun-card:visible');
-  expect(await cards.count()).toBeGreaterThan(3);
+  await expect(page.locator('[data-coverage-service]:visible')).toHaveCount(3);
+  if (width === 390) await expect(page.locator('.coverage-component-card[data-coverage-component="KjunCard"]')).toBeVisible();
   for (const card of await cards.all()) {
     await mutedCard(card);
     await expect(card.locator(':scope > .kjun-card-body')).toHaveCSS('row-gap', '12px');
