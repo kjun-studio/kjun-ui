@@ -1,3 +1,4 @@
+import { collapse, reorder } from "./blocks.mjs";
 import { extensionContracts } from "./extensions.mjs";
 import formGroup from "./form-group.mjs";
 import select from "./select.mjs";
@@ -43,15 +44,8 @@ for (const platform of ["vue3", "react", "native"]) {
     table[platform].props[key] = ownQuery[key];
 }
 export const coreContracts = {
-  KjunCollapse: { vue3: {
-    events: { "after-open": { summary: "펼침을 마쳤을 때 한 번 알립니다." }, "after-close": { summary: "접기를 마쳤을 때 한 번 알립니다." } },
-    slots: { default: { summary: "접고 펼칠 본문을 넣습니다." } },
-  } },
-  KjunReorder: { vue3: {
-    events: { "update:order": { summary: "이동할 때마다 새 ID 순서를 요청합니다. v-model:order로 반영합니다." },
-      reorder: { summary: "이동을 마치면 value, from, to, order를 한 번 전달합니다. 위치는 0부터 시작합니다." } },
-    slots: { item: { summary: "value, index, moveControls로 항목을 구성합니다. 직접 배치할 때는 <component :is=\"moveControls\" />를 씁니다." } },
-  } },
+  KjunCollapse: collapse,
+  KjunReorder: reorder,
   ...extensionContracts,
   KjunFormGroup: formGroup,
   KjunSelect: select,
