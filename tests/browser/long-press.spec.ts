@@ -8,7 +8,9 @@ for (const platform of ['react', 'vue3', 'native']) {
     await openFixture(page, platform, '', 'long-press');
     const log = page.getByTestId('log');
     let expected = '';
-    for (const name of ['Tile', 'Row', 'Card', 'Send']) {
+    // The previous element loses focus between pointerdown and the hold.
+    await page.getByRole('button', { name: 'Ordinary' }).focus();
+    for (const name of ['Tile', 'Row', 'Card', 'Send', 'Inline']) {
       const target = page.getByRole('button', { name, exact: true });
       await hold(target);
       await expect(log).toHaveText(expected += 'L');
@@ -52,7 +54,7 @@ for (const platform of ['react', 'vue3', 'native']) {
     await openFixture(page, platform, '', 'long-press');
     const log = page.getByTestId('log');
     let expected = '';
-    for (const name of ['Tile', 'Card', 'Row', 'Send']) {
+    for (const name of ['Tile', 'Card', 'Row', 'Send', 'Inline']) {
       const target = page.getByRole('button', { name, exact: true });
       await expect(target).toHaveAttribute('aria-keyshortcuts', 'Shift+Enter');
       await target.press('Shift+Enter');

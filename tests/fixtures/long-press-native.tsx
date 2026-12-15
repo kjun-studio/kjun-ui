@@ -1,3 +1,4 @@
+import { Text } from 'react-native';
 import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
 import { demoFont, demoPalettes } from '../../shared/demo-colors';
@@ -24,6 +25,7 @@ function Page() {
     <KjunButton {...press} disabled>Disabled</KjunButton>
     <KjunButton {...press} loading>Loading</KjunButton>
     <KjunButton onPress={add('P')}>Ordinary</KjunButton>
+    <Text>See <KjunButton {...press} inline variant="link">Inline</KjunButton></Text>
     <output data-testid="log">{log}</output>
   </div>;
 }

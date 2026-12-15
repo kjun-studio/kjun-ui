@@ -50,7 +50,9 @@ export function bindLongPress(node: HTMLElement, invoke: () => void) {
     doc.addEventListener("pointerdown", finish, options);
     doc.addEventListener("scroll", abandon, options);
     doc.addEventListener("visibilitychange", finish, options);
-    doc.defaultView?.addEventListener("blur", finish, options);
+    // Focusing this control blurs the previous element just after pointerdown.
+    // Listening in capture would cancel every hold that moves focus.
+    doc.defaultView?.addEventListener("blur", finish, { signal: watch.signal });
     node.addEventListener("dragstart", abandon, options);
     node.addEventListener("click", e => {
       if (!consumed || e.detail === 0) return;

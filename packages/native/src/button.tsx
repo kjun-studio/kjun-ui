@@ -269,16 +269,21 @@ export function KjunButton(input: KjunButtonProps) {
   const hit = Math.max(0, (tokens.native.minimumTouchTarget - (textual ? tokens.button.typography[size].lineHeightPx : height)) / 2);
   if (inline) {
     // Inside a parent Text the action is a nested Text, so it takes the paragraph's size and line height and wraps with it.
-    const color = paint(false, false).ink;
+    const textStyle = { color: paint(false, false).ink, fontWeight: tokens.button.typography[size].fontWeight,
+      ...(disabled && isTextVariant ? { opacity: tokens.states.opacity.disabled } : {}),
+      ...(link ? { textDecorationLine: "underline" as const } : {}) };
+    const label = { accessibilityRole: "button" as const, accessibilityLabel: ariaLabel || props.accessibilityLabel, testID: props.testID,
+      accessibilityState: { ...props.accessibilityState, disabled: !!disabled || busy, busy } };
+    // Native Web Text only forwards clicks. Keep the responder inline so the label still flows with its paragraph.
+    if (Platform.OS === "web" && props.onLongPress) {
+      return <Pressable {...label} {...hold} disabled={!!disabled || busy} onPress={onPress}
+        style={{ display: "inline" as ViewStyle["display"] }}><FontText style={textStyle}>{children}</FontText></Pressable>;
+    }
     return (
-      <FontText accessibilityRole="button" accessibilityLabel={ariaLabel || props.accessibilityLabel} testID={props.testID}
-        accessibilityState={{ ...props.accessibilityState, disabled: !!disabled || busy, busy }}
-        {...(Platform.OS === "web" ? { "aria-disabled": disabled || busy || undefined } : {})}
-        {...hold} onPressIn={hold.onPressIn ?? undefined} onPressOut={hold.onPressOut ?? undefined} onLongPress={hold.onLongPress ?? undefined}
+      <FontText {...label} {...(Platform.OS === "web" ? { "aria-disabled": disabled || busy || undefined } : {})}
+        onPressIn={hold.onPressIn ?? undefined} onPressOut={hold.onPressOut ?? undefined} onLongPress={hold.onLongPress ?? undefined}
         onPress={disabled || busy ? undefined : event => onPress?.(event as never)} suppressHighlighting
-        style={{ color, fontWeight: tokens.button.typography[size].fontWeight,
-          ...(disabled && isTextVariant ? { opacity: tokens.states.opacity.disabled } : {}),
-          ...(link ? { textDecorationLine: "underline" as const } : {}) }}>{children}</FontText>
+        style={textStyle}>{children}</FontText>
     );
   }
   return (

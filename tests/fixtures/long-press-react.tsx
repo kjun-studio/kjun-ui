@@ -27,6 +27,7 @@ function Page() {
       <KjunButton {...press} loading>Loading</KjunButton>
       <KjunButton onClick={add('P')}>Ordinary</KjunButton>
     </form>
+    <p>See <KjunButton {...press} inline variant="link">Inline</KjunButton></p>
     <output data-testid="log">{log}</output>
   </div>;
 }
