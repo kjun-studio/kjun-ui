@@ -34345,7 +34345,7 @@
             "required": false,
             "default": "false",
             "description": "",
-            "summary": "이 컴포넌트의 사용자 입력 또는 주 행동을 막습니다. 별도 자식 컨트롤의 비활성은 직접 연결합니다.",
+            "summary": "행의 주 행동과 actions 영역의 보조 버튼·순서 변경 조작을 함께 막습니다. 보조 버튼만 끄려면 그 버튼에 disabled를 주세요.",
             "source": "packages/vue3/src/list.tsx"
           },
           {
@@ -34372,7 +34372,16 @@
             "required": false,
             "default": "false",
             "description": "Ends the row with a decorative chevron that marks it as navigation.",
-            "summary": "행 끝에 이동을 뜻하는 chevron-right 아이콘을 장식으로 둡니다. 화면 낭독기에는 읽히지 않으며 trailing과 함께 쓰면 맨 끝에 옵니다.",
+            "summary": "이동을 뜻하는 장식용 화살표를 표시합니다. 기본 위치는 행 끝이며 화면 낭독기에는 읽히지 않습니다.",
+            "source": "packages/vue3/src/list.tsx"
+          },
+          {
+            "name": "chevronPosition",
+            "type": "\"end\" | \"title\"",
+            "required": false,
+            "default": "\"end\"",
+            "description": "이동 행에서 화살표와 처리 중 스피너를 끝 또는 제목 옆에 표시한다.",
+            "summary": "chevron을 켠 버튼·링크 행에서 화살표의 위치를 정합니다. end는 값 뒤, title은 제목과 배지 바로 뒤에 놓습니다. 처리 중인 스피너도 같은 위치에 표시됩니다. 펼침·선택·스위치 표시에는 적용하지 않습니다.",
             "source": "packages/vue3/src/list.tsx"
           },
           {
@@ -34405,11 +34414,11 @@
             "required": false,
             "default": "—",
             "description": "One choice in a single-choice list: true draws a check at the end (in an open section or a multiple-choice list, a filled mark; unchosen rows an empty one). A pressable row given it (true or false) reads as a radio.",
-            "summary": "하나를 고르는 목록의 선택지입니다.",
+            "summary": "목록에서 이 행의 선택 여부를 지정합니다.",
             "details": [
               {
                 "label": "표시",
-                "text": "true면 행 끝에 강조색 체크를 그립니다. open 섹션에서는 고르지 않은 행에 빈 원을, 고른 행에 채운 체크와 selectedBg 면을 그리고, multiple 섹션에서는 행마다 체크칸을 그립니다. 누를 수 있는 행에 selected(true·false)를 주면 모든 플랫폼에서 radio로 읽히고 고른 행이 checked입니다. 고른 값은 앱이 관리합니다."
+                "text": "true면 행 끝에 강조색 체크를 그립니다. open 섹션에서는 고르지 않은 행에 빈 원을, 고른 행에 채운 체크와 selectedBg 면을 그리고, multiple 섹션에서는 행마다 체크칸을 그립니다. 누를 수 있는 행에 selected를 주면 multiple에서는 checkbox, 그 외에는 radio로 읽히고 고른 행이 checked입니다. 고른 값은 앱이 관리합니다."
               }
             ],
             "source": "packages/vue3/src/list.tsx",
@@ -34423,6 +34432,10 @@
             "description": "v-model:checked makes the whole row a switch: it draws one at the end and toggles on any press.",
             "summary": "행 전체를 스위치로 만듭니다.",
             "details": [
+              {
+                "label": "선택과 구분",
+                "text": "섹션의 선택값을 바꾸지 않으며 value는 순서 변경에 쓸 수 있습니다. 스위치만 누르게 하려면 actions에 별도 Switch를 넣습니다."
+              },
               {
                 "label": "동작",
                 "text": "v-model:checked로 연결합니다. 행 어디를 눌러도 update:checked로 반대 값을 알리고, 행 끝 스위치는 장식입니다. 행이 switch 역할과 checked 상태를 가집니다."
@@ -34441,7 +34454,7 @@
             "details": [
               {
                 "label": "동작",
-                "text": "true인 동안 누름을 무시하고, 화면 낭독기에 처리 중(aria-busy)으로 알립니다. 포커스와 역할은 그대로 남아 Tab으로 닿습니다. 스위치 행은 KjunSwitch의 loading처럼 손잡이 안에 스피너를 그리고, 다른 누르는 행은 선택 표시·체크·chevron 자리에 같은 크기의 스피너를 그립니다. 링크 행은 이동하지 않으며 hover·눌림 면도 칠하지 않습니다."
+                "text": "true인 동안 누름을 무시하고, 화면 낭독기에 처리 중(aria-busy)으로 알립니다. 포커스와 역할은 그대로 남아 Tab으로 닿습니다. 스위치 행은 KjunSwitch의 loading처럼 손잡이 안에 스피너를 그리고, 다른 누르는 행은 선택 표시·체크·chevron 자리에 같은 크기의 스피너를 그립니다. 웹 링크는 처리 중 주소를 제거하고 링크 역할과 포커스를 유지합니다. hover·눌림 면도 칠하지 않습니다."
               },
               {
                 "label": "사용",
@@ -34457,7 +34470,7 @@
             "required": false,
             "default": "—",
             "description": "This row's value in a section that owns its selection (v-model on the section): it is selected when the section's value holds it.",
-            "summary": "선택을 소유한 섹션(v-model) 안에서 이 행이 나타내는 값입니다. 섹션 값에 들어 있으면 selected로 그리고, 누르면 섹션이 다음 값을 알립니다.",
+            "summary": "선택을 소유한 섹션(v-model) 안에서 이 행이 나타내는 값입니다. 섹션 값에 들어 있으면 selected로 그리고, 누르면 섹션이 다음 값을 알립니다. checked가 있는 스위치 행은 선택에 참여하지 않습니다.",
             "source": "packages/vue3/src/list.tsx"
           },
           {
@@ -34994,7 +35007,7 @@
             "required": false,
             "default": "false",
             "description": "",
-            "summary": "이 컴포넌트의 사용자 입력 또는 주 행동을 막습니다. 별도 자식 컨트롤의 비활성은 직접 연결합니다.",
+            "summary": "행의 주 행동과 actions 영역의 보조 버튼·순서 변경 조작을 함께 막습니다. 보조 버튼만 끄려면 그 버튼에 disabled를 주세요.",
             "source": "packages/react/src/list.tsx"
           },
           {
@@ -35021,7 +35034,16 @@
             "required": false,
             "default": "false",
             "description": "Ends the row with a decorative chevron that marks it as navigation.",
-            "summary": "행 끝에 이동을 뜻하는 chevron-right 아이콘을 장식으로 둡니다. 화면 낭독기에는 읽히지 않으며 trailing과 함께 쓰면 맨 끝에 옵니다.",
+            "summary": "이동을 뜻하는 장식용 화살표를 표시합니다. 기본 위치는 행 끝이며 화면 낭독기에는 읽히지 않습니다.",
+            "source": "packages/react/src/list.tsx"
+          },
+          {
+            "name": "chevronPosition",
+            "type": "\"end\" | \"title\"",
+            "required": false,
+            "default": "\"end\"",
+            "description": "이동 행에서 화살표와 처리 중 스피너를 끝 또는 제목 옆에 표시한다.",
+            "summary": "chevron을 켠 버튼·링크 행에서 화살표의 위치를 정합니다. end는 값 뒤, title은 제목과 배지 바로 뒤에 놓습니다. 처리 중인 스피너도 같은 위치에 표시됩니다. 펼침·선택·스위치 표시에는 적용하지 않습니다.",
             "source": "packages/react/src/list.tsx"
           },
           {
@@ -35054,11 +35076,11 @@
             "required": false,
             "default": "—",
             "description": "One choice in a single-choice list: true draws a check at the end (in an open section or a multiple-choice list, a filled mark; unchosen rows an empty one). A pressable row given it (true or false) reads as a radio.",
-            "summary": "하나를 고르는 목록의 선택지입니다.",
+            "summary": "목록에서 이 행의 선택 여부를 지정합니다.",
             "details": [
               {
                 "label": "표시",
-                "text": "true면 행 끝에 강조색 체크를 그립니다. open 섹션에서는 고르지 않은 행에 빈 원을, 고른 행에 채운 체크와 selectedBg 면을 그리고, multiple 섹션에서는 행마다 체크칸을 그립니다. 누를 수 있는 행에 selected(true·false)를 주면 모든 플랫폼에서 radio로 읽히고 고른 행이 checked입니다. 고른 값은 앱이 관리합니다."
+                "text": "true면 행 끝에 강조색 체크를 그립니다. open 섹션에서는 고르지 않은 행에 빈 원을, 고른 행에 채운 체크와 selectedBg 면을 그리고, multiple 섹션에서는 행마다 체크칸을 그립니다. 누를 수 있는 행에 selected를 주면 multiple에서는 checkbox, 그 외에는 radio로 읽히고 고른 행이 checked입니다. 고른 값은 앱이 관리합니다."
               }
             ],
             "source": "packages/react/src/list.tsx",
@@ -35072,6 +35094,10 @@
             "description": "Makes the whole row a switch: it draws one at the end and toggles on any press.",
             "summary": "행 전체를 스위치로 만듭니다.",
             "details": [
+              {
+                "label": "선택과 구분",
+                "text": "섹션의 선택값을 바꾸지 않으며 value는 순서 변경에 쓸 수 있습니다. 스위치만 누르게 하려면 actions에 별도 Switch를 넣습니다."
+              },
               {
                 "label": "동작",
                 "text": "행 어디를 눌러도 onCheckedChange로 반대 값을 알리고, 행 끝 스위치는 장식입니다. 행이 switch 역할과 checked 상태를 가집니다."
@@ -35118,7 +35144,7 @@
             "details": [
               {
                 "label": "동작",
-                "text": "true인 동안 누름을 무시하고, 화면 낭독기에 처리 중(aria-busy)으로 알립니다. 포커스와 역할은 그대로 남아 Tab으로 닿습니다. 스위치 행은 KjunSwitch의 loading처럼 손잡이 안에 스피너를 그리고, 다른 누르는 행은 선택 표시·체크·chevron 자리에 같은 크기의 스피너를 그립니다. 링크 행은 이동하지 않으며 hover·눌림 면도 칠하지 않습니다."
+                "text": "true인 동안 누름을 무시하고, 화면 낭독기에 처리 중(aria-busy)으로 알립니다. 포커스와 역할은 그대로 남아 Tab으로 닿습니다. 스위치 행은 KjunSwitch의 loading처럼 손잡이 안에 스피너를 그리고, 다른 누르는 행은 선택 표시·체크·chevron 자리에 같은 크기의 스피너를 그립니다. 웹 링크는 처리 중 주소를 제거하고 링크 역할과 포커스를 유지합니다. hover·눌림 면도 칠하지 않습니다."
               },
               {
                 "label": "사용",
@@ -35134,7 +35160,7 @@
             "required": false,
             "default": "—",
             "description": "This row's value in a section that owns its selection (`value` on the section): it is selected when the section's value holds it.",
-            "summary": "선택을 소유한 섹션(value) 안에서 이 행이 나타내는 값입니다. 섹션 값에 들어 있으면 selected로 그리고, 누르면 섹션이 다음 값을 알립니다.",
+            "summary": "선택을 소유한 섹션(value) 안에서 이 행이 나타내는 값입니다. 섹션 값에 들어 있으면 selected로 그리고, 누르면 섹션이 다음 값을 알립니다. checked가 있는 스위치 행은 선택에 참여하지 않습니다.",
             "source": "packages/react/src/list.tsx"
           },
           {
@@ -35514,7 +35540,7 @@
             "required": false,
             "default": "false",
             "description": "",
-            "summary": "이 컴포넌트의 사용자 입력 또는 주 행동을 막습니다. 별도 자식 컨트롤의 비활성은 직접 연결합니다.",
+            "summary": "행의 주 행동과 actions 영역의 보조 버튼·순서 변경 조작을 함께 막습니다. 보조 버튼만 끄려면 그 버튼에 disabled를 주세요.",
             "source": "packages/native/src/list.tsx"
           },
           {
@@ -35541,7 +35567,16 @@
             "required": false,
             "default": "false",
             "description": "Ends the row with a decorative chevron that marks it as navigation.",
-            "summary": "행 끝에 이동을 뜻하는 chevron-right 아이콘을 장식으로 둡니다. 화면 낭독기에는 읽히지 않으며 trailing과 함께 쓰면 맨 끝에 옵니다.",
+            "summary": "이동을 뜻하는 장식용 화살표를 표시합니다. 기본 위치는 행 끝이며 화면 낭독기에는 읽히지 않습니다.",
+            "source": "packages/native/src/list.tsx"
+          },
+          {
+            "name": "chevronPosition",
+            "type": "\"end\" | \"title\"",
+            "required": false,
+            "default": "\"end\"",
+            "description": "이동 행에서 화살표와 처리 중 스피너를 끝 또는 제목 옆에 표시한다.",
+            "summary": "chevron을 켠 버튼·링크 행에서 화살표의 위치를 정합니다. end는 값 뒤, title은 제목과 배지 바로 뒤에 놓습니다. 처리 중인 스피너도 같은 위치에 표시됩니다. 펼침·선택·스위치 표시에는 적용하지 않습니다.",
             "source": "packages/native/src/list.tsx"
           },
           {
@@ -35574,11 +35609,11 @@
             "required": false,
             "default": "—",
             "description": "One choice in a single-choice list: true draws a check at the end (in an open section or a multiple-choice list, a filled mark; unchosen rows an empty one). A pressable row given it (true or false) reads as a radio.",
-            "summary": "하나를 고르는 목록의 선택지입니다.",
+            "summary": "목록에서 이 행의 선택 여부를 지정합니다.",
             "details": [
               {
                 "label": "표시",
-                "text": "true면 행 끝에 강조색 체크를 그립니다. open 섹션에서는 고르지 않은 행에 빈 원을, 고른 행에 채운 체크와 selectedBg 면을 그리고, multiple 섹션에서는 행마다 체크칸을 그립니다. 누를 수 있는 행에 selected(true·false)를 주면 모든 플랫폼에서 radio로 읽히고 고른 행이 checked입니다. 고른 값은 앱이 관리합니다."
+                "text": "true면 행 끝에 강조색 체크를 그립니다. open 섹션에서는 고르지 않은 행에 빈 원을, 고른 행에 채운 체크와 selectedBg 면을 그리고, multiple 섹션에서는 행마다 체크칸을 그립니다. 누를 수 있는 행에 selected를 주면 multiple에서는 checkbox, 그 외에는 radio로 읽히고 고른 행이 checked입니다. 고른 값은 앱이 관리합니다."
               }
             ],
             "source": "packages/native/src/list.tsx",
@@ -35592,6 +35627,10 @@
             "description": "Makes the whole row a switch: it draws one at the end and toggles on any press.",
             "summary": "행 전체를 스위치로 만듭니다.",
             "details": [
+              {
+                "label": "선택과 구분",
+                "text": "섹션의 선택값을 바꾸지 않으며 value는 순서 변경에 쓸 수 있습니다. 스위치만 누르게 하려면 actions에 별도 Switch를 넣습니다."
+              },
               {
                 "label": "동작",
                 "text": "행 어디를 눌러도 onCheckedChange로 반대 값을 알리고, 행 끝 스위치는 장식입니다. 행이 switch 역할과 checked 상태를 가집니다."
@@ -35638,7 +35677,7 @@
             "details": [
               {
                 "label": "동작",
-                "text": "true인 동안 누름을 무시하고, 화면 낭독기에 처리 중(busy 상태)으로 알립니다. 포커스와 역할은 그대로 남아 Tab으로 닿습니다. 스위치 행은 KjunSwitch의 loading처럼 손잡이 안에 스피너를 그리고, 다른 누르는 행은 선택 표시·체크·chevron 자리에 같은 크기의 스피너를 그립니다. 링크 행은 이동하지 않으며 hover·눌림 면도 칠하지 않습니다."
+                "text": "true인 동안 누름을 무시하고, 화면 낭독기에 처리 중(busy 상태)으로 알립니다. 포커스와 역할은 그대로 남아 Tab으로 닿습니다. 스위치 행은 KjunSwitch의 loading처럼 손잡이 안에 스피너를 그리고, 다른 누르는 행은 선택 표시·체크·chevron 자리에 같은 크기의 스피너를 그립니다. 웹 링크는 처리 중 주소를 제거하고 링크 역할과 포커스를 유지합니다. hover·눌림 면도 칠하지 않습니다."
               },
               {
                 "label": "사용",
@@ -35654,7 +35693,7 @@
             "required": false,
             "default": "—",
             "description": "This row's value in a section that owns its selection (`value` on the section): it is selected when the section's value holds it.",
-            "summary": "선택을 소유한 섹션(value) 안에서 이 행이 나타내는 값입니다. 섹션 값에 들어 있으면 selected로 그리고, 누르면 섹션이 다음 값을 알립니다.",
+            "summary": "선택을 소유한 섹션(value) 안에서 이 행이 나타내는 값입니다. 섹션 값에 들어 있으면 selected로 그리고, 누르면 섹션이 다음 값을 알립니다. checked가 있는 스위치 행은 선택에 참여하지 않습니다.",
             "source": "packages/native/src/list.tsx"
           },
           {

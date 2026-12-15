@@ -14622,6 +14622,13 @@
         "description": "Ends the row with a decorative chevron that marks it as navigation."
       },
       {
+        "name": "chevronPosition",
+        "type": "\"title\" | \"end\"",
+        "required": false,
+        "default": "\"end\"",
+        "description": "이동 행에서 화살표와 처리 중 스피너를 끝 또는 제목 옆에 표시한다."
+      },
+      {
         "name": "current",
         "type": "boolean",
         "required": false,
@@ -14884,6 +14891,13 @@
         "description": "Ends the row with a decorative chevron that marks it as navigation."
       },
       {
+        "name": "chevronPosition",
+        "type": "\"title\" | \"end\" | undefined",
+        "required": false,
+        "default": "—",
+        "description": "이동 행에서 화살표와 처리 중 스피너를 끝 또는 제목 옆에 표시한다."
+      },
+      {
         "name": "current",
         "type": "boolean | undefined",
         "required": false,
@@ -15115,6 +15129,13 @@
         "required": false,
         "default": "—",
         "description": "Ends the row with a decorative chevron that marks it as navigation."
+      },
+      {
+        "name": "chevronPosition",
+        "type": "\"end\" | \"title\" | undefined",
+        "required": false,
+        "default": "—",
+        "description": "이동 행에서 화살표와 처리 중 스피너를 끝 또는 제목 옆에 표시한다."
       },
       {
         "name": "current",
