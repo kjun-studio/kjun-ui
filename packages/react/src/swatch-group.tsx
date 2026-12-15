@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { tokens } from "@kjun-ui/tokens";
 import { bindRadioKeyboard } from "../../../shared/package-runtime/radio-keyboard";
+import { observeSwatchColumns } from "../../../shared/package-runtime/swatch-group-web";
 import { swatchAddVariant, swatchColumnBasis, swatchContent, swatchInk, swatchShape, swatchSize, type SwatchAddVariant, type SwatchOption, type SwatchShape, type SwatchSize } from "../../../shared/package-runtime/swatch-group";
 import { KjunIcon, type KjunIconProps } from "./button";
 
@@ -45,8 +46,11 @@ export function KjunSwatchGroup({
   const group = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (group.current) return bindRadioKeyboard(group.current);
+    if (group.current) return bindRadioKeyboard(group.current, { recoverRemovedButton: true });
   }, []);
+  useLayoutEffect(() => {
+    if (group.current) return observeSwatchColumns(group.current, columns, size);
+  }, [columns, size]);
 
   const pick = (option: KjunSwatchOption) => {
     if (disabled || option.disabled || selected === option.value) return;

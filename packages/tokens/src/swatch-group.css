@@ -20,17 +20,13 @@
 .kjun-swatch-group[data-shape="square"] { --_kjun-swatch-radius: var(--_kjun-extension-swatch-group-square-radius-md); }
 .kjun-swatch-group[data-shape="square"][data-size="sm"] { --_kjun-swatch-radius: var(--_kjun-extension-swatch-group-square-radius-sm); }
 .kjun-swatch-group[data-shape="square"][data-size="lg"] { --_kjun-swatch-radius: var(--_kjun-extension-swatch-group-square-radius-lg); }
-.kjun-swatch-group[data-columns] {
+.kjun-swatch-group[data-columns][data-grid] {
   display: grid;
   grid-template-columns: repeat(var(--_kjun-swatch-columns), minmax(0, 1fr));
   column-gap: 0;
-  row-gap: 0;
+  row-gap: var(--_kjun-swatch-row-gap);
   justify-items: center;
-  /* Rows take the same spacing as the columns: each cell adds half the leftover column width above and below,
-     and the group pulls that back at its edges. Percent margins resolve against the width (cell, then parent). */
-  margin-block: calc(-1 * var(--_kjun-swatch-ring-outset) - max(0px, (100% / var(--_kjun-swatch-columns) - var(--_kjun-swatch-size)) / 2));
 }
-.kjun-swatch-group[data-columns] > * { margin-block: max(0px, (100% - var(--_kjun-swatch-size)) / 2); }
 
 .kjun-swatch, .kjun-swatch-add {
   box-sizing: border-box;
@@ -91,3 +87,20 @@
 }
 .kjun-swatch[aria-checked="true"] { --_kjun-swatch-ring-color: var(--_kjun-color-brand); }
 .kjun-swatch:focus-visible, .kjun-swatch-add:focus-visible { --_kjun-swatch-ring-color: var(--_kjun-color-focus-ring); }
+
+@media (forced-colors: active) {
+  /* Shadows disappear here. Keep selection inside the tile and keyboard focus outside it. */
+  .kjun-swatch[aria-checked="true"] { position: relative; }
+  .kjun-swatch[aria-checked="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: var(--_kjun-extension-swatch-group-ring-width) solid Highlight;
+    pointer-events: none;
+  }
+  .kjun-swatch:focus-visible, .kjun-swatch-add:focus-visible {
+    outline: var(--_kjun-extension-swatch-group-ring-width) solid CanvasText;
+    outline-offset: var(--_kjun-extension-swatch-group-ring-gap);
+  }
+}

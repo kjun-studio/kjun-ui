@@ -41,6 +41,13 @@ export function swatchColumnBasis(columns: number | undefined): string | undefin
   return `${percentage}%`;
 }
 
+/** Each column needs room for a full ring on both sides, including adjacent hover and selection rings. */
+export function swatchColumnGap(width: number | undefined, columns: number | undefined, side: number, ringOutset: number) {
+  if (width === undefined || columns === undefined || swatchColumnBasis(columns) === undefined) return undefined;
+  const gap = width / columns - side;
+  return gap >= 2 * ringOutset ? gap : undefined;
+}
+
 export function swatchSize(size: unknown): SwatchSize {
   return size === "sm" || size === "lg" ? size : "md";
 }

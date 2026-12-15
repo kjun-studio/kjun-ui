@@ -106,7 +106,7 @@ export const inputs: Record<string, GuideAuthor> = {
   },
   KjunSwatchGroup: {
     parts: [
-      p("선택 그룹", "견본을 묶고 모양과 열 수를 정합니다. 열 수를 생략하면 폭에 따라 줄을 바꿉니다.", '[role="radiogroup"]'),
+      p("선택 그룹", "견본을 묶고 모양과 열 수를 정합니다. 열 수를 생략하거나 견본과 링이 들어갈 폭이 부족하면 줄을 바꿉니다.", '[role="radiogroup"]'),
       p("선택된 견본", "바깥 링으로 선택을 표시합니다. 색만 있는 견본에는 체크를 함께 표시하고, 이미지 견본은 링만 씁니다.", '[role="radio"][aria-checked="true"]'),
     ],
     figures: [

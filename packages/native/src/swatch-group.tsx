@@ -1,7 +1,7 @@
-import { useRef, useState, type ReactNode } from "react";
-import { Image, Platform, View, type ColorValue, type PressableProps, type ViewStyle } from "react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Image, Platform, StyleSheet, View, type ColorValue, type PressableProps, type ViewStyle } from "react-native";
 import { tokens } from "@kjun-ui/tokens";
-import { swatchAddVariant, swatchColumnBasis, swatchContent, swatchInk, swatchShape, swatchSize, type SwatchAddVariant, type SwatchOption, type SwatchShape, type SwatchSize } from "../../../shared/package-runtime/swatch-group";
+import { swatchAddVariant, swatchColumnBasis, swatchColumnGap, swatchContent, swatchInk, swatchShape, swatchSize, type SwatchAddVariant, type SwatchOption, type SwatchShape, type SwatchSize } from "../../../shared/package-runtime/swatch-group";
 import { AccessiblePressable, focusVisible } from "./a11y";
 import { KjunIcon } from "./button";
 import { useRadioKeyboard } from "./choice-accessibility";
@@ -39,21 +39,35 @@ const geometry = tokens.extensions.swatchGroup;
 const ringOutset = geometry.ringGap + geometry.ringWidth;
 const web = Platform.OS === "web";
 
+function useForcedColors() {
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    if (!web || typeof window.matchMedia !== "function") return;
+    const media = window.matchMedia("(forced-colors: active)");
+    const update = () => setActive(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return active;
+}
+
 type SwatchControlProps = Pick<PressableProps, "accessibilityLabel" | "accessibilityRole" | "accessibilityState" | "disabled" | "onPress"> & {
   side: number;
   radius: number;
+  forcedColors: boolean;
   controls?: string;
   backgroundColor?: ColorValue;
   style: ViewStyle;
   children?: ReactNode;
 };
 
-function SwatchControl({ side, radius: borderRadius, controls, backgroundColor, style, disabled, accessibilityRole, accessibilityState, children, ...props }: SwatchControlProps) {
+function SwatchControl({ side, radius: borderRadius, forcedColors, controls, backgroundColor, style, disabled, accessibilityRole, accessibilityState, children, ...props }: SwatchControlProps) {
   const { colors } = useKjunStyles();
   const [focused, setFocused] = useState(false);
   return (
     <AccessiblePressable {...props} accessibilityRole={accessibilityRole} accessibilityState={accessibilityState}
-      disabled={disabled} focusRing={false} {...(web ? { "aria-controls": controls } : {})}
+      disabled={disabled} focusRing={forcedColors} {...(web ? { "aria-controls": controls } : {})}
       onFocus={event => setFocused(focusVisible(event.currentTarget))} onBlur={() => setFocused(false)}
       style={state => {
         const hovered = "hovered" in state && state.hovered === true;
@@ -73,6 +87,11 @@ function SwatchControl({ side, radius: borderRadius, controls, backgroundColor, 
         alignItems: "center", justifyContent: "center",
         margin: style.borderWidth ? -style.borderWidth : undefined }}>
         {children}
+        {forcedColors && accessibilityState?.checked && (
+          <View aria-hidden style={[StyleSheet.absoluteFill, {
+            pointerEvents: "none", borderRadius, borderColor: "Highlight", borderWidth: geometry.ringWidth,
+          }]} />
+        )}
       </View>
     </AccessiblePressable>
   );
@@ -86,7 +105,8 @@ export function KjunSwatchGroup({
   const [groupWidth, setGroupWidth] = useState<number>();
   const selected = value === undefined ? internalValue : value;
   const group = useRef<View>(null);
-  useRadioKeyboard(group);
+  useRadioKeyboard(group, { recoverRemovedButton: true });
+  const forcedColors = useForcedColors();
 
   const size = swatchSize(declaredSize);
   const side = geometry.size[size];
@@ -95,9 +115,8 @@ export function KjunSwatchGroup({
   const radius = swatchShape(shape) === "square" ? geometry.squareRadius[size] : tokens.radius.radius9999;
   const columnCount = swatchColumnBasis(columns) === undefined ? undefined : columns;
   const innerWidth = groupWidth === undefined ? undefined : groupWidth - 2 * ringOutset;
-  const marginHorizontal = columnCount !== undefined && innerWidth !== undefined
-    ? Math.max(0, Math.floor((innerWidth / columnCount - side) / 2 * 100) / 100)
-    : undefined;
+  const gap = swatchColumnGap(innerWidth, columnCount, side, ringOutset);
+  const marginHorizontal = gap === undefined ? undefined : Math.floor(gap / 2 * 100) / 100;
 
   const pick = (option: KjunSwatchOption) => {
     if (disabled || option.disabled || selected === option.value) return;
@@ -114,10 +133,10 @@ export function KjunSwatchGroup({
       }}
       style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", padding: ringOutset, margin: -ringOutset,
         // Columns are laid out from the measured width; stay hidden until then so the cells do not jump.
-        opacity: columnCount !== undefined && marginHorizontal === undefined ? 0 : undefined,
+        opacity: columnCount !== undefined && groupWidth === undefined ? 0 : undefined,
         // Rows keep the same spacing as the columns, so the grid stays square at any width.
-        rowGap: columnCount === undefined ? geometry.gap : 2 * (marginHorizontal ?? 0),
-        columnGap: columnCount === undefined ? geometry.gap : 0 }}>
+        rowGap: marginHorizontal === undefined ? geometry.gap : 2 * marginHorizontal,
+        columnGap: marginHorizontal === undefined ? geometry.gap : 0 }}>
       {options.map(option => {
         const checked = selected === option.value;
         const blocked = disabled || !!option.disabled;
@@ -126,7 +145,7 @@ export function KjunSwatchGroup({
         const ink = swatchInk(option);
         const color = ink === "light" ? "white" : ink === "dark" ? "black" : colors.text;
         return (
-          <SwatchControl key={option.value} side={side} radius={radius} accessibilityRole="radio" accessibilityLabel={option.label}
+          <SwatchControl key={option.value} side={side} radius={radius} forcedColors={forcedColors} accessibilityRole="radio" accessibilityLabel={option.label}
             accessibilityState={{ checked, disabled: blocked }} disabled={blocked} onPress={() => pick(option)}
             backgroundColor={option.color || colors.secondary} style={{ marginHorizontal }}>
             {icon ? <KjunIcon name={icon} size={iconSize} color={color} /> : null}
@@ -136,7 +155,7 @@ export function KjunSwatchGroup({
         );
       })}
       {add && (
-        <SwatchControl side={side} radius={radius} accessibilityRole="button" accessibilityLabel={add.label}
+        <SwatchControl side={side} radius={radius} forcedColors={forcedColors} accessibilityRole="button" accessibilityLabel={add.label}
           accessibilityState={{ expanded: add.expanded, disabled }} disabled={disabled}
           controls={add.controls} onPress={add.onPress}
           backgroundColor={swatchAddVariant(add.variant) === "filled" ? colors.secondary : undefined}

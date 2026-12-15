@@ -76,6 +76,36 @@ for (const platform of ['react', 'vue3', 'native']) {
       }
     });
 
+    test('너비가 부족하면 줄바꿈하고 링이 들어가면 지정 열로 돌아간다', async ({ page }) => {
+      const palette = group(page, 'palette');
+      for (const [width, columns, gap] of [[260, 5, 12], [180, 3, 8], [239, 5, 8], [240, 5, 8], [260, 5, 12]]) {
+        await page.getByTestId('palette').evaluate((host, w) => { host.style.width = w + 'px'; }, width);
+        await expect.poll(async () => {
+          const cells = await boxes(palette);
+          return [
+            cells.filter(cell => Math.abs(cell.y - cells[0].y) < 1).length,
+            cells[1].x - cells[0].x - cells[0].width,
+            cells[columns].y - cells[0].y - cells[0].height,
+            cells[0].x - (await page.getByTestId('palette').boundingBox())!.x,
+          ];
+        }).toEqual([columns, gap, gap, width < 240 ? 0 : gap / 2]);
+        await expect(palette).toHaveCSS('opacity', '1');
+      }
+    });
+
+    if (platform !== 'native') test('그룹 자체 폭으로 행 간격을 계산하고 부모 위아래를 침범하지 않는다', async ({ page }) => {
+      const palette = group(page, 'palette');
+      await palette.evaluate(root => {
+        root.parentElement!.style.width = '640px';
+        root.style.width = '268px';
+      });
+      await expect.poll(async () => {
+        const cells = await boxes(palette);
+        const frame = (await page.getByTestId('palette').boundingBox())!;
+        return [cells[0].y - frame.y, cells[5].y - cells[0].y - 40, cells[9].y + 40 - frame.y - frame.height];
+      }).toEqual([0, 12, 0]);
+    });
+
     test('wrap uses gap 8', async ({ page }) => {
       const wrap = group(page, 'wrap', groupLabels.wrap);
       await expect(wrap.getByRole('radio')).toHaveCount(9);
@@ -133,6 +163,63 @@ for (const platform of ['react', 'vue3', 'native']) {
       await log(page, 1, wrapOptions[2].value);
       await page.keyboard.press('Tab');
       await expect(add(group(page, 'wrap'))).toBeFocused();
+    });
+
+    test('강제 색상에서도 선택한 이미지와 키보드 초점이 보인다', async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      const images = group(page, 'image');
+      // The fixture has solid images. Read the painted edge, since an image can cover an inset outline.
+      const selectionLine = async (item: Locator) => {
+        const png = await item.screenshot({ scale: 'css' });
+        return page.evaluate(async source => {
+          const image = new Image();
+          image.src = source;
+          await image.decode();
+          const ctx = document.createElement('canvas').getContext('2d')!;
+          ctx.drawImage(image, 0, 0);
+          const pixels = ctx.getImageData(0, Math.floor(image.height / 2), 4, 1).data;
+          // Ignore slight antialiasing at the curve. Compare RGB to the solid fill at x=3.
+          return [0, 1, 2, 3].findIndex(x =>
+            [0, 1, 2].every(channel => Math.abs(pixels[x * 4 + channel] - pixels[12 + channel]) < 32));
+        }, 'data:image/png;base64,' + png.toString('base64'));
+      };
+      const items = radios(page, 'image');
+      await expect.poll(() => selectionLine(items.first())).toBe(2);
+      await items.first().focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(items.nth(1)).toBeFocused();
+      await expect(items.nth(1)).toHaveAttribute('aria-checked', 'true');
+      await expect.poll(() => selectionLine(items.nth(1))).toBe(2);
+      await expect.poll(() => selectionLine(items.first())).toBe(0);
+      await expect(items.nth(1)).toHaveCSS('outline-style', 'solid');
+      await expect(images.getByRole('radio', { checked: true })).toHaveCount(1);
+      await radios(page, 'emoji').first().focus();
+      await expect(radios(page, 'emoji').first()).toHaveCSS('outline-style', 'solid');
+      await page.keyboard.press('ArrowRight');
+      await expect(radios(page, 'emoji').nth(1)).toHaveCSS('outline-style', 'solid');
+      await page.keyboard.press('Tab');
+      await expect(add(group(page, 'emoji'))).toHaveCSS('outline-style', 'solid');
+      await page.emulateMedia({ forcedColors: 'none' });
+      await expect.poll(() => selectionLine(items.nth(1))).toBe(0);
+    });
+
+    for (const key of ['Enter', 'Space']) test(`마지막 견본을 ${key}로 추가하면 새 선택으로 초점을 옮긴다`, async ({ page }) => {
+      const finish = group(page, 'finish');
+      await add(finish).focus();
+      await page.keyboard.press(key);
+      await expect(add(finish)).toHaveCount(0);
+      await expect(finish.getByRole('radio', { checked: true, name: paletteOptions[2].label })).toBeFocused();
+      await log(page, 0, null, 1);
+    });
+
+    test('추가 버튼이 사라져도 다른 곳으로 이동한 초점을 되찾지 않는다', async ({ page }) => {
+      const button = add(group(page, 'finish'));
+      const outside = page.getByTestId('custom-option');
+      await button.focus();
+      await outside.focus();
+      await button.evaluate(node => node.click());
+      await expect(button).toHaveCount(0);
+      await expect(outside).toBeFocused();
     });
 
     test('no match selects nothing', async ({ page }) => {

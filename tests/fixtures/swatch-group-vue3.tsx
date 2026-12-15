@@ -15,6 +15,7 @@ const values = reactive({
 });
 const customColor = ref<string>();
 const expanded = ref(false);
+const complete = ref(false);
 const log = reactive({ ...initialSwatchLog });
 const record = (value: string) => { log.last = value; log.changes += 1; };
 const bind = (group: keyof typeof values) => ({
@@ -72,6 +73,11 @@ createApp(() => {
         </div>
         <div data-testid="image">
           <KjunSwatchGroup ariaLabel={groupLabels.image} options={imageOptions} defaultValue={imageOptions[0].value} />
+        </div>
+        <div data-testid="finish">
+          <KjunSwatchGroup ariaLabel="마지막 견본 추가" options={paletteOptions.slice(0, complete.value ? 3 : 2)}
+            modelValue={paletteOptions[complete.value ? 2 : 0].value} onUpdate:modelValue={record}
+            add={complete.value ? undefined : add} onAdd={() => { recordAdd(); complete.value = true; }} />
         </div>
         <output data-testid="log">{JSON.stringify(log)}</output>
       </div>

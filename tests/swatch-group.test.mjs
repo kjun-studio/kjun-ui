@@ -11,7 +11,7 @@ const hooks = registerHooks({
     return nextResolve(isSwatchColor ? './color.ts' : specifier, context);
   },
 });
-const { swatchAddVariant, swatchColumnBasis, swatchContent, swatchInk, swatchShape, swatchSize } = await import('../shared/package-runtime/swatch-group.ts');
+const { swatchAddVariant, swatchColumnBasis, swatchColumnGap, swatchContent, swatchInk, swatchShape, swatchSize } = await import('../shared/package-runtime/swatch-group.ts');
 hooks.deregister();
 
 const option = { value: 'sample', label: 'Sample' };
@@ -53,6 +53,20 @@ test('column basis divides the width among positive integer columns to six decim
   for (const columns of [0, -1, NaN, undefined, 2.5, Infinity]) {
     assert.equal(swatchColumnBasis(columns), undefined, String(columns));
   }
+});
+
+test('견본과 양쪽 링을 수용하는 폭에서만 지정한 열 수를 사용한다', () => {
+  const { size, ringWidth, ringGap } = JSON.parse(readTokenFile('tokens.json')).extensions.swatchGroup;
+  const outset = ringWidth + ringGap;
+  for (const side of Object.values(size)) {
+    const minimum = (side + 2 * outset) * 5;
+    assert.equal(swatchColumnGap(minimum - 0.25, 5, side, outset), undefined);
+    assert.equal(swatchColumnGap(minimum, 5, side, outset), 2 * outset);
+  }
+  assert.equal(swatchColumnGap(260, 5, size.md, outset), 12);
+  assert.equal(swatchColumnGap(180, 5, size.md, outset), undefined);
+  assert.equal(swatchColumnGap(undefined, 5, size.md, outset), undefined);
+  assert.equal(swatchColumnGap(260, 2.5, size.md, outset), undefined);
 });
 
 test('swatch size accepts the three supported sizes and defaults to md', () => {

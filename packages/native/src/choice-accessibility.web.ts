@@ -37,9 +37,9 @@ export function useChoiceSpace(root: RefObject<View | null>, role?: string, disa
 }
 
 /** One Tab stop per group; arrow navigation follows focus even if selection is refused. */
-export function useRadioKeyboard(root: RefObject<View | null>) {
+export function useRadioKeyboard(root: RefObject<View | null>, { recoverRemovedButton = false } = {}) {
   useLayoutEffect(() => {
     const group = root.current as unknown as HTMLElement | null;
-    return group ? bindRadioKeyboard(group) : undefined;
-  }, [root]);
+    return group ? bindRadioKeyboard(group, { recoverRemovedButton }) : undefined;
+  }, [root, recoverRemovedButton]);
 }

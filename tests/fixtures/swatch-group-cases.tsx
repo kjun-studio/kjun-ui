@@ -18,6 +18,7 @@ export function SwatchGroupCases({ K }: {
   });
   const [customColor, setCustomColor] = useState<string>();
   const [expanded, setExpanded] = useState(false);
+  const [complete, setComplete] = useState(false);
   const [log, setLog] = useState(initialSwatchLog);
 
   const record = (last: string) => setLog(previous => ({ ...previous, last, changes: previous.changes + 1 }));
@@ -70,6 +71,11 @@ export function SwatchGroupCases({ K }: {
       </div>
       <div data-testid="image">
         <KjunSwatchGroup ariaLabel={groupLabels.image} options={imageOptions} defaultValue={imageOptions[0].value} />
+      </div>
+      <div data-testid="finish">
+        <KjunSwatchGroup ariaLabel="마지막 견본 추가" options={paletteOptions.slice(0, complete ? 3 : 2)}
+          value={paletteOptions[complete ? 2 : 0].value} onValueChange={record}
+          add={complete ? undefined : { ...add, onPress: () => { add.onPress(); setComplete(true); } }} />
       </div>
       <output data-testid="log">{JSON.stringify(log)}</output>
     </div>

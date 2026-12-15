@@ -7,7 +7,7 @@ export const swatchGroupOverrides = {
     ariaLabel: { summary: "화면 낭독기에 그룹의 선택 목적을 전하는 이름입니다." },
     size: { default: '"md"', summary: "견본과 추가 버튼의 지름입니다. sm은 32px, md는 40px, lg는 48px입니다." },
     shape: { default: '"circle"', summary: "견본과 추가 버튼의 모양입니다. square는 지름에 비례한 둥근 모서리(sm 8px, md 10px, lg 12px)를 씁니다." },
-    columns: { summary: "한 줄의 열 수입니다. 양의 정수일 때 각 열에 견본을 중앙 정렬합니다. 생략하거나 유효하지 않은 값을 주면 폭에 맞춰 줄바꿈합니다." },
+    columns: { summary: "한 줄의 열 수입니다. 양의 정수일 때 각 열에 견본을 중앙 정렬합니다. 견본과 링이 들어갈 폭이 부족하거나 유효한 열 수가 없으면 자동으로 줄바꿈합니다. 공간이 확보되면 지정한 열 수로 돌아갑니다." },
     disabled: { default: "false", summary: "그룹의 모든 견본과 추가 버튼을 비활성화합니다." },
   },
   vue3: {

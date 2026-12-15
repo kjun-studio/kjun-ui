@@ -1,6 +1,7 @@
 import { computed, createVNode, mergeProps, ref, watchEffect, type ExtractPublicPropTypes, type PropType } from "vue";
 import { tokens } from "@kjun-ui/tokens";
 import { bindRadioKeyboard } from "../../../shared/package-runtime/radio-keyboard";
+import { observeSwatchColumns } from "../../../shared/package-runtime/swatch-group-web";
 import { swatchAddVariant, swatchColumnBasis, swatchContent, swatchInk, swatchShape, swatchSize, type SwatchAddVariant, type SwatchOption, type SwatchShape, type SwatchSize } from "../../../shared/package-runtime/swatch-group";
 import { KjunIcon, type KjunIconProps } from "./button";
 import { defineComponent } from "./runtime/component";
@@ -35,7 +36,14 @@ export const KjunSwatchGroup = defineComponent({
   emits: { "update:modelValue": (_value: string) => true, add: () => true },
   setup(props, { attrs, emit }) {
     const group = ref<HTMLDivElement | null>(null);
-    watchEffect(onCleanup => { if (group.value) onCleanup(bindRadioKeyboard(group.value)); }, { flush: "post" });
+    watchEffect(onCleanup => {
+      if (group.value) onCleanup(bindRadioKeyboard(group.value, { recoverRemovedButton: true }));
+    }, { flush: "post" });
+    const columnCount = computed(() => typeof props.columns === "string" ? Number(props.columns) : props.columns);
+    watchEffect(onCleanup => {
+      const cleanup = group.value && observeSwatchColumns(group.value, columnCount.value, swatchSize(props.size));
+      if (cleanup) onCleanup(cleanup);
+    }, { flush: "post" });
 
     const internalValue = ref(props.defaultValue);
     const selected = computed(() => props.modelValue === undefined ? internalValue.value : props.modelValue);
@@ -49,7 +57,7 @@ export const KjunSwatchGroup = defineComponent({
       const { options, disabled, add } = props;
       const size = swatchSize(props.size);
       const iconSize = tokens.extensions.swatchGroup.iconSize[size];
-      const columns = typeof props.columns === "string" ? Number(props.columns) : props.columns;
+      const columns = columnCount.value;
       const grid = swatchColumnBasis(columns) !== undefined;
       const buttons = options.map(option => {
         const checked = selected.value === option.value;
