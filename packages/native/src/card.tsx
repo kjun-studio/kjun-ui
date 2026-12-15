@@ -1,3 +1,4 @@
+import { useNativeLongPress } from "./long-press";
 import { tokens, type CardElevation, type CardPadding, type CardRadius, type CardSurface, type ColorRole } from "@kjun-ui/tokens";
 import { useContext, useEffect, type ReactNode } from "react";
 import { Platform, View, type AccessibilityState, type GestureResponderEvent, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
@@ -58,6 +59,8 @@ export interface KjunCardProps {
   testID?: string;
   /** Native id of the card's root view (an element id on the web), e.g. for aria-labelledby. */
   nativeID?: string;
+  /** Hold for 500ms for the secondary action, without triggering the primary press. */
+  onLongPress?: (event: GestureResponderEvent) => void;
   onPress?: (event: GestureResponderEvent) => void;
   /** Marks the title as a header (aria-level on the web; default 3); false keeps plain text. A pressable card's title is never a header. */
   headingLevel?: CardHeadingLevel;
@@ -67,7 +70,7 @@ export interface KjunCardProps {
 export function KjunCard({ title, subtitle, header, headerActions, media, mediaPosition = "top", mediaAspect, footer,
   padding = "md", bodyPadding = padding, radius = "md", surface = "default",
   elevation = "flat", border = false, dividers = false, children, style,
-  pressable = false, href, target, rel, disabled = false, ariaLabel, onPress, headingLevel = 3, footerAlign = "start", testID, nativeID, accessibilityRole, accessibilityState,
+  pressable = false, href, target, rel, disabled = false, ariaLabel, onPress, onLongPress, headingLevel = 3, footerAlign = "start", testID, nativeID, accessibilityRole, accessibilityState,
 }: KjunCardProps) {
   const { colors } = useKjunStyles();
   // In a KjunTiles cell the card fills the cell, so cards in a row share the tallest height (Web: the cell grid).
@@ -79,6 +82,7 @@ export function KjunCard({ title, subtitle, header, headerActions, media, mediaP
   const has = { header: present(header), title: present(title), subtitle: present(subtitle), actions: present(headerActions),
     body: present(children), footer: present(footer), media: present(media) };
   const link = href !== undefined, interactive = pressable || link;
+  const hold = useNativeLongPress({ onLongPress }, !interactive || disabled);
   const deviceLink = Platform.OS !== "web" && link && !onPress;
   useEffect(() => warnCardDeviceLink(deviceLink), [deviceLink]);
   const layout = cardLayout(has, { pressable: interactive, link, headingLevel, surface, padding, mediaPosition });
@@ -158,6 +162,6 @@ export function KjunCard({ title, subtitle, header, headerActions, media, mediaP
   return interactive
     ? <AccessiblePressable {...ids} accessibilityRole={link ? "link" : accessibilityRole ?? "button"} accessibilityLabel={ariaLabel ?? (typeof title === "string" ? title : undefined)} accessibilityState={{ ...(link ? {} : accessibilityState), disabled }} disabled={disabled}
         {...(Platform.OS === "web" && link && !disabled ? { href, hrefAttrs: { target, rel: linkRel(target, rel) } } : {})}
-        onPress={onPress} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [base, lift(hovered), pressed && !disabled ? { transform: [{ scale: tokens.states.scale.surfacePressed }] } : null, disabled ? { opacity: tokens.states.opacity.disabled } : null]}>{painted}</AccessiblePressable>
+        {...hold} onPress={onPress} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [base, lift(hovered), pressed && !disabled ? { transform: [{ scale: tokens.states.scale.surfacePressed }] } : null, disabled ? { opacity: tokens.states.opacity.disabled } : null]}>{painted}</AccessiblePressable>
     : <View {...ids} style={base}>{painted}</View>;
 }

@@ -1,7 +1,8 @@
+import { useLongPress } from "./long-press";
 import { warnNestedControls } from "../../../shared/package-runtime/nested-controls";
 import { cardLayout, type CardHeadingLevel, type CardMediaAspect, type CardMediaPosition } from "../../../shared/package-runtime/card-layout";
 import { tokens, type CardElevation, type CardPadding, type CardRadius, type CardSurface } from "@kjun-ui/tokens";
-import { useEffect, useRef, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { hasContent as present } from "../../../shared/package-runtime/content-presence";
 import { linkRel } from "../../../shared/package-runtime/list-row";
 import { CardActionsContext } from "./card-actions-context";
@@ -26,6 +27,8 @@ export interface KjunCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "tit
   elevation?: CardElevation;
   border?: boolean;
   dividers?: boolean;
+  /** Hold for 500ms, right click or press Shift+Enter for a secondary action. */
+  onLongPress?: () => void;
   /** Makes the whole card one button (onClick). Do not put buttons or links inside a pressable card. */
   pressable?: boolean;
   /** Makes the whole card one link (an a element), such as a card that opens a page. Like pressable, no buttons or links inside.
@@ -47,10 +50,11 @@ export interface KjunCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "tit
 export function KjunCard({ title, subtitle, header, headerActions, media, mediaPosition = "top", mediaAspect, footer,
   padding = "md", bodyPadding = padding, radius = "md", surface = "default",
   elevation = "flat", border = false, dividers = false, pressable = false, href, target, rel, disabled = false, ariaLabel, headingLevel = 3, footerAlign = "start",
-  children, style, className = "", onClick, onKeyDown, onKeyUp, ...props
+  children, style, className = "", onClick, onLongPress, onKeyDown, onKeyUp, ...props
 }: KjunCardProps) {
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const link = href !== undefined;
+  const hold = useLongPress((pressable || link) && !disabled ? onLongPress : undefined, root);
   // Checked after every render, so a control added later still warns.
   useEffect(() => {
     if (pressable || link) warnNestedControls(root.current, "KJUN Card: a pressable or link card contains buttons or links; move them out or drop pressable/href.");
@@ -88,7 +92,7 @@ export function KjunCard({ title, subtitle, header, headerActions, media, mediaP
   const rows = [layout.header, parts.body, parts.footer].filter(Boolean).length;
   // Typed as div so the HTML attributes apply; an a element takes the same ones.
   const Root = (link ? "a" : "div") as "div";
-  return <Root {...props} {...press} ref={root as RefObject<HTMLDivElement>} className={["kjun-card", className].filter(Boolean).join(" ")}
+  return <Root {...props} {...press} {...hold} className={["kjun-card", className].filter(Boolean).join(" ")}
     data-surface={surface} data-padding={padding} data-body-padding={bodyPadding}
     data-border={border} data-dividers={dividers} data-elevation={elevation} data-media={layout.sideMedia ? "start" : undefined} data-actions-beside={layout.actionsBeside || undefined}
     style={{

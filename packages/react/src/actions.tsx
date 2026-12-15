@@ -213,7 +213,7 @@ export function KjunCopyButton({
   );
 }
 export interface KjunRefreshButtonProps
-  extends Omit<KjunButtonProps, "onClick" | "children" | "prefix" | "suffix" | "inline"> {
+  extends Omit<KjunButtonProps, "onClick" | "onLongPress" | "children" | "prefix" | "suffix" | "inline"> {
   targetName?: string;
   mode?: "icon" | "text";
   text?: string;

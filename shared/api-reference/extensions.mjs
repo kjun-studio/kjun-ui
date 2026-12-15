@@ -1,3 +1,4 @@
+import { longPressContract } from "./long-press.mjs";
 import { readFileSync } from "node:fs";
 import { detail, event, slot, fields } from "./helpers.mjs";
 import { eventCalendarProp, eventCalendarEvents, eventCalendarTypes } from "./event-calendar.mjs";
@@ -383,6 +384,7 @@ export const extensionContracts = Object.fromEntries(Object.entries(bindings).ma
     else if (key === "formatValue") entry = detail("각 손잡이의 숫자를 표시 문자열로 바꿉니다.", { "인자와 반환": "(value: number) => string. RangeSlider는 시작·끝 값에 각각 적용합니다. 생략하면 Provider 언어의 숫자 서식(예: 980,000)에 min·step의 소수 자릿수를 맞춰 씁니다(step 0.5면 1.0·1.5).", "접근성": "화면 출력과 " + (platform === "native" ? "accessibilityValue.text" : "aria-valuetext") + "에 같은 문자열을 사용합니다. showValue=false여도 접근성 값 설명은 유지합니다.", "상태 책임": platform === "vue3" ? "modelValue와 update:modelValue·change 이벤트는 숫자 형식을 유지합니다." : "value와 onValueChange·onChangeCommit 콜백은 숫자 또는 숫자 쌍 형식을 유지합니다." });
     else if (name === "KjunChip" && platform === "native" && chipNative[key]) entry = { ...chipNative[key] };
     else if (name === "KjunChip" && chipRoot[key]) entry = { ...chipRoot[key] };
+    else if (name === "KjunListRow" && key === "onLongPress") entry = longPressContract(name, platform);
     else if (key.startsWith("on")) entry = callback(name, key, platform);
     else if (name === "KjunTopNavigation" && topNavigationSlots[key]) entry = topNavigationSlots[key];
     else if (name === "KjunListRow" && key === "chevronPosition") entry = { type: '"end" | "title"', default: '"end"', summary: "chevron을 켠 버튼·링크 행에서 화살표의 위치를 정합니다. end는 값 뒤, title은 제목과 배지 바로 뒤에 놓습니다. 처리 중인 스피너도 같은 위치에 표시됩니다. 펼침·선택·스위치 표시에는 적용하지 않습니다." };

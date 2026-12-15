@@ -1,3 +1,4 @@
+import { longPressProps, useLongPress } from "./runtime/long-press";
 import { computed, h, inject, onBeforeUnmount, ref, watch, type ExtractPublicPropTypes, type PropType, type SlotsType, type VNodeChild } from "vue";
 import { spinnerGlyph } from "./spinner-glyph";
 import { defineComponent } from "./runtime/component";
@@ -69,6 +70,7 @@ export function useActionSize(requested: () => ButtonSize | undefined, fallback:
 }
 
 const kjunButtonProps = {
+  ...longPressProps,
   variant: { type: String as PropType<ButtonVariant>, default: "primary" },
   size: { type: String as PropType<ButtonSize>, default: undefined },
   /** "circle" makes a button round: as wide as its height with a full radius. It takes an icon alone or a short label alone
@@ -103,6 +105,7 @@ export const KjunButton = defineComponent({
     const size = useActionSize(() => props.size, "md");
     const inheritedShape = inject(kjunActionShapeKey, null);
     const busy = useMinimumLoading(() => props.loading);
+    const hold = useLongPress(() => props.disabled || busy.value ? undefined : props.onLongPress);
     const navigation = inject(kjunTopNavigationKey, null);
     // Card header actions wrap long labels, like a button given wrap.
     const cardActions = inject(kjunCardActionsKey, false);
@@ -136,6 +139,7 @@ export const KjunButton = defineComponent({
       const appWidth = (attrs.style as Record<string, unknown> | undefined)?.width;
       return (
         <button
+          {...hold()}
           type={props.type}
           class="kjun-button"
           data-variant={props.variant}

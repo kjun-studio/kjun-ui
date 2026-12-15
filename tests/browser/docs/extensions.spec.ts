@@ -50,6 +50,17 @@ async function chooseTime(page: Page, label: string, option: string) {
   await page.keyboard.type(option);
 }
 for (const platform of platforms) {
+  test(`${platform} Pressable distinguishes a hold from a tap in preview and copied usage`, async ({ page }) => {
+    await visit(page, platform, "KjunPressable");
+    for (const copy of [false, true]) {
+      if (copy) await replay(page, platform, "KjunPressable", "usage");
+      const tile = page.getByRole("button", { name: "추억 지도에서 보기" });
+      await tile.click({ delay: 650 });
+      await expect(page.getByText("지도 미리보기", { exact: true })).toBeVisible();
+      await tile.click();
+      await expect(page.getByText("지도 열기", { exact: true })).toBeVisible();
+    }
+  });
   for (const mode of ['full', 'usage'] as const) test(`${platform} list leading size and icon background controls survive ${mode} copied code`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await visit(page, platform, "KjunListRow", { leadingSize: "xs", iconBackground: true, iconColor: true });

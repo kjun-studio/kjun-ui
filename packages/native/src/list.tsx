@@ -1,3 +1,4 @@
+import { useNativeLongPress } from "./long-press";
 import { hasContent } from "../../../shared/package-runtime/content-presence";
 import { nodeText } from "../../../shared/package-runtime/node-text";
 import { KjunSpinnerGlyph } from "./spinner-glyph";
@@ -90,6 +91,8 @@ export interface KjunListRowProps {
   busy?: boolean;
   /** This row's value in a section that owns its selection (`value` on the section): it is selected when the section's value holds it. */
   value?: ListChoiceValue;
+  /** Hold for 500ms for the secondary action, without triggering the primary press. */
+  onLongPress?: (event: GestureResponderEvent) => void;
   onPress?: (event: GestureResponderEvent) => void;
   /** Name of a pressable or link row, e.g. with the amount a screen reader should hear. */
   ariaLabel?: string;
@@ -125,7 +128,7 @@ function ChoiceMark({ checkbox, on }: { checkbox: boolean; on: boolean }) {
     {on && <KjunIcon name="check" size={list.markIconSize} color={colors.onBrand} />}
   </View>;
 }
-export function KjunListRow({ title, description: descriptionNode, badge, icon, leadingSize, iconColor, iconBackground, leading, trailing, trailingDescription, trailingPosition = "side", actions, href, target, rel, disabled = false, destructive = false, emphasized = false, chevron = false, chevronPosition = "end", current = false, selected: ownSelected, checked, onCheckedChange, busy = false, value, onPress: ownPress, ariaLabel, children, titleLines, descriptionLines, expanded, onExpandedChange, expandedContent }: KjunListRowProps) {
+export function KjunListRow({ title, description: descriptionNode, badge, icon, leadingSize, iconColor, iconBackground, leading, trailing, trailingDescription, trailingPosition = "side", actions, href, target, rel, disabled = false, destructive = false, emphasized = false, chevron = false, chevronPosition = "end", current = false, selected: ownSelected, checked, onCheckedChange, busy = false, value, onPress: ownPress, onLongPress, ariaLabel, children, titleLines, descriptionLines, expanded, onExpandedChange, expandedContent }: KjunListRowProps) {
   const { colors } = useKjunStyles(), { divider, selection, ringRadius, column: sharedColumn = 0, closes = false } = useContext(ListRowContext), { open, details = false, compact, muted = false, inset: sectionInset } = useContext(ListShapeContext);
   const choice = listRowChoice(selection, value, ownSelected, checked), selected = choice.selected;
   const id = "kjun-" + useId().replace(/[^\w-]/g, "");
@@ -135,7 +138,7 @@ export function KjunListRow({ title, description: descriptionNode, badge, icon, 
   const expandable = listRowExpandable({ expanded, checked, selected, href });
   const onPress = choice.press ? (event: GestureResponderEvent) => { choice.press(); ownPress?.(event); }
     : expandable ? (event: GestureResponderEvent) => { onExpandedChange?.(!expanded); ownPress?.(event); } : ownPress;
-  const kind = listRowKind({ checked, selected, href, pressable: !!(onPress || href), mode: selection.mode }), toggle = kind === "switch";
+  const kind = listRowKind({ checked, selected, href, pressable: !!(onPress || onLongPress || href), mode: selection.mode }), toggle = kind === "switch";
   const choiceRow = kind === "radio" || kind === "checkbox", endMark = listRowEnd({ kind, selected, mode: selection.mode, open, busy });
   const deviceLink = Platform.OS !== "web" && !!href && !onPress;
   const looseChoice = choiceRow && selection.mode === "none";
@@ -236,6 +239,7 @@ export function KjunListRow({ title, description: descriptionNode, badge, icon, 
   const role = selection.mode === "single" ? undefined : "listitem" as const, inset = paddingX + (front ? column + gap : 0);
   const shape = open ? { marginHorizontal: list.open.rowInset, borderRadius: list.open.rowRadius } : {};
   const head = { flexDirection: "row" as const, alignItems: "center" as const, gap, backgroundColor: fill };
+  const hold = useNativeLongPress({ onLongPress, onPressIn: () => setPressed(true), onPressOut: () => setPressed(false) }, disabled || busy);
   const row = <>
     {/* Rows run edge to edge, so like Web the keyboard ring draws inside them. */}
     {pressable ? <Pressable focusRingInset focusRingRadius={open ? list.open.rowRadius : ringRadius} {...(Platform.OS === "web" && kind === "link" && !disabled && !busy ? { href, hrefAttrs: { target, rel: linkRel(target, rel) } } : {})}
@@ -246,7 +250,7 @@ export function KjunListRow({ title, description: descriptionNode, badge, icon, 
       accessibilityState={{ disabled, busy, ...(toggle ? { checked: !!checked } : {}), ...(choiceRow ? { checked: !!selected } : {}), ...(expandable ? { expanded: !!expanded } : {}), ...(now && Platform.OS !== "web" ? { selected: true } : {}) }}
       // The item open now: aria-current on Native Web (aria-selected is not for buttons or links), selected on a device.
       {...(Platform.OS === "web" && now ? { "aria-current": now } : {})}
-      onHoverIn={() => setHovered(true)} onHoverOut={() => setHovered(false)} onPressIn={() => setPressed(true)} onPressOut={() => setPressed(false)}
+      onHoverIn={() => setHovered(true)} onHoverOut={() => setHovered(false)} {...hold}
       // A busy row ignores presses but keeps its focus and role, so it stays reachable and reads as busy.
       onPress={(event) => { if (busy) return; if (toggle) onCheckedChange?.(!checked); onPress?.(event); }}
       style={{ ...style, opacity: disabled ? tokens.states.opacity.disabled : 1 }}>{parts}</Pressable>

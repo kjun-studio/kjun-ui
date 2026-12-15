@@ -1,7 +1,9 @@
+import { longPressProps, useLongPress } from "./runtime/long-press";
 import { mergeProps, type ExtractPublicPropTypes, type PropType, type SlotsType, type VNodeChild } from "vue";
 import { defineComponent } from "./runtime/component";
 
 const kjunPressableProps = {
+  ...longPressProps,
   /** The name read by screen readers; needed when the content has no text of its own. */
   ariaLabel: { type: String, default: undefined },
   /** Blocks presses and dims the content. */
@@ -29,6 +31,7 @@ export const KjunPressable = defineComponent({
   emits: { click: (_event: MouseEvent) => true },
   slots: Object as SlotsType<{ default?: () => VNodeChild }>,
   setup(props, { slots, emit, attrs }) {
+    const hold = useLongPress(() => props.disabled ? undefined : props.onLongPress);
     // Like a native button: Enter presses once on keydown (a held key does not repeat), Space presses on release.
     const key = (event: KeyboardEvent, up: boolean) => {
       call(attrs[up ? "onKeyup" : "onKeydown"], event);
@@ -38,7 +41,7 @@ export const KjunPressable = defineComponent({
     };
     return () => {
       const { tabindex, onKeydown: _down, onKeyup: _up, ...rest } = attrs;
-      return <div {...mergeProps({ role: "button", class: "kjun-pressable" }, rest, {
+      return <div {...mergeProps({ role: "button", class: "kjun-pressable" }, rest, hold(), {
         tabindex: props.disabled ? -1 : tabindex ?? 0,
         "aria-label": props.ariaLabel ?? rest["aria-label"], "aria-disabled": props.disabled || undefined,
         "data-press-effect": props.pressEffect === "none" ? "none" : undefined, "data-focus-inset": props.focusRingInset ? "" : undefined,

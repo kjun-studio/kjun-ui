@@ -79,6 +79,8 @@ for (const platform of ["react", "native"]) {
             "name",
             "id",
           ].includes(p.name) ||
+          // These two Native components inherit their long press directly from PressableProps.
+          (platform === "native" && p.name === "onLongPress" && ["KjunButton", "KjunPressable"].includes(name)) ||
           p.declarations?.some(
             (d) =>
               d

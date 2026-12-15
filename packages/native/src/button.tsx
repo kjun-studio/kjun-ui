@@ -1,3 +1,4 @@
+import { useNativeLongPress } from "./long-press";
 import { FontText, useReducedMotion } from "./internal";
 import { KjunSpinnerGlyph } from "./spinner-glyph";
 import { typeStyle } from "./typography";
@@ -195,6 +196,7 @@ export function KjunButton(input: KjunButtonProps) {
   const alertActions = useContext(AlertActionsContext);
   const { colors: c, fontFamily } = useKjunStyles();
   const busy = useMinimumLoading(loading);
+  const hold = useNativeLongPress(props, !!disabled || busy);
   const navigation = useContext(TopNavigationContext);
   const compactActionBar = useContext(BottomActionBarContext);
   const formActions = useContext(FormActionsContext);
@@ -272,6 +274,7 @@ export function KjunButton(input: KjunButtonProps) {
       <FontText accessibilityRole="button" accessibilityLabel={ariaLabel || props.accessibilityLabel} testID={props.testID}
         accessibilityState={{ ...props.accessibilityState, disabled: !!disabled || busy, busy }}
         {...(Platform.OS === "web" ? { "aria-disabled": disabled || busy || undefined } : {})}
+        {...hold} onPressIn={hold.onPressIn ?? undefined} onPressOut={hold.onPressOut ?? undefined} onLongPress={hold.onLongPress ?? undefined}
         onPress={disabled || busy ? undefined : event => onPress?.(event as never)} suppressHighlighting
         style={{ color, fontWeight: tokens.button.typography[size].fontWeight,
           ...(disabled && isTextVariant ? { opacity: tokens.states.opacity.disabled } : {}),
@@ -281,6 +284,7 @@ export function KjunButton(input: KjunButtonProps) {
   return (
     <Pressable
       {...props}
+      {...hold}
       accessibilityRole="button"
       accessibilityLabel={ariaLabel || props.accessibilityLabel}
       accessibilityState={{ ...props.accessibilityState, disabled: !!disabled || busy, busy }}

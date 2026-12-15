@@ -176,7 +176,7 @@ export function renderExtensionExample(name: string, tools: ExampleTools): any {
     case "KjunPressable":
       // The shape is the app's: a rounded, padded area that is neither a button nor a card.
       return h("Stack", {}, [h("Box", { width: 280 }, h(name, { ariaLabel: "추억 지도에서 보기", disabled, pressEffect: settings.pressEffect, focusRingInset: settings.focusRingInset,
-        style: platform === "vue3" ? { borderRadius: "16px", overflow: "hidden" } : { borderRadius: 16, overflow: "hidden" }, ...action(() => set("message", "지도 열기")) },
+        style: platform === "vue3" ? { borderRadius: "16px", overflow: "hidden" } : { borderRadius: 16, overflow: "hidden" }, ...action(() => set("message", "지도 열기")), onLongPress: () => set("message", "지도 미리보기") },
         h("KjunCard", { title: "교토 3박 4일", subtitle: "사진 128장 · 7월 14일–17일", surface: "muted" }))),
       h("Text", {}, get("message", "누르기 전"))]);
     case "KjunBottomActionBar":

@@ -1,3 +1,4 @@
+import { longPressProps, useLongPress } from "./runtime/long-press";
 import { warnNestedControls } from "../../../shared/package-runtime/nested-controls";
 import { cardLayout, type CardHeadingLevel, type CardMediaAspect, type CardMediaPosition } from "../../../shared/package-runtime/card-layout";
 import { mergeProps, onMounted, onUpdated, provide, ref, type ExtractPublicPropTypes, type PropType, type SlotsType, type VNodeChild } from "vue";
@@ -18,6 +19,7 @@ const CardActions = defineComponent({
 });
 
 const kjunCardProps = {
+  ...longPressProps,
   /** The card title; the title slot can carry an icon or an emphasised number instead. */
   title: { type: String, default: undefined },
   subtitle: { type: String, default: undefined },
@@ -68,6 +70,7 @@ export const KjunCard = defineComponent({
   }>,
   setup(props, { slots, emit, attrs }) {
     const root = ref<HTMLElement | null>(null);
+    const hold = useLongPress(() => (props.pressable || props.href !== undefined) && !props.disabled ? props.onLongPress : undefined, root);
     // Checked after every render, so a control added later still warns.
     const warn = () => {
       if (props.pressable || props.href !== undefined) warnNestedControls(root.value, "KJUN Card: a pressable or link card contains buttons or links; move them out or drop pressable/href.");
@@ -114,7 +117,7 @@ export const KjunCard = defineComponent({
       const Title = (layout.titleLevel ? `h${layout.titleLevel}` : "p") as "p";
       const rows = [layout.header, parts.body, parts.footer].filter(Boolean).length;
       return (
-        <Root ref={root} {...mergeProps(rest, press, {
+        <Root {...mergeProps(rest, press, hold(), {
           onClick: (event: MouseEvent) => {
             if ((props.pressable || link) && props.disabled) { if (link) event.preventDefault(); return; }
             emit("click", event);

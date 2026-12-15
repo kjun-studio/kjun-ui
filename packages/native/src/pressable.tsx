@@ -1,3 +1,4 @@
+import { useNativeLongPress } from "./long-press";
 import { tokens } from "@kjun-ui/tokens";
 import { forwardRef, useState, type ForwardRefExoticComponent, type ReactNode, type RefAttributes } from "react";
 import { StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
@@ -25,9 +26,10 @@ const corners = ["borderRadius", "borderTopLeftRadius", "borderTopRightRadius", 
  * (a map preview, a photo tile). KJUN supplies the press layer, the focus ring, the role and the touch target.
  */
 export const KjunPressable: ForwardRefExoticComponent<KjunPressableProps & RefAttributes<KjunViewHandle>> = forwardRef<KjunViewHandle, KjunPressableProps>(
-  function KjunPressable({ children, style, ariaLabel, disabled = false, pressEffect = "overlay", focusRingInset, onPressIn, onPressOut, onHoverIn, onHoverOut, onLayout, ...props }, ref) {
+  function KjunPressable({ children, style, ariaLabel, disabled = false, pressEffect = "overlay", focusRingInset, onHoverIn, onHoverOut, onLayout, ...props }, ref) {
     const { colors } = useKjunStyles();
     const [pressed, setPressed] = useState(false), [hovered, setHovered] = useState(false);
+    const hold = useNativeLongPress(props, disabled);
     const [size, setSize] = useState<{ width: number; height: number }>();
     const flat = StyleSheet.flatten(style) ?? {};
     const tint = disabled || pressEffect === "none" ? 0 : pressed ? tokens.states.opacity.tintActive : hovered ? tokens.states.opacity.tintControl : 0;
@@ -35,13 +37,13 @@ export const KjunPressable: ForwardRefExoticComponent<KjunPressableProps & RefAt
     const slop = (length: number) => Math.max(0, (tokens.native.minimumTouchTarget - length) / 2);
     const hitSlop = size ? { top: slop(size.height), bottom: slop(size.height), left: slop(size.width), right: slop(size.width) } : undefined;
     return (
-      <AccessiblePressable hitSlop={hitSlop} accessibilityRole="button" {...props} ref={ref} disabled={disabled}
+      <AccessiblePressable hitSlop={hitSlop} accessibilityRole="button" {...props} {...hold} ref={ref} disabled={disabled}
         accessibilityLabel={ariaLabel ?? props.accessibilityLabel}
         accessibilityState={{ ...props.accessibilityState, disabled }}
         focusRingInset={focusRingInset}
         onLayout={event => { const { width, height } = event.nativeEvent.layout; setSize(old => old && old.width === width && old.height === height ? old : { width, height }); onLayout?.(event); }}
-        onPressIn={event => { setPressed(true); onPressIn?.(event); }}
-        onPressOut={event => { setPressed(false); onPressOut?.(event); }}
+        onPressIn={event => { setPressed(true); hold.onPressIn?.(event); }}
+        onPressOut={event => { setPressed(false); hold.onPressOut?.(event); }}
         onHoverIn={event => { setHovered(true); onHoverIn?.(event); }}
         onHoverOut={event => { setHovered(false); onHoverOut?.(event); }}
         style={[style, disabled ? { opacity: tokens.states.opacity.disabled } : null]}>

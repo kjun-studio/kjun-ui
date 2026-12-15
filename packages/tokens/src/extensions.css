@@ -399,6 +399,9 @@ button.kjun-avatar-group:disabled{cursor:not-allowed;opacity:var(--_kjun-state-o
   .kjun-bottom-action-content > .kjun-navigation-actions { flex:0 1 auto; }
 }
 
+/* Only an explicit secondary action takes over a touch hold. Keep scrolling enabled. */
+[data-kjun-long-press]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
 /* KjunPressable: an area that presses, with no shape of its own (the app gives radius, padding and background). The
    press layer is a text-coloured tint over the content, so it shows on a photo as well as on text and never reads as
    disabled, which is a loss of opacity. The layer and the focus ring follow the corners the app gave. */

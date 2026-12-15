@@ -4,6 +4,7 @@
       "variant",
       "size",
       "loading",
+      "onLongPress",
       "disabled",
       "block",
       "prefixIcon",
@@ -30,6 +31,7 @@
       "suffix",
       "ariaLabel",
       "spinOnLoading",
+      "onLongPress",
       "disabled",
       "name",
       "type",
@@ -62,6 +64,7 @@
       "style",
       "id",
       "onPress",
+      "onLongPress",
       "disabled",
       "wrap",
       "shape",
@@ -71,12 +74,14 @@
   "KjunPressable": {
     "vue3": [
       "ariaLabel",
+      "onLongPress",
       "disabled",
       "pressEffect",
       "focusRingInset"
     ],
     "react": [
       "ariaLabel",
+      "onLongPress",
       "disabled",
       "pressEffect",
       "focusRingInset",
@@ -91,6 +96,7 @@
       "children",
       "style",
       "ariaLabel",
+      "onLongPress",
       "disabled",
       "pressEffect",
       "focusRingInset",

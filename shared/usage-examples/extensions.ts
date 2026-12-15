@@ -136,7 +136,7 @@ export function generate(input: UsageInput) {
       break;
     }
     case 'KjunPressable':
-      content = b.group([b.node(name, { ariaLabel: '추억 지도에서 보기', ...b.props('pressEffect', 'focusRingInset', 'disabled'), style: { borderRadius: b.vue ? '16px' : 16, overflow: 'hidden' }, [action]: notify('openMap', '지도 열기') },
+      content = b.group([b.node(name, { ariaLabel: '추억 지도에서 보기', ...b.props('pressEffect', 'focusRingInset', 'disabled'), style: { borderRadius: b.vue ? '16px' : 16, overflow: 'hidden' }, [action]: notify('openMap', '지도 열기'), onLongPress: notify('previewMap', '지도 미리보기') },
         b.node('KjunCard', { title: '교토 3박 4일', subtitle: '사진 128장 · 7월 14일–17일', surface: 'muted' }))]);
       break;
     case 'KjunBottomActionBar':

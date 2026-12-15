@@ -1,3 +1,4 @@
+import { useLongPress } from "./long-press";
 import { tokens, type CardRadius } from "@kjun-ui/tokens";
 import { KjunSpinnerGlyph } from "./spinner-glyph";
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
@@ -72,6 +73,8 @@ export interface KjunListRowProps {
   busy?: boolean;
   /** This row's value in a section that owns its selection (`value` on the section): it is selected when the section's value holds it. */
   value?: ListChoiceValue;
+  /** Hold for 500ms, right click or press Shift+Enter for a secondary action. */
+  onLongPress?: () => void;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   /** Name of a pressable or link row, e.g. with the amount a screen reader should hear. */
   ariaLabel?: string;
@@ -87,7 +90,7 @@ export interface KjunListRowProps {
   titleLines?: number;
   descriptionLines?: number;
 }
-export function KjunListRow({ title, description, badge, icon, leadingSize, iconColor, iconBackground, leading, trailing, trailingDescription, trailingPosition = "side", actions, href, target, rel, disabled = false, destructive = false, emphasized = false, chevron = false, chevronPosition = "end", current = false, selected: ownSelected, checked, onCheckedChange, busy = false, value, onClick: ownClick, ariaLabel, children, titleLines, descriptionLines, expanded, onExpandedChange, expandedContent }: KjunListRowProps) {
+export function KjunListRow({ title, description, badge, icon, leadingSize, iconColor, iconBackground, leading, trailing, trailingDescription, trailingPosition = "side", actions, href, target, rel, disabled = false, destructive = false, emphasized = false, chevron = false, chevronPosition = "end", current = false, selected: ownSelected, checked, onCheckedChange, busy = false, value, onClick: ownClick, onLongPress, ariaLabel, children, titleLines, descriptionLines, expanded, onExpandedChange, expandedContent }: KjunListRowProps) {
   const selection = useContext(ListSelectionContext), { open, details } = useContext(ListShapeContext), choice = listRowChoice(selection, value, ownSelected, checked), selected = choice.selected;
   // In a reorderable section a row its order lists draws move buttons after its own actions.
   const reorder = useContext(ReorderContext), movable = !!reorder && !!reorderPlace(reorder.order, value);
@@ -96,7 +99,7 @@ export function KjunListRow({ title, description, badge, icon, leadingSize, icon
     : expandable ? (event: MouseEvent<HTMLElement>) => { onExpandedChange?.(!expanded); ownClick?.(event); } : ownClick;
   // A busy row ignores presses (a link its navigation too) but keeps its focus and role, so it stays reachable and reads as busy.
   const onClick = busy && (handle || href) ? (event: MouseEvent<HTMLElement>) => event.preventDefault() : handle;
-  const kind = listRowKind({ checked, selected, href, pressable: !!(href || onClick), mode: selection.mode }), toggle = kind === "switch";
+  const kind = listRowKind({ checked, selected, href, pressable: !!(href || onClick || onLongPress), mode: selection.mode }), toggle = kind === "switch";
   const content = useRef<HTMLSpanElement>(null), pressable = kind !== "static";
   const looseChoice = (kind === "radio" || kind === "checkbox") && selection.mode === "none";
   useEffect(() => { if (pressable) warnNestedControls(content.current, "KJUN ListRow: a pressable row's content contains buttons or links; move them to actions."); }, [pressable]);
@@ -118,7 +121,8 @@ export function KjunListRow({ title, description, badge, icon, leadingSize, icon
   useEffect(() => warnListTrailingDescription({ given: hasContent(trailingDescription), applies: subValue, hasTrailing, details: !!details }), [hasContent(trailingDescription), subValue, hasTrailing, !!details]);
   const names = ariaLabel ? undefined : [id + "-title", hasBadge && id + "-badge", hasTrailing && id + "-trailing"].filter(Boolean).join(" ");
   const notes = [hasDescription && id + "-description", subValue && id + "-trailing-description", hasBody && id + "-content"].filter(Boolean).join(" ") || undefined;
-  const label = { "aria-label": ariaLabel, "aria-labelledby": names, "aria-describedby": notes };
+  const hold = useLongPress<HTMLElement>(disabled || busy ? undefined : onLongPress);
+  const label = { ...hold, "aria-label": ariaLabel, "aria-labelledby": names, "aria-describedby": notes };
   const titleText = <span id={id + "-title"} className="kjun-list-title" data-clamp={titleLines ? "" : undefined} style={clamp(titleLines)}>{title}</span>;
   const arrow = listRowChevron(kind, expandable, chevron, chevronPosition);
   const indicator = end === "spinner" ? <KjunSpinnerGlyph className="kjun-list-busy" size={tokens.extensions.list.endIconSize} /> : arrow && <KjunIcon name="chevron-right" className="kjun-list-chevron" size={tokens.extensions.list.endIconSize} />;
@@ -138,7 +142,7 @@ export function KjunListRow({ title, description, badge, icon, leadingSize, icon
   const main = toggle ? <button className="kjun-list-main" type="button" role="switch" aria-checked={checked} {...label} aria-busy={busy || undefined} disabled={disabled} onClick={(event) => { if (busy) return; onCheckedChange?.(!checked); onClick?.(event); }}>{contents}</button>
     : choiceRow ? <button className="kjun-list-main" type="button" role={kind} aria-checked={!!selected} {...label} aria-busy={busy || undefined} disabled={disabled} onClick={onClick}>{contents}</button>
     : href ? <a className="kjun-list-main" {...listLinkProps(href, disabled, busy)} target={target} rel={linkRel(target, rel)} {...label} aria-current={now} aria-disabled={disabled || undefined} aria-busy={busy || undefined} onClick={disabled ? e => e.preventDefault() : onClick}>{contents}</a>
-    : onClick ? <button className="kjun-list-main" type="button" {...label} aria-current={now} aria-expanded={expandable ? expanded : undefined} aria-controls={expandable ? id + "-expanded" : undefined} aria-busy={busy || undefined} disabled={disabled} onClick={onClick}>{contents}</button> : <div className="kjun-list-main" aria-current={now}>{contents}</div>;
+    : onClick || onLongPress ? <button className="kjun-list-main" type="button" {...label} aria-current={now} aria-expanded={expandable ? expanded : undefined} aria-controls={expandable ? id + "-expanded" : undefined} aria-busy={busy || undefined} disabled={disabled} onClick={onClick}>{contents}</button> : <div className="kjun-list-main" aria-current={now}>{contents}</div>;
   // In a single-choice section the list is a radiogroup, so its items drop their listitem role.
   return <li className="kjun-list-row" role={selection.mode === "single" ? "none" : undefined} data-leading={front ? (custom ? "" : "icon") : undefined} data-leading-size={front ? geometry.size : undefined} style={leadingStyle} data-destructive={destructive || undefined} data-emphasized={emphasized || undefined} data-current={now ? "" : undefined} data-trailing={below ? "below" : undefined} data-disabled={disabled || undefined} data-reordering={movable && reorder!.grabbed === value || undefined} data-expandable={expandable ? "" : undefined}>{main}{/* A disabled row disables its actions too, so the row never reads as partly available. */}{(hasContent(actions) || movable) && <div className="kjun-list-actions" data-disabled={disabled || undefined} inert={disabled || undefined}>{actions}{movable && <ReorderControls value={value!} name={nodeText(title) || ariaLabel || ""} />}</div>}{expandable && <div id={id + "-expanded"} className="kjun-list-expanded"><Collapse open={!!expanded}><div className="kjun-list-expanded-body">{expandedContent}</div></Collapse></div>}</li>;
 }

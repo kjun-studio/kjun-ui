@@ -1,7 +1,10 @@
+import { useLongPress } from "./long-press";
 import { forwardRef, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from "react";
 
 // A pressable area takes no value and no initial focus of its own, so those two div attributes are left out.
 export interface KjunPressableProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "autoFocus"> {
+  /** Hold for 500ms, right click or press Shift+Enter for a secondary action. */
+  onLongPress?: () => void;
   /** The name read by screen readers; needed when the content has no text of its own. */
   ariaLabel?: string;
   /** Blocks presses and dims the content. */
@@ -17,9 +20,10 @@ export interface KjunPressableProps extends Omit<HTMLAttributes<HTMLDivElement>,
  * the focus ring, the button role and the disabled state. Do not put buttons or links inside.
  */
 export const KjunPressable = forwardRef<HTMLDivElement, KjunPressableProps>(function KjunPressable(
-  { ariaLabel, disabled = false, pressEffect = "overlay", focusRingInset = false, className, children, onClick, onKeyDown, onKeyUp, ...props }, ref) {
+  { ariaLabel, disabled = false, pressEffect = "overlay", focusRingInset = false, className, children, onClick, onLongPress, onKeyDown, onKeyUp, ...props }, ref) {
+  const hold = useLongPress(disabled ? undefined : onLongPress, ref);
   // Like a native button: Enter presses once on keydown (a held key does not repeat), Space presses on release.
-  return <div role="button" {...props} ref={ref} tabIndex={disabled ? -1 : props.tabIndex ?? 0}
+  return <div role="button" {...props} {...hold} tabIndex={disabled ? -1 : props.tabIndex ?? 0}
     className={className ? "kjun-pressable " + className : "kjun-pressable"} aria-label={ariaLabel ?? props["aria-label"]} aria-disabled={disabled || undefined}
     data-press-effect={pressEffect === "none" ? "none" : undefined} data-focus-inset={focusRingInset ? "" : undefined}
     onClick={(event: MouseEvent<HTMLDivElement>) => { if (!disabled) onClick?.(event); }}

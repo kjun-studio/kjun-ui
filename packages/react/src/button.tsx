@@ -1,3 +1,4 @@
+import { useLongPress } from "./long-press";
 import { typeStyle } from "./typography";
 import { KjunSpinnerGlyph } from "./spinner-glyph";
 import { TopNavigationContext } from "./top-navigation-context";
@@ -57,6 +58,8 @@ export function KjunIcon({
 }
 export interface KjunButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "size" | "prefix"> {
+  /** Hold for 500ms, right click or press Shift+Enter for a secondary action. */
+  onLongPress?: () => void;
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** "circle" makes a button round: as wide as its height with a full radius. It takes an icon alone or a short label alone
@@ -106,6 +109,7 @@ export const KjunButton = forwardRef<HTMLButtonElement, KjunButtonProps>(
       className = "",
       style,
       onClick,
+      onLongPress,
       type = "button",
       wrap: ownWrap = false,
       inline: ownInline = false,
@@ -115,6 +119,7 @@ export const KjunButton = forwardRef<HTMLButtonElement, KjunButtonProps>(
     const wrap = useContext(CardActionsContext) || ownWrap;
     const size = useActionSize(props.size, declaredSize), pill = useActionPill(shape);
     const busy = useMinimumLoading(loading);
+    const hold = useLongPress(disabled || busy ? undefined : onLongPress, ref);
     const hasContent =
       children !== undefined &&
       children !== null &&
@@ -147,7 +152,7 @@ export const KjunButton = forwardRef<HTMLButtonElement, KjunButtonProps>(
     return (
       <button
         {...rest}
-        ref={ref}
+        {...hold}
         type={type}
         className={"kjun-button " + className}
         data-variant={variant}

@@ -1,3 +1,4 @@
+import { longPressContract } from "./long-press.mjs";
 import { swatchGroupOverrides } from "./swatch-group.mjs";
 // Explicit component/prop bindings: sharing a name alone does not imply the same contract.
 export const overrides = { KjunSwatchGroup: swatchGroupOverrides };
@@ -15,6 +16,9 @@ const set = (names, props, platform = "common") => {
     };
   }
 };
+for (const name of ["Button", "Pressable", "Card"])
+  for (const platform of ["vue3", "react", "native"])
+    set(name, { onLongPress: longPressContract("Kjun" + name, platform) }, platform);
 set("Dropdown MenuButton", { open: "v-model:open으로 표시 상태를 제어합니다. 생략하면 내부 상태를 사용합니다. update:open은 변경 요청이며 open·close는 실제 표시 전환을 알립니다. disabled 또는 로딩 중인 트리거는 열리지 않습니다." }, "vue3");
 set("Popover Tooltip", {
   panelClass: "팝업 내용에 적용할 클래스입니다. Popover는 dialog, Tooltip은 말풍선에 적용하며 트리거에는 적용하지 않습니다.",
