@@ -2346,6 +2346,13 @@
   "KjunButton": {
     "vue3": [
       {
+        "name": "onLongPress",
+        "type": "(() => void)",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
         "name": "variant",
         "type": "\"text\" | \"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\"",
         "required": false,
@@ -2475,6 +2482,13 @@
       }
     ],
     "react": [
+      {
+        "name": "onLongPress",
+        "type": "(() => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Hold for 500ms, right click or press Shift+Enter for a secondary action."
+      },
       {
         "name": "variant",
         "type": "\"text\" | \"primary\" | \"secondary\" | \"ghost\" | \"danger\" | \"danger-ghost\" | \"success\" | \"warning\" | \"link\" | undefined",
@@ -2793,6 +2807,13 @@
         "description": "Called when a single tap gesture is detected."
       },
       {
+        "name": "onLongPress",
+        "type": "((event: import(\"/workspace/node_modules/react-native/types/index\").GestureResponderEvent) => void) | null | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Called when a long-tap gesture is detected."
+      },
+      {
         "name": "disabled",
         "type": "boolean | null | undefined",
         "required": false,
@@ -2976,6 +2997,13 @@
   },
   "KjunCard": {
     "vue3": [
+      {
+        "name": "onLongPress",
+        "type": "(() => void)",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
       {
         "name": "title",
         "type": "string",
@@ -3253,6 +3281,13 @@
         "required": false,
         "default": "—",
         "description": ""
+      },
+      {
+        "name": "onLongPress",
+        "type": "(() => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Hold for 500ms, right click or press Shift+Enter for a secondary action."
       },
       {
         "name": "pressable",
@@ -3556,6 +3591,13 @@
         "required": false,
         "default": "—",
         "description": "Native id of the card's root view (an element id on the web), e.g. for aria-labelledby."
+      },
+      {
+        "name": "onLongPress",
+        "type": "((event: import(\"/workspace/node_modules/react-native/types/index\").GestureResponderEvent) => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Hold for 500ms for the secondary action, without triggering the primary press."
       },
       {
         "name": "onPress",
@@ -14647,6 +14689,13 @@
   "KjunListRow": {
     "vue3": [
       {
+        "name": "onLongPress",
+        "type": "(() => void)",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
         "name": "title",
         "type": "string",
         "required": false,
@@ -14798,7 +14847,7 @@
         "type": "((event: MouseEvent) => void)",
         "required": false,
         "default": "—",
-        "description": "Declared as a prop: a row is a button only when the app listens for clicks."
+        "description": "Declared as a prop: a click or long press makes the row a button."
       },
       {
         "name": "ariaLabel",
@@ -15070,6 +15119,13 @@
         "description": "This row's value in a section that owns its selection (`value` on the section): it is selected when the section's value holds it."
       },
       {
+        "name": "onLongPress",
+        "type": "(() => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Hold for 500ms, right click or press Shift+Enter for a secondary action."
+      },
+      {
         "name": "onClick",
         "type": "((event: import(\"/workspace/node_modules/@types/react/index\").MouseEvent<HTMLElement>) => void) | undefined",
         "required": false,
@@ -15308,6 +15364,13 @@
         "required": false,
         "default": "—",
         "description": "This row's value in a section that owns its selection (`value` on the section): it is selected when the section's value holds it."
+      },
+      {
+        "name": "onLongPress",
+        "type": "((event: import(\"/workspace/node_modules/react-native/types/index\").GestureResponderEvent) => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Hold for 500ms for the secondary action, without triggering the primary press."
       },
       {
         "name": "onPress",
@@ -21525,6 +21588,13 @@
   "KjunPressable": {
     "vue3": [
       {
+        "name": "onLongPress",
+        "type": "(() => void)",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
         "name": "ariaLabel",
         "type": "string",
         "required": false,
@@ -21567,6 +21637,13 @@
       }
     ],
     "react": [
+      {
+        "name": "onLongPress",
+        "type": "(() => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Hold for 500ms, right click or press Shift+Enter for a secondary action."
+      },
       {
         "name": "ariaLabel",
         "type": "string | undefined",
@@ -21694,6 +21771,13 @@
         "required": false,
         "default": "—",
         "description": "Called when a single tap gesture is detected."
+      },
+      {
+        "name": "onLongPress",
+        "type": "((event: import(\"/workspace/node_modules/react-native/types/index\").GestureResponderEvent) => void) | null | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Called when a long-tap gesture is detected."
       }
     ]
   },

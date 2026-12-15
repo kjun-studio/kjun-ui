@@ -8191,7 +8191,7 @@
         ],
         "sizes": [],
         "sizeDefault": "—",
-        "note": "surface는 배경과 전경 역할을 선택하고 border·elevation은 독립적으로 적용합니다. padding은 각 영역의 여백, bodyPadding은 본문만의 여백, radius는 공통 모서리 단계입니다. headerActions는 제목 없이도 표시하며 사용자 header와 함께 쓸 수 있습니다. Card는 콘텐츠 컨테이너이며 행동은 내부 Button·Link에 연결합니다."
+        "note": "surface는 배경과 전경 역할을 선택하고 border·elevation은 독립적으로 적용합니다. padding은 각 영역의 여백, bodyPadding은 본문만의 여백, radius는 공통 모서리 단계입니다. headerActions는 제목 없이도 표시하며 사용자 header와 함께 쓸 수 있습니다. 일반 카드 안에는 Button·Link를 둘 수 있습니다. 카드 전체를 누르게 했다면 내부에 버튼이나 링크를 넣지 않습니다."
       },
       "react": {
         "figures": [
@@ -8238,7 +8238,7 @@
         ],
         "sizes": [],
         "sizeDefault": "—",
-        "note": "surface는 배경과 전경 역할을 선택하고 border·elevation은 독립적으로 적용합니다. padding은 각 영역의 여백, bodyPadding은 본문만의 여백, radius는 공통 모서리 단계입니다. headerActions는 제목 없이도 표시하며 사용자 header와 함께 쓸 수 있습니다. Card는 콘텐츠 컨테이너이며 행동은 내부 Button·Link에 연결합니다."
+        "note": "surface는 배경과 전경 역할을 선택하고 border·elevation은 독립적으로 적용합니다. padding은 각 영역의 여백, bodyPadding은 본문만의 여백, radius는 공통 모서리 단계입니다. headerActions는 제목 없이도 표시하며 사용자 header와 함께 쓸 수 있습니다. 일반 카드 안에는 Button·Link를 둘 수 있습니다. 카드 전체를 누르게 했다면 내부에 버튼이나 링크를 넣지 않습니다."
       },
       "native": {
         "figures": [
@@ -8285,7 +8285,7 @@
         ],
         "sizes": [],
         "sizeDefault": "—",
-        "note": "surface는 배경과 전경 역할을 선택하고 border·elevation은 독립적으로 적용합니다. padding은 각 영역의 여백, bodyPadding은 본문만의 여백, radius는 공통 모서리 단계입니다. headerActions는 제목 없이도 표시하며 사용자 header와 함께 쓸 수 있습니다. Card는 콘텐츠 컨테이너이며 행동은 내부 Button·Link에 연결합니다."
+        "note": "surface는 배경과 전경 역할을 선택하고 border·elevation은 독립적으로 적용합니다. padding은 각 영역의 여백, bodyPadding은 본문만의 여백, radius는 공통 모서리 단계입니다. headerActions는 제목 없이도 표시하며 사용자 header와 함께 쓸 수 있습니다. 일반 카드 안에는 Button·Link를 둘 수 있습니다. 카드 전체를 누르게 했다면 내부에 버튼이나 링크를 넣지 않습니다."
       }
     }
   },
