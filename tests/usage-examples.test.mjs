@@ -97,3 +97,21 @@ test('목록의 복사용 코드는 알림 토글과 거래 상세 이동을 연
     assert.match(long.code, platform === 'vue3' ? /:title-lines="1"/ : /titleLines=\{1\}/);
   }
 });
+
+test('Collapse 입력 예제의 검색어는 부모 대신 본문 자식이 보관한다', async () => {
+  const name = 'KjunCollapse';
+  for (const platform of platforms) for (const keepMounted of [true, false]) {
+    const { settings } = presetConfig(name, 'retain');
+    const { code } = await usageTools.usageExample({ name, platform, settings: { ...settings, keepMounted }, values: {} });
+    assert.match(code, /<DraftInput \/>/);
+    assert.doesNotMatch(code, /state\.query/);
+    assert.ok(code.includes(platform === 'vue3' ? `:keep-mounted="${keepMounted}"` : `keepMounted={${keepMounted}}`));
+    if (platform === 'vue3') {
+      assert.ok(code.includes('const query = ref("")'));
+      assert.match(code, /"onUpdate:modelValue": value => \{ query.value = value; \}/);
+    } else {
+      assert.match(code, /function DraftInput\(\) \{\s+const \[query, setQuery\] = useState\(""\)/);
+      assert.ok(code.includes((platform === 'native' ? 'onChangeText' : 'onValueChange') + '={setQuery}'));
+    }
+  }
+});

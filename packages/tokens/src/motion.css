@@ -15,7 +15,8 @@
 .kjun-tabs[data-variant="pills"] > .kjun-tabs-header .kjun-tab { transition: background-color var(--_kjun-motion-control) var(--_kjun-ease-out), color var(--_kjun-motion-control) var(--_kjun-ease-out); }
 .kjun-bottom-navigation > a::before, .kjun-floating-navigation > a { transition: background-color var(--_kjun-motion-control) var(--_kjun-ease-out); }
 .kjun-accordion-trigger svg { transition: transform var(--_kjun-motion-collapse) var(--_kjun-ease-out); }
-.kjun-motion-collapse { overflow: hidden; }
+.kjun-motion-collapse:not([hidden]) { display: flow-root; }
+.kjun-motion-collapse:is([data-animating], [inert]) { overflow: hidden; }
 .kjun-scope[data-motion] { animation: none; }
 /* At rest, none keeps descendant fixed-position feedback anchored to the viewport.
    Opacity fades linearly and finishes before the panel so exits never stall and then cut. */

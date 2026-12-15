@@ -1,3 +1,4 @@
+import { collapseDraftSource } from "../shared/collapse-example.ts";
 import { foundationNames } from "../shared/foundation-examples.ts";
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -130,6 +131,10 @@ export async function generateExamples() {
         : '';
       const iconImports = name.startsWith('GuideIcon') ? 'import { tokens } from "@kjun-ui/tokens";\nimport { filledIcons } from "@kjun-ui/tokens/icons";\n' : '';
       let source = template.replace('/* MODULE */', iconImports + foundation + recipe).replaceAll('__KJUN_NAME__', name);
+      if (name === 'KjunCollapse') {
+        source = source.replaceAll('K[name]', '(name === "DraftInput" ? DraftInput : K[name])');
+        source += '\nconst { KjunInput } = K;\n' + collapseDraftSource(platform) + '\n';
+      }
       if (name === 'GuideIconSelection') {
         source = '/* ICON_IMPORTS */\n' + source;
         source = platform === 'vue3' ? source.replace('create(K.KjunProvider, null, {', 'create(K.KjunProvider, { /* ICON_PROVIDER */ }, {')

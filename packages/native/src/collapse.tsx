@@ -1,6 +1,7 @@
 import { tokens } from "@kjun-ui/tokens";
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Platform, View } from 'react-native';
+import { useCollapse } from "../../../shared/package-runtime/use-collapse";
 import { useReducedMotion } from './internal';
 import { motionOut } from './motion';
 
@@ -10,37 +11,47 @@ import { motionOut } from './motion';
 export function Collapse({ open, id, keepMounted = false, onSettled, children }: {
   open: boolean; id?: string; keepMounted?: boolean; onSettled?: (open: boolean) => void; children: ReactNode;
 }) {
-  const settledOpen = useRef(open), notifySettled = useRef(onSettled);
-  notifySettled.current = onSettled;
+  const { present, visible, settle } = useCollapse(open, keepMounted, onSettled);
   const reduced = useReducedMotion();
-  const [retained, setRetained] = useState(open), [height, setHeight] = useState<number | null>(null);
-  const value = useRef(new Animated.Value(0)).current;
+  const [height, setHeight] = useState<number | null>(null);
+  const [value] = useState(() => new Animated.Value(0));
   const [settled, setSettled] = useState(open);
-  const version = useRef(0), first = useRef(open), opened = useRef(open);
-  if (open) opened.current = true;
-  const present = open || retained || (keepMounted && opened.current);
+  const first = useRef(open);
+  // 닫는 중에 본문 높이가 바뀌어도 같은 목표로 진행 중인 전환을 다시 시작하지 않는다.
+  const target = open ? height : 0;
   const root = useRef<View>(null);
   // React Native Web filters inert from View props. Prevent keyboard focus during exit and while retained.
   useLayoutEffect(() => {
     if (Platform.OS === "web" && root.current) (root.current as unknown as HTMLElement).inert = !open;
   }, [open, present]);
   useLayoutEffect(() => {
-    const revision = ++version.current;
-    if (open) setRetained(true);
-    if (height === null) return;
-    value.stopAnimation();
-    const target = open ? height : 0;
-    const finish = () => { if (revision === version.current) { setSettled(open); setRetained(open); if (settledOpen.current !== open) { settledOpen.current = open; notifySettled.current?.(open); } } };
-    if (reduced || (first.current && open)) { value.setValue(target); finish(); }
-    else { setSettled(false); Animated.timing(value, { toValue: target, duration: tokens.motion.collapse, easing: motionOut, useNativeDriver: false }).start(({ finished }) => { if (finished) finish(); }); }
+    if (!visible || target === null) return;
+    const finish = () => {
+      setSettled(open);
+      settle();
+    };
+    const immediate = reduced || (first.current && open);
     first.current = false;
-    return () => { version.current++; value.stopAnimation(); };
-  }, [open, height, reduced, value]);
+    if (immediate) {
+      value.setValue(target);
+      finish();
+      return;
+    }
+    setSettled(false);
+    const motion = Animated.timing(value, {
+      toValue: target, duration: tokens.motion.collapse, easing: motionOut, useNativeDriver: false,
+    });
+    let active = true;
+    motion.start(({ finished }) => { if (active && finished) finish(); });
+    return () => { active = false; motion.stop(); };
+  }, [visible, open, target, reduced, value, settle]);
+  const expanded = settled && open;
   return present ? <Animated.View ref={root} nativeID={id}
     accessibilityElementsHidden={!open} importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
     aria-hidden={!open || undefined}
-    style={{ pointerEvents: open ? 'auto' : 'none', height: settled && open ? undefined : value, overflow: 'hidden' }}>
-    <View onLayout={event => setHeight(event.nativeEvent.layout.height)}>{children}</View>
+    style={{ display: visible ? "flex" : "none", pointerEvents: open ? "auto" : "none",
+      height: expanded ? undefined : value, overflow: expanded ? "visible" : "hidden" }}>
+    <View onLayout={event => { if (visible) setHeight(event.nativeEvent.layout.height); }}>{children}</View>
   </Animated.View> : id ? <View nativeID={id} style={{ display: "none" }} /> : null;
 }
 

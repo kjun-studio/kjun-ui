@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, ref, watch, type ExtractPublicPropTypes, type SlotsType, type VNodeChild } from "vue";
 import { defineComponent } from "./runtime/component";
-import { tokens } from "@kjun-ui/tokens";
+import { createCollapseMotion } from "../../../shared/package-runtime/collapse-motion";
 import { useReducedMotion } from "./runtime/presence";
 
 const collapseProps = {
@@ -21,62 +21,30 @@ export const KjunCollapse = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNodeChild }>,
   setup(props, { slots, emit }) {
     const reduced = useReducedMotion();
-    const retained = ref(props.open);
+    const phase = ref<"initial" | "visible" | "closed">(props.open ? "visible" : "initial");
     const root = ref<HTMLElement | null>(null), body = ref<HTMLElement | null>(null);
-    let animation: Animation | null = null, previous = props.open, interrupted: number | null = null;
+    const motion = createCollapseMotion(props.open);
     let dispose: (() => void) | undefined, settledOpen = props.open;
-    const opened = ref(props.open);
-    watch(() => props.open, open => { if (open) opened.value = true; });
-    const present = () => props.open || retained.value || (props.keepMounted && opened.value);
+    watch(() => props.open, open => { if (open) phase.value = "visible"; });
+    const visible = () => props.open || phase.value === "visible";
+    const present = () => visible() || (props.keepMounted && phase.value === "closed");
     const run = () => {
-      dispose?.(); dispose = undefined;
-      const el = root.value, inner = body.value, open = props.open;
-      if (!el || !inner) return;
-      let disposed = false;
-      const wasOpen = previous;
-      previous = open;
-      let lastHeight = inner.getBoundingClientRect().height;
-      const animate = (from?: number) => {
-        const start = from ?? interrupted ?? (animation ? el.getBoundingClientRect().height : wasOpen ? el.getBoundingClientRect().height : 0);
-        interrupted = null;
-        animation?.cancel();
-        const end = open ? inner.getBoundingClientRect().height : 0;
-        const finish = () => {
-          if (disposed) return;
-          el.style.height = open ? "auto" : "0px"; animation = null;
-          retained.value = open;
-          if (settledOpen !== open) { settledOpen = open; if (open) emit("after-open"); else emit("after-close"); }
-        };
-        if (reduced.value || start === end) { finish(); return; }
-        el.style.height = end + "px";
-        const transition = el.animate([{ height: start + "px" }, { height: end + "px" }], {
-          duration: tokens.motion.collapse, easing: tokens.motion.easeOut,
-        });
-        animation = transition;
-        transition.onfinish = finish;
-      };
-      if (open) retained.value = true;
-      animate(wasOpen === open && !animation && interrupted === null ? lastHeight : undefined);
-      const observer = new ResizeObserver(() => {
-        const height = inner.getBoundingClientRect().height;
-        if (open && height !== lastHeight) animate(animation ? undefined : lastHeight);
-        lastHeight = height;
+      dispose?.();
+      dispose = undefined;
+      const open = props.open;
+      if (!visible() || !root.value || !body.value) return;
+      dispose = motion(root.value, body.value, open, reduced.value, () => {
+        if (!open) phase.value = "closed";
+        if (settledOpen === open) return;
+        settledOpen = open;
+        if (open) emit("after-open"); else emit("after-close");
       });
-      observer.observe(inner);
-      dispose = () => {
-        disposed = true; observer.disconnect();
-        if (animation) {
-          const height = el.getBoundingClientRect().height;
-          interrupted = height;
-          animation.cancel(); animation = null; el.style.height = height + "px";
-        }
-      };
     };
     onMounted(run);
-    watch([() => props.open, reduced, present], run, { flush: "post" });
+    watch([() => props.open, reduced, visible], run, { flush: "post" });
     onBeforeUnmount(() => dispose?.());
     return () => present() ? (
-      <div id={props.id} ref={root} class="kjun-motion-collapse" inert={!props.open} aria-hidden={!props.open || undefined}>
+      <div id={props.id} ref={root} class="kjun-motion-collapse" hidden={!visible()} inert={!props.open} aria-hidden={!props.open || undefined}>
         <div ref={body}>{slots.default?.()}</div>
       </div>
     ) : props.id ? <div key="closed" id={props.id} hidden /> : null;

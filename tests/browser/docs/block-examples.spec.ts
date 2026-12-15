@@ -22,11 +22,28 @@ for (const platform of ['vue3', 'react', 'native']) {
     await choosePreset(page, '입력 상태 유지');
     const input = frame.getByRole('textbox');
     await input.fill('보관할 검색어');
+    const panel = frame.locator('#detail-conditions');
+    const saved = await input.elementHandle();
     const toggle = frame.getByRole('button', { name: '상세 조건', exact: true });
     await toggle.click();
     await expect(input).toHaveCount(0);
+    await expect(panel).toHaveCSS('display', 'none');
+    await expect(panel.locator('input')).toHaveCount(1);
     await toggle.click();
     await expect(input).toHaveValue('보관할 검색어');
+    expect(await input.evaluate((el, previous) => el === previous, saved)).toBe(true);
+
+    await openExampleSettings(page);
+    const retain = page.locator('.playground').getByRole('switch', { name: '입력 상태 유지', exact: true });
+    await retain.press('Space');
+    await expect(retain).not.toBeChecked();
+    await expect(page.locator('.playground')).toHaveAttribute('data-ready', 'true');
+    await input.fill('닫으면 지울 검색어');
+    await expect(panel).toHaveCSS('overflow', 'visible');
+    await toggle.click();
+    await expect(panel.locator('input')).toHaveCount(0);
+    await toggle.click();
+    await expect(input).toHaveValue('');
 
     await page.goto('/components/reorder?platform=' + platform);
     await frame.getByRole('button', { name: '자료 수집 아래로 이동', exact: true }).click();

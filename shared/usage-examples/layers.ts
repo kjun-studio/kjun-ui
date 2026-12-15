@@ -1,3 +1,4 @@
+import { collapseDraftSource } from '../collapse-example';
 import { generateCard } from './card';
 import { UsageBuilder, expr, literal, type UsageInput } from './builder';
 
@@ -27,10 +28,14 @@ export function generate(input: UsageInput) {
     case 'KjunCollapse': {
       const open = b.state('expanded', true);
       const toggle = b.handler('toggle', '', b.set('expanded', '!state.expanded'));
+      if (s.content === '입력') {
+        b.use('KjunInput');
+        b.declare('DraftInput', collapseDraftSource(input.platform));
+      }
       const body = s.content === '필터'
         ? b.node('KjunSwitch', { label: '완료한 작업 포함', value: b.state('include', false), onValueChange: b.update('include') })
         : s.content === '입력'
-        ? b.node('KjunInput', { ariaLabel: '검색어', placeholder: '검색어', value: b.state('query', ''), onValueChange: b.update('query') })
+        ? b.node('DraftInput')
         : s.content === '가변 높이'
         ? b.node('KjunStack', { gap: 'sm' }, [
             b.button('설명 전환', b.handler('toggleMore', '', b.set('more', '!state.more'))),

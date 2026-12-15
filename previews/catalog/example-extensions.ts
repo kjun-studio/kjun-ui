@@ -8,7 +8,7 @@ export function renderExtensionExample(name: string, tools: ExampleTools): any {
       const content = settings.content === "필터"
         ? h("KjunSwitch", { label: "완료한 작업 포함", value: get("include", false), onValueChange: change("include") })
         : settings.content === "입력"
-        ? h("KjunInput", { placeholder: "검색어", ariaLabel: "검색어", value: get("query", ""), onValueChange: change("query") })
+        ? h("DraftInput")
         : settings.content === "가변 높이"
         ? h("KjunStack", { gap: "sm" }, [
             button("설명 전환", () => set("more", !get("more", false))),
