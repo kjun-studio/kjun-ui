@@ -272,6 +272,11 @@ export const kjunPropValues = Object.freeze({
     tooltipPlacement: Object.freeze(["bottom","left","right","top"] as const),
     variant: Object.freeze(["danger","danger-ghost","ghost","link","primary","secondary","success","text","warning"] as const),
   }),
+  KjunReorder: Object.freeze({
+    controls: Object.freeze(["both","buttons","handle"] as const),
+    controlsPlacement: Object.freeze(["custom","end"] as const),
+    gap: Object.freeze(["lg","md","none","sectionLg","sectionMd","sectionSm","sm","smMd","xs"] as const),
+  }),
   KjunScrollFade: Object.freeze({
     direction: Object.freeze(["horizontal","vertical"] as const),
   }),

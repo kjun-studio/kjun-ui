@@ -4706,6 +4706,136 @@
       }
     ]
   },
+  "KjunCollapse": {
+    "vue3": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Once opened, the body stays mounted (inert, hidden from assistive technology) while closed."
+      }
+    ],
+    "events": [
+      {
+        "name": "after-open",
+        "source": "packages/vue3/src/collapse.tsx"
+      },
+      {
+        "name": "after-close",
+        "source": "packages/vue3/src/collapse.tsx"
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "data": [],
+        "source": "packages/vue3/src/collapse.tsx"
+      }
+    ],
+    "react": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "id",
+        "type": "string | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Keep the content mounted after its first opening."
+      },
+      {
+        "name": "onAfterOpen",
+        "type": "(() => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "onAfterClose",
+        "type": "(() => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "children",
+        "type": "import(\"/workspace/node_modules/@types/react/index\").ReactNode",
+        "required": true,
+        "default": "—",
+        "description": ""
+      }
+    ],
+    "native": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "id",
+        "type": "string | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "keepMounted",
+        "type": "boolean | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Keep the content mounted after its first opening."
+      },
+      {
+        "name": "onAfterOpen",
+        "type": "(() => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "onAfterClose",
+        "type": "(() => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "children",
+        "type": "import(\"/workspace/node_modules/@types/react/index\").ReactNode",
+        "required": true,
+        "default": "—",
+        "description": ""
+      }
+    ]
+  },
   "KjunCollectionMark": {
     "vue3": [
       {
@@ -24155,6 +24285,245 @@
       {
         "name": "spinOnLoading",
         "type": "boolean | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      }
+    ]
+  },
+  "KjunReorder": {
+    "vue3": [
+      {
+        "name": "order",
+        "type": "readonly ReorderKey[]",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "controls",
+        "type": "KjunListReorderControls",
+        "required": false,
+        "default": "\"both\"",
+        "description": ""
+      },
+      {
+        "name": "controlsPlacement",
+        "type": "\"end\" | \"custom\"",
+        "required": false,
+        "default": "\"end\"",
+        "description": ""
+      },
+      {
+        "name": "gap",
+        "type": "StackGap",
+        "required": false,
+        "default": "\"md\"",
+        "description": ""
+      },
+      {
+        "name": "itemLabel",
+        "type": "((value: ReorderKey, index: number) => string)",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": ""
+      },
+      {
+        "name": "disabledText",
+        "type": "string",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string",
+        "required": false,
+        "default": "—",
+        "description": ""
+      }
+    ],
+    "events": [
+      {
+        "name": "update:order",
+        "source": "packages/vue3/src/reorder.tsx"
+      },
+      {
+        "name": "reorder",
+        "source": "packages/vue3/src/reorder.tsx"
+      }
+    ],
+    "slots": [
+      {
+        "name": "item",
+        "data": [
+          "value",
+          "index",
+          "moveControls"
+        ],
+        "source": "packages/vue3/src/reorder.tsx"
+      }
+    ],
+    "react": [
+      {
+        "name": "order",
+        "type": "readonly import(\"/workspace/shared/package-runtime/reorder\").ReorderKey[]",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "onOrderChange",
+        "type": "((order: import(\"/workspace/shared/package-runtime/reorder\").ReorderKey[]) => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "onReorder",
+        "type": "((move: import(\"/workspace/shared/package-runtime/reorder\").ReorderMove) => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "renderItem",
+        "type": "(item: import(\"/workspace/shared/package-runtime/use-reorder-blocks\").KjunReorderItem) => import(\"/workspace/node_modules/@types/react/index\").ReactNode",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "itemLabel",
+        "type": "((value: import(\"/workspace/shared/package-runtime/reorder\").ReorderKey, index: number) => string) | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "controls",
+        "type": "import(\"/workspace/shared/package-runtime/use-reorder-blocks\").KjunReorderControls | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Native always uses buttons."
+      },
+      {
+        "name": "controlsPlacement",
+        "type": "\"custom\" | \"end\" | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "gap",
+        "type": "import(\"/workspace/shared/package-runtime/layout-primitives\").StackGap | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "disabledText",
+        "type": "string | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      }
+    ],
+    "native": [
+      {
+        "name": "order",
+        "type": "readonly import(\"/workspace/shared/package-runtime/reorder\").ReorderKey[]",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "onOrderChange",
+        "type": "((order: import(\"/workspace/shared/package-runtime/reorder\").ReorderKey[]) => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "onReorder",
+        "type": "((move: import(\"/workspace/shared/package-runtime/reorder\").ReorderMove) => void) | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "renderItem",
+        "type": "(item: import(\"/workspace/shared/package-runtime/use-reorder-blocks\").KjunReorderItem) => import(\"/workspace/node_modules/@types/react/index\").ReactNode",
+        "required": true,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "itemLabel",
+        "type": "((value: import(\"/workspace/shared/package-runtime/reorder\").ReorderKey, index: number) => string) | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "controls",
+        "type": "import(\"/workspace/shared/package-runtime/use-reorder-blocks\").KjunReorderControls | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Native always uses buttons."
+      },
+      {
+        "name": "controlsPlacement",
+        "type": "\"custom\" | \"end\" | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "gap",
+        "type": "import(\"/workspace/shared/package-runtime/layout-primitives\").StackGap | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "disabledText",
+        "type": "string | undefined",
+        "required": false,
+        "default": "—",
+        "description": ""
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string | undefined",
         "required": false,
         "default": "—",
         "description": ""

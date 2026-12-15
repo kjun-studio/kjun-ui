@@ -3868,5 +3868,76 @@
       "react": "packages/react/src/swatch-group.tsx",
       "native": "packages/native/src/swatch-group.tsx"
     }
+  },
+  {
+    "name": "KjunCollapse",
+    "category": "layout",
+    "kind": "component",
+    "owner": "KjunCollapse",
+    "platforms": {
+      "vue3": {
+        "status": "implemented",
+        "verification": "passed",
+        "runtime": "chromium"
+      },
+      "react": {
+        "status": "implemented",
+        "verification": "passed",
+        "runtime": "chromium"
+      },
+      "native": {
+        "status": "implemented",
+        "verification": "passed",
+        "runtime": "react-native-web",
+        "deviceVerification": "not-run"
+      }
+    },
+    "docs": "/components/collapse",
+    "tests": [
+      "tests/browser/collapse.spec.ts"
+    ],
+    "example": "previews/catalog/example-extensions.ts",
+    "verificationEvidence": "docs/collapse-reorder-verification.md",
+    "sources": {
+      "vue3": "packages/vue3/src/collapse.tsx",
+      "react": "packages/react/src/collapse.tsx",
+      "native": "packages/native/src/collapse.tsx"
+    }
+  },
+  {
+    "name": "KjunReorder",
+    "category": "layout",
+    "kind": "component",
+    "owner": "KjunReorder",
+    "platforms": {
+      "vue3": {
+        "status": "implemented",
+        "verification": "passed",
+        "runtime": "chromium"
+      },
+      "react": {
+        "status": "implemented",
+        "verification": "passed",
+        "runtime": "chromium"
+      },
+      "native": {
+        "status": "implemented",
+        "verification": "passed",
+        "runtime": "react-native-web",
+        "deviceVerification": "not-run"
+      }
+    },
+    "docs": "/components/reorder",
+    "tests": [
+      "tests/browser/reorder.spec.ts",
+      "tests/reorder.test.mjs"
+    ],
+    "example": "previews/catalog/example-extensions.ts",
+    "verificationEvidence": "docs/collapse-reorder-verification.md",
+    "sources": {
+      "vue3": "packages/vue3/src/reorder.tsx",
+      "react": "packages/react/src/reorder.tsx",
+      "native": "packages/native/src/reorder.tsx"
+    }
   }
 ]

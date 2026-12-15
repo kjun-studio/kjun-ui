@@ -20854,6 +20854,292 @@
       }
     }
   },
+  "KjunCollapse": {
+    "name": "KjunCollapse",
+    "path": "/components/collapse",
+    "related": "form",
+    "description": "버튼이나 스위치에 연결한 상세 영역을 접고 펼칩니다.",
+    "platforms": {
+      "vue3": {
+        "figures": [
+          {
+            "id": "default",
+            "label": "구성 영역",
+            "description": "문서 기본 색상과 서체로 캡처한 대표 예제입니다.",
+            "parts": [
+              {
+                "label": "여는 버튼",
+                "description": "앱에서 펼침 상태를 버튼에 연결합니다.",
+                "target": "text=상세 조건",
+                "optional": true
+              },
+              {
+                "label": "본문",
+                "description": "높이가 바뀌는 영역입니다. 여백과 배경은 안쪽 카드가 정합니다.",
+                "target": "text=완료한 작업도 표시합니다.",
+                "optional": false
+              }
+            ]
+          }
+        ],
+        "states": [
+          {
+            "id": "default",
+            "label": "기본 예제",
+            "description": "사용 예제의 초기 설정입니다. 패키지 기본값은 API 표에서 확인하세요."
+          },
+          {
+            "id": "closed",
+            "label": "접힘",
+            "description": "본문을 닫고 버튼을 남깁니다.",
+            "values": {
+              "expanded": false
+            }
+          }
+        ],
+        "sizes": [],
+        "sizeDefault": "—",
+        "note": "닫기 시작부터 본문을 조작할 수 없습니다. 닫힌 뒤 본문을 제거하며, keepMounted를 켜면 처음 연 뒤부터 입력 상태를 보존합니다. 높이가 바뀌면 새 높이를 따라가며 동작 줄이기 설정에서는 즉시 전환합니다. 처음 표시할 때와 중간에 취소한 전환에는 완료 이벤트가 없습니다."
+      },
+      "react": {
+        "figures": [
+          {
+            "id": "default",
+            "label": "구성 영역",
+            "description": "문서 기본 색상과 서체로 캡처한 대표 예제입니다.",
+            "parts": [
+              {
+                "label": "여는 버튼",
+                "description": "앱에서 펼침 상태를 버튼에 연결합니다.",
+                "target": "text=상세 조건",
+                "optional": true
+              },
+              {
+                "label": "본문",
+                "description": "높이가 바뀌는 영역입니다. 여백과 배경은 안쪽 카드가 정합니다.",
+                "target": "text=완료한 작업도 표시합니다.",
+                "optional": false
+              }
+            ]
+          }
+        ],
+        "states": [
+          {
+            "id": "default",
+            "label": "기본 예제",
+            "description": "사용 예제의 초기 설정입니다. 패키지 기본값은 API 표에서 확인하세요."
+          },
+          {
+            "id": "closed",
+            "label": "접힘",
+            "description": "본문을 닫고 버튼을 남깁니다.",
+            "values": {
+              "expanded": false
+            }
+          }
+        ],
+        "sizes": [],
+        "sizeDefault": "—",
+        "note": "닫기 시작부터 본문을 조작할 수 없습니다. 닫힌 뒤 본문을 제거하며, keepMounted를 켜면 처음 연 뒤부터 입력 상태를 보존합니다. 높이가 바뀌면 새 높이를 따라가며 동작 줄이기 설정에서는 즉시 전환합니다. 처음 표시할 때와 중간에 취소한 전환에는 완료 이벤트가 없습니다."
+      },
+      "native": {
+        "figures": [
+          {
+            "id": "default",
+            "label": "구성 영역",
+            "description": "문서 기본 색상과 서체로 캡처한 대표 예제입니다.",
+            "parts": [
+              {
+                "label": "여는 버튼",
+                "description": "앱에서 펼침 상태를 버튼에 연결합니다.",
+                "target": "text=상세 조건",
+                "optional": true
+              },
+              {
+                "label": "본문",
+                "description": "높이가 바뀌는 영역입니다. 여백과 배경은 안쪽 카드가 정합니다.",
+                "target": "text=완료한 작업도 표시합니다.",
+                "optional": false
+              }
+            ]
+          }
+        ],
+        "states": [
+          {
+            "id": "default",
+            "label": "기본 예제",
+            "description": "사용 예제의 초기 설정입니다. 패키지 기본값은 API 표에서 확인하세요."
+          },
+          {
+            "id": "closed",
+            "label": "접힘",
+            "description": "본문을 닫고 버튼을 남깁니다.",
+            "values": {
+              "expanded": false
+            }
+          }
+        ],
+        "sizes": [],
+        "sizeDefault": "—",
+        "note": "닫기 시작부터 본문을 조작할 수 없습니다. 닫힌 뒤 본문을 제거하며, keepMounted를 켜면 처음 연 뒤부터 입력 상태를 보존합니다. 높이가 바뀌면 새 높이를 따라가며 동작 줄이기 설정에서는 즉시 전환합니다. 처음 표시할 때와 중간에 취소한 전환에는 완료 이벤트가 없습니다."
+      }
+    }
+  },
+  "KjunReorder": {
+    "name": "KjunReorder",
+    "path": "/components/reorder",
+    "related": "form",
+    "description": "카드나 입력 폼을 같은 목록 안에서 위아래로 옮깁니다.",
+    "platforms": {
+      "vue3": {
+        "figures": [
+          {
+            "id": "default",
+            "label": "구성 영역",
+            "description": "문서 기본 색상과 서체로 캡처한 대표 예제입니다.",
+            "parts": [
+              {
+                "label": "항목",
+                "description": "ID가 바뀌지 않는 카드입니다.",
+                "target": "text=자료 수집",
+                "optional": false
+              },
+              {
+                "label": "이동 버튼",
+                "description": "첫 항목은 아래로만 옮길 수 있습니다.",
+                "target": "[aria-label=\"자료 수집 아래로 이동\"]",
+                "optional": true
+              }
+            ]
+          }
+        ],
+        "states": [
+          {
+            "id": "default",
+            "label": "기본 예제",
+            "description": "사용 예제의 초기 설정입니다. 패키지 기본값은 API 표에서 확인하세요."
+          },
+          {
+            "id": "disabled",
+            "label": "비활성",
+            "description": "이 컴포넌트의 입력 또는 행동을 비활성화합니다.",
+            "settings": {
+              "visual": "{\"KjunReorder\":{\"props\":{\"disabled\":true}}}"
+            }
+          },
+          {
+            "id": "locked",
+            "label": "정렬 잠금",
+            "description": "이동을 잠근 이유를 안내합니다.",
+            "settings": {
+              "disabled": true
+            }
+          }
+        ],
+        "sizes": [],
+        "sizeDefault": "—",
+        "note": "웹에서 손잡이를 끌거나 Enter·Space로 잡고 방향키로 이동합니다. Enter·Space로 놓고 Escape로 취소합니다. 첫 항목은 위로, 마지막 항목은 아래로 옮길 수 없습니다. ID가 중복되면 이동을 잠급니다. 중첩 목록은 각각 따로 정렬합니다."
+      },
+      "react": {
+        "figures": [
+          {
+            "id": "default",
+            "label": "구성 영역",
+            "description": "문서 기본 색상과 서체로 캡처한 대표 예제입니다.",
+            "parts": [
+              {
+                "label": "항목",
+                "description": "ID가 바뀌지 않는 카드입니다.",
+                "target": "text=자료 수집",
+                "optional": false
+              },
+              {
+                "label": "이동 버튼",
+                "description": "첫 항목은 아래로만 옮길 수 있습니다.",
+                "target": "[aria-label=\"자료 수집 아래로 이동\"]",
+                "optional": true
+              }
+            ]
+          }
+        ],
+        "states": [
+          {
+            "id": "default",
+            "label": "기본 예제",
+            "description": "사용 예제의 초기 설정입니다. 패키지 기본값은 API 표에서 확인하세요."
+          },
+          {
+            "id": "disabled",
+            "label": "비활성",
+            "description": "이 컴포넌트의 입력 또는 행동을 비활성화합니다.",
+            "settings": {
+              "visual": "{\"KjunReorder\":{\"props\":{\"disabled\":true}}}"
+            }
+          },
+          {
+            "id": "locked",
+            "label": "정렬 잠금",
+            "description": "이동을 잠근 이유를 안내합니다.",
+            "settings": {
+              "disabled": true
+            }
+          }
+        ],
+        "sizes": [],
+        "sizeDefault": "—",
+        "note": "웹에서 손잡이를 끌거나 Enter·Space로 잡고 방향키로 이동합니다. Enter·Space로 놓고 Escape로 취소합니다. 첫 항목은 위로, 마지막 항목은 아래로 옮길 수 없습니다. ID가 중복되면 이동을 잠급니다. 중첩 목록은 각각 따로 정렬합니다."
+      },
+      "native": {
+        "figures": [
+          {
+            "id": "default",
+            "label": "구성 영역",
+            "description": "문서 기본 색상과 서체로 캡처한 대표 예제입니다.",
+            "parts": [
+              {
+                "label": "항목",
+                "description": "ID가 바뀌지 않는 카드입니다.",
+                "target": "text=자료 수집",
+                "optional": false
+              },
+              {
+                "label": "이동 버튼",
+                "description": "첫 항목은 아래로만 옮길 수 있습니다.",
+                "target": "[aria-label=\"자료 수집 아래로 이동\"]",
+                "optional": true
+              }
+            ]
+          }
+        ],
+        "states": [
+          {
+            "id": "default",
+            "label": "기본 예제",
+            "description": "사용 예제의 초기 설정입니다. 패키지 기본값은 API 표에서 확인하세요."
+          },
+          {
+            "id": "disabled",
+            "label": "비활성",
+            "description": "이 컴포넌트의 입력 또는 행동을 비활성화합니다.",
+            "settings": {
+              "visual": "{\"KjunReorder\":{\"props\":{\"disabled\":true}}}"
+            }
+          },
+          {
+            "id": "locked",
+            "label": "정렬 잠금",
+            "description": "이동을 잠근 이유를 안내합니다.",
+            "settings": {
+              "disabled": true
+            }
+          }
+        ],
+        "sizes": [],
+        "sizeDefault": "—",
+        "note": "웹에서 손잡이를 끌거나 Enter·Space로 잡고 방향키로 이동합니다. Enter·Space로 놓고 Escape로 취소합니다. 첫 항목은 위로, 마지막 항목은 아래로 옮길 수 없습니다. ID가 중복되면 이동을 잠급니다. 중첩 목록은 각각 따로 정렬합니다."
+      }
+    }
+  },
   "KjunFeedbackProvider": {
     "name": "KjunFeedbackProvider",
     "path": "/feedback",

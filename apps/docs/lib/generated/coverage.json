@@ -1,11 +1,11 @@
 {
-  "total": 102,
+  "total": 104,
   "summary": [
     {
       "platform": "vue3",
-      "provided": 102,
+      "provided": 104,
       "counts": {
-        "supported": 102,
+        "supported": 104,
         "preview": 0,
         "review": 0,
         "unsupported": 0
@@ -17,9 +17,9 @@
     },
     {
       "platform": "react",
-      "provided": 102,
+      "provided": 104,
       "counts": {
-        "supported": 102,
+        "supported": 104,
         "preview": 0,
         "review": 0,
         "unsupported": 0
@@ -31,10 +31,10 @@
     },
     {
       "platform": "native",
-      "provided": 102,
+      "provided": 104,
       "counts": {
         "supported": 0,
-        "preview": 102,
+        "preview": 104,
         "review": 0,
         "unsupported": 0
       },
@@ -571,6 +571,37 @@
         "native": "preview"
       },
       "recordId": "verification-v0.3.0"
+    },
+    {
+      "name": "KjunCollapse",
+      "title": "Collapse",
+      "docs": "/components/collapse",
+      "category": "layout",
+      "differences": "Vue는 기본 슬롯과 after-open·after-close 이벤트를, React와 Native는 children과 onAfterOpen·onAfterClose를 사용합니다. Native에서는 버튼의 expanded 접근성 상태를 연결합니다.",
+      "platforms": {
+        "vue3": {
+          "status": "implemented",
+          "verification": "passed",
+          "runtime": "chromium"
+        },
+        "react": {
+          "status": "implemented",
+          "verification": "passed",
+          "runtime": "chromium"
+        },
+        "native": {
+          "status": "implemented",
+          "verification": "passed",
+          "runtime": "react-native-web",
+          "deviceVerification": "not-run"
+        }
+      },
+      "states": {
+        "vue3": "supported",
+        "react": "supported",
+        "native": "preview"
+      },
+      "recordId": "collapse-reorder-verification"
     },
     {
       "name": "KjunCollectionMark",
@@ -2371,6 +2402,37 @@
       "recordId": "verification-v0.3.0"
     },
     {
+      "name": "KjunReorder",
+      "title": "Reorder",
+      "docs": "/components/reorder",
+      "category": "layout",
+      "differences": "Vue는 v-model:order와 item 슬롯, React와 Native는 order·onOrderChange와 renderItem을 사용합니다. controlsPlacement=\"custom\"이면 moveControls를 카드 헤더 등 버튼 바깥에 한 번 넣습니다. Native는 controls와 관계없이 위·아래 버튼을 제공합니다.",
+      "platforms": {
+        "vue3": {
+          "status": "implemented",
+          "verification": "passed",
+          "runtime": "chromium"
+        },
+        "react": {
+          "status": "implemented",
+          "verification": "passed",
+          "runtime": "chromium"
+        },
+        "native": {
+          "status": "implemented",
+          "verification": "passed",
+          "runtime": "react-native-web",
+          "deviceVerification": "not-run"
+        }
+      },
+      "states": {
+        "vue3": "supported",
+        "react": "supported",
+        "native": "preview"
+      },
+      "recordId": "collapse-reorder-verification"
+    },
+    {
       "name": "KjunScrollFade",
       "title": "ScrollFade",
       "docs": "/components/scroll-fade",
@@ -3242,6 +3304,14 @@
     }
   ],
   "records": [
+    {
+      "id": "collapse-reorder-verification",
+      "title": "접이식 본문과 순서 변경 검증",
+      "date": "2026-12-15",
+      "source": "docs/collapse-reorder-verification.md",
+      "download": "/downloads/verification/collapse-reorder-verification.md",
+      "componentCount": 2
+    },
     {
       "id": "verification-v0.3.0",
       "title": "v0.3.0 검증 기록",
