@@ -48,7 +48,9 @@ for (const platform of ['vue3', 'react', 'native']) {
     await page.goto('/components/reorder?platform=' + platform);
     await frame.getByRole('button', { name: '자료 수집 아래로 이동', exact: true }).click();
     await expect(frame.getByRole('button', { name: '초안 작성 위로 이동', exact: true })).toBeDisabled();
-    await expect(page.locator('#usage pre').first()).toContainText(platform === 'vue3' ? 'v-model:order' : 'onOrderChange');
+    const basic = page.locator('#usage pre').first();
+    await expect(basic).toContainText(platform === 'vue3' ? 'v-model:order' : 'onOrderChange');
+    const initialCode = await basic.innerText();
     await choosePreset(page, '중첩 편집');
     const fields = frame.getByRole('textbox');
     await expect(fields).toHaveCount(2);
@@ -66,9 +68,13 @@ for (const platform of ['vue3', 'react', 'native']) {
     await choosePreset(page, '위치 고정');
     await expect(frame.getByText('고정', { exact: true })).toBeVisible();
     await expect(frame.getByRole('button', { name: '초안 작성 아래로 이동', exact: true })).toBeDisabled();
-    await expect(page.locator('#usage pre').first()).toContainText(/fixed-?values/i);
+    await frame.getByRole('button', { name: '자료 수집 아래로 이동', exact: true }).click();
+    await expect(frame.getByRole('button', { name: '자료 수집 아래로 이동', exact: true })).toBeDisabled();
+    await expect(frame.getByRole('button', { name: '자료 수집 위로 이동', exact: true })).toBeEnabled();
+    // 기본 사용법은 미리보기 설정과 독립적이다. 프리셋별 코드는 usage-examples 단위 테스트에서 검사한다.
+    await expect(basic).toHaveText(initialCode, { useInnerText: true });
     await choosePreset(page, '손잡이 메뉴');
-    await expect(page.locator('#usage pre').first()).toContainText(/handle-?press/i);
+    await expect(basic).toHaveText(initialCode, { useInnerText: true });
     if (platform === 'native') {
       await expect(frame.getByRole('button', { name: '자료 수집 아래로 이동', exact: true })).toBeEnabled();
     } else {
