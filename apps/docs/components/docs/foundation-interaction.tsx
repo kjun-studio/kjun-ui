@@ -74,7 +74,7 @@ export function FoundationInteractionGuide() {
       ]} />
       <p className="body-copy">초기화와 재실행은 새로운 예제로 시작합니다.</p>
       <p className="body-copy">KJUN은 상태의 의미와 공통 크기·조작을 관리합니다. 프로젝트는 색상·서체, 대비, 비활성 이유, 작업 결과와 삭제·완료 후의 선택·포커스를 설계합니다. 세부 점검은 <Link href="/accessibility#responsibilities">적용 프로젝트의 접근성 책임</Link>에서 확인하세요.</p>
-      <p className="body-copy">React Native 선택은 Native Web 미리보기입니다. 브라우저의 키보드·포인터 검사는 iOS·Android의 터치·하드웨어 키보드·VoiceOver·TalkBack 검증을 대신하지 않습니다. <Link href="/verification">검증 기록</Link>의 플랫폼·실행 조건과 재검증 필요 표시를 확인하세요.</p>
+      <p className="body-copy">React Native 선택은 Native Web 미리보기입니다. 브라우저의 키보드·포인터 검사는 iOS·Android의 터치·하드웨어 키보드·VoiceOver·TalkBack 검증을 대신하지 않습니다. <Link href="/accessibility#responsibilities">접근성 가이드</Link>에서 적용 프로젝트가 확인할 항목을 살펴보세요.</p>
     </section>
   </div>;
 }

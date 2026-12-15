@@ -16,6 +16,8 @@ docker exec kjun_ui_dev npm run build
 
 ### 작업 순서와 검사 범위
 
+`docker exec kjun_ui_dev npm run a11y:verify`는 패키지의 키보드 조작, 라벨·오류 연결, 포커스 이동을 자동으로 검사한다. `-- --component KjunButton --platform react`처럼 범위를 지정할 수 있다. 실행할 때마다 실패와 미실행 항목을 포함한 결과를 Git에서 제외된 `artifacts/accessibility/latest.json`에 덮어쓴다. 문서에는 사용 안내만 표시한다.
+
 빌드·패키징·설치·검사는 같은 checkout의 공통 잠금을 사용한다. 다른 작업이 실행 중이면 작업명과 경과 시간을 표시하며 대기한다. 빌드 안에서 호출하는 하위 npm 명령은 같은 잠금을 재사용한다. 실패·중단 시 해당 명령의 자식 프로세스를 정리하고 잠금을 해제한다. 잠금 파일은 Docker의 `/tmp`에 있으며 직접 삭제하지 않는다. `test:workflow`로 실행 순서·중단·검사 선택을 검증할 수 있다.
 
 패키지 동작은 `test:browser:related`로, 문서와 미리보기는 `test:docs:related`로 검사한다. 아래 명령은 용도별 예시다. 범위 이름을 쉼표로 묶고 `--list`로 선택한 파일을 미리 확인할 수 있다. `npm test`는 패키지 정합성을 먼저 확인한 뒤 단위 테스트 전체를 실행한다.

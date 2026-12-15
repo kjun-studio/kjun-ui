@@ -219,16 +219,15 @@
       "path": "/catalog",
       "title": "전체 지원 현황",
       "group": "Get started",
-      "description": "플랫폼별 지원 범위와 제약을 살펴보고, 컴포넌트의 차이와 연결된 검증 기록을 확인하세요.",
+      "description": "플랫폼별 지원 범위와 제약을 살펴보고 컴포넌트별 동작 차이를 확인하세요.",
       "aliases": [
-        "검증",
         "지원",
         "호환성"
       ],
       "sections": [
         [
           "support-summary",
-          "지원·검증 요약"
+          "플랫폼별 지원 요약"
         ],
         [
           "coverage",
@@ -237,64 +236,14 @@
         [
           "services",
           "설정·피드백 서비스"
-        ],
-        [
-          "verification",
-          "검증 기록"
         ]
       ],
       "useCases": [],
       "api": [],
       "terms": [
-        "지원·검증 요약",
+        "플랫폼별 지원 요약",
         "컴포넌트 목록",
-        "설정·피드백 서비스",
-        "검증 기록"
-      ]
-    },
-    {
-      "id": "verification",
-      "path": "/verification",
-      "title": "검증 기록",
-      "navigation": false,
-      "group": "Get started",
-      "description": "컴포넌트별 접근성 자동 검사와 구현 검증 기록의 환경·실행일·결과를 확인합니다.",
-      "aliases": [
-        "접근성 검사 기록",
-        "검사 결과",
-        "자동 재검증",
-        "검증 근거"
-      ],
-      "sections": [
-        [
-          "verification-target",
-          "대상·기록"
-        ],
-        [
-          "verification-environment",
-          "환경·원본"
-        ],
-        [
-          "keyboard",
-          "키보드 동작"
-        ],
-        [
-          "labeling",
-          "라벨·오류 연결"
-        ],
-        [
-          "focus",
-          "포커스 이동·복귀"
-        ]
-      ],
-      "useCases": [],
-      "api": [],
-      "terms": [
-        "대상·기록",
-        "환경·원본",
-        "키보드 동작",
-        "라벨·오류 연결",
-        "포커스 이동·복귀"
+        "설정·피드백 서비스"
       ]
     },
     {

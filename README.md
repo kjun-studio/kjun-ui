@@ -23,7 +23,7 @@
 [전체 컴포넌트](https://ui.kjun.dev/components)에서 이름·용도·API로 컴포넌트를 찾을 수 있습니다. 각 문서에는 조작 가능한 예제, 플랫폼별 기본 사용 코드, 구조·상태·크기 비교와 API가 있습니다. 미리보기의 입력값을 바꿔도 기본 사용 코드는 유지됩니다. 문서 검색은 Cmd/Ctrl+K로 열 수 있습니다.
 
 - [전체 지원 현황](https://ui.kjun.dev/catalog): 컴포넌트·서비스의 플랫폼별 사용 범위
-- [검증 기록](https://ui.kjun.dev/verification): 접근성 항목별 실행 결과·환경·원본 기록
+- [접근성](https://ui.kjun.dev/accessibility)에서 키보드 조작, 라벨 연결, 포커스 이동과 글자 확대 확인
 - [사용 가이드](https://ui.kjun.dev/usage-guide): 컴포넌트 선택, 버튼 배치, 오류·빈 상태, 문구의 전후 비교
 - [화면 배치](https://ui.kjun.dev/layout): 최대 폭, 열 전환, 스크롤과 하단 CTA
 - [레이어·Elevation](https://ui.kjun.dev/elevation): 그림자와 Modal·Toast·하단 CTA의 겹침

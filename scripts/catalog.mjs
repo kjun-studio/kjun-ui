@@ -37,9 +37,6 @@ for (const entry of catalog) {
       entry.platforms[platform]?.verification !== "passed"
     )
       fail("incomplete platform " + platform + " " + entry.name);
-  if (!entry.verificationEvidence)
-    fail("missing verification record " + entry.name);
-  await access(resolve(root, entry.verificationEvidence));
   for (const platform of ["vue3", "react", "native"]) {
     if (!entry.sources?.[platform]) fail("missing platform source " + entry.name);
     await access(resolve(root, entry.sources[platform]));

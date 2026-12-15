@@ -12,28 +12,16 @@ import { Legend, Summary } from './coverage-summary';
 
 const byName = new Map(coverage.components.map(entry => [entry.name, entry]));
 const validCategory = (value: string | null) => categories.some(category => category.id === value) ? value! : '';
-function ServicesAndRecords() {
-  return <>
-    <section id="services">
-      <h2>설정·피드백 서비스</h2>
-      <p className="body-copy">패키지의 제공 여부입니다. 개별 테스트 통과를 의미하지 않으며, 공개 컴포넌트 {coverage.total}개 집계에서 제외합니다.</p>
-      <div className="coverage-services">{coverage.services.map(service => <Card surface="muted" key={service.name} className="coverage-service" data-coverage-service={service.name}>
-        <h3>{service.name}</h3><p>{service.description}</p>
-        <dl className="coverage-platform-list">{platforms.map(platform => <div key={platform}><dt>{platformLabels[platform]}</dt><dd><Availability provided={service.platforms.includes(platform)} /></dd></div>)}</dl>
-        <Link href={service.docs}>{service.linkLabel}</Link>
-      </Card>)}</div>
-    </section>
-    <section id="verification">
-      <h2>검증 기록</h2>
-      <p className="body-copy">기록일은 원문에 적힌 날짜이며 최종 검증일이 아닙니다. 연결 수는 현재 카탈로그의 공개 컴포넌트 기준입니다. 당시 범위와 제약은 원문에서 확인하세요. v0.3.0 기록은 당시 패키지(Vue 2 포함)와 공개 컴포넌트 77개를 대상으로 했습니다. Vue 3 패키지와 그 뒤에 추가된 컴포넌트는 배포할 때마다 단위 테스트와 기본 브라우저 검사를 실행하지만, 별도 검증 기록으로 남기지 않았습니다.</p>
-      <div className="coverage-records">{coverage.records.map(record => <Card surface="muted" key={record.id} id={`record-${record.id}`} className="coverage-record" tabIndex={-1}>
-        <h3>{record.title}</h3>
-        <p>기록일 · <time dateTime={record.date}>{record.date}</time></p>
-        <p>연결된 컴포넌트 {record.componentCount}개</p>
-        <a href={record.download} download aria-label={`${record.title} 원문 다운로드`}>원문 다운로드 (.md)</a>
-      </Card>)}</div>
-    </section>
-  </>;
+function Services() {
+  return <section id="services">
+    <h2>설정·피드백 서비스</h2>
+    <p className="body-copy">패키지의 제공 여부입니다. 개별 테스트 통과를 의미하지 않으며, 공개 컴포넌트 {coverage.total}개 집계에서 제외합니다.</p>
+    <div className="coverage-services">{coverage.services.map(service => <Card surface="muted" key={service.name} className="coverage-service" data-coverage-service={service.name}>
+      <h3>{service.name}</h3><p>{service.description}</p>
+      <dl className="coverage-platform-list">{platforms.map(platform => <div key={platform}><dt>{platformLabels[platform]}</dt><dd><Availability provided={service.platforms.includes(platform)} /></dd></div>)}</dl>
+      <Link href={service.docs}>{service.linkLabel}</Link>
+    </Card>)}</div>
+  </section>;
 }
 
 export function Coverage() {
@@ -87,6 +75,6 @@ export function Coverage() {
         <Button variant="secondary" onClick={() => update('', '')}>전체 컴포넌트 보기</Button>
       </div>}
     </section>
-    <ServicesAndRecords />
+    <Services />
   </div>;
 }

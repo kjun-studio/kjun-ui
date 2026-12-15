@@ -1,7 +1,6 @@
 import { captureReview } from '../review-captures';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { readdir, readFile } from 'node:fs/promises';
-import coverage from '../../../apps/docs/lib/generated/coverage.json' with { type: 'json' };
 
 test.use({ reducedMotion: 'reduce' });
 const captureStyle = '.topbar, .document-shortcuts, .skip-link { visibility: hidden !important; }';
@@ -27,7 +26,7 @@ test('every docs spacing and radius reference resolves through the packed provid
   expect(missing, 'CSS custom property names are not checked by TypeScript').toEqual([]);
 });
 
-for (const width of [1440, 390, 320]) test(`${width}: accessibility cards separate heading, responsibilities and evidence links`, async ({ page }) => {
+for (const width of [1440, 390, 320]) test(`${width}: accessibility cards separate heading, responsibilities and API links`, async ({ page }) => {
   await page.setViewportSize({ width, height: 1000 });
   await page.goto('/components/card?platform=react'); await ready(page);
   const section = page.locator('#accessibility'), cards = section.locator('.accessibility-item');
@@ -41,22 +40,21 @@ for (const width of [1440, 390, 320]) test(`${width}: accessibility cards separa
     });
     expect(separation).toBeGreaterThanOrEqual(16);
     await expect(card.locator('.kjun-card-header h3')).toBeVisible();
-    await expect(card.locator('.kjun-card-footer .accessibility-record-link')).toBeVisible();
-    expect(await card.evaluate(node => [...node.querySelectorAll('h3, p, a, .accessibility-status')].every(child => {
+    await expect(card.locator('.kjun-card-footer .accessibility-api a')).toBeVisible();
+    expect(await card.evaluate(node => [...node.querySelectorAll('h3, p, a')].every(child => {
       const outer = node.getBoundingClientRect(), inner = child.getBoundingClientRect();
       return inner.left >= outer.left && inner.right <= outer.right + 1;
     }))).toBe(true);
   }
-  await expect(section.locator('.accessibility-results-note')).toHaveCount(1);
   await contained(page);
   await cards.first().scrollIntoViewIfNeeded();
   await captureReview(section.locator('.accessibility-items'), { path: `artifacts/accessibility-card-fix/cards-${width}.png`, style: captureStyle });
-  const link = cards.first().getByRole('link', { name: '키보드 동작 · 검증 기록 보기', exact: true });
+  const link = cards.first().getByRole('link', { name: 'title', exact: true });
   await link.focus(); await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(url => url.pathname === '/verification' && url.searchParams.get('component') === 'KjunCard' && url.hash === '#keyboard');
+  await expect(page).toHaveURL(url => url.hash === '#api-react-props-title');
 });
 
-for (const width of [1440, 390]) test(`${width}: related coverage and verification cards keep spacing and controls`, async ({ page }) => {
+for (const width of [1440, 390]) test(`${width}: coverage cards keep spacing and controls`, async ({ page }) => {
   await page.setViewportSize({ width, height: 1000 });
   await page.goto('/catalog?q=KjunCard&platform=react'); await ready(page);
   const cards = page.locator('.coverage-page .kjun-card:visible');
@@ -65,29 +63,10 @@ for (const width of [1440, 390]) test(`${width}: related coverage and verificati
     await mutedCard(card);
     await expect(card.locator(':scope > .kjun-card-body')).toHaveCSS('row-gap', '12px');
   }
-  await page.getByRole('button', { name: 'Card 플랫폼 차이·근거 펼치기', exact: true }).click();
-  await expect(page.getByRole('link', { name: 'Card React 검증 기록 보기', exact: true }).filter({ visible: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Card 플랫폼 차이 펼치기', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Card 접근성 안내', exact: true }).filter({ visible: true })).toBeVisible();
   await contained(page);
   await captureReview(page.locator('#support-summary'), { path: `artifacts/accessibility-card-fix/coverage-${width}.png`, style: captureStyle });
-
-  await page.goto('/verification?component=KjunCard&platform=react'); await ready(page);
-  for (const card of await page.locator('.verification-check').all()) {
-    await mutedCard(card);
-    await expect(card.locator(':scope > .kjun-card-body')).toHaveCSS('row-gap', '12px');
-  }
-  await page.locator('#verification-environment summary').click();
-  await expect(page.locator('.verification-packages')).toBeVisible();
-  await contained(page);
-  await captureReview(page.locator('#keyboard'), { path: `artifacts/accessibility-card-fix/verification-${width}.png`, style: captureStyle });
-
-  await page.goto(`/verification?component=KjunCard&platform=react&record=${coverage.records[0].id}`); await ready(page);
-  const legacy = page.locator('.verification-legacy');
-  await mutedCard(legacy);
-  await expect(legacy.locator(':scope > .kjun-card-body')).toHaveCSS('row-gap', '12px');
-  await legacy.locator('summary').click();
-  await expect(legacy.locator('pre')).not.toContainText('원문을 불러오는 중');
-  await expect(legacy.locator('pre')).toBeVisible();
-  await contained(page);
 });
 
 for (const width of [1440, 390]) test(`${width}: search, navigation and expanded example retain restored spacing`, async ({ page }) => {

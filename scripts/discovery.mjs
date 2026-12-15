@@ -92,7 +92,6 @@ const documents = [...pageDefinitions.map(page => ({
 for (const key of ['id', 'path'])
   if (new Set(documents.map(document => document[key])).size !== documents.length) fail('duplicate document ' + key);
 const knownPages = { overview: '/', principles: '/principles', 'getting-started': '/getting-started', catalog: '/catalog',
-  verification: '/verification',
   'usage-guide': '/usage-guide', tokens: '/tokens', motion: '/motion', accessibility: '/accessibility', interaction: '/interaction', icons: '/icons', layout: '/layout', elevation: '/elevation', styling: '/styling', feedback: '/feedback', components: '/components',
   ...Object.fromEntries(guideTopics.map(topic => [topic.id, topic.path])) };
 if (pageDefinitions.length !== Object.keys(knownPages).length || pageDefinitions.some(page => knownPages[page.id] !== page.path))

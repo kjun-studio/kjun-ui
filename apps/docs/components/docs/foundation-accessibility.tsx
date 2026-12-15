@@ -59,10 +59,10 @@ export function FoundationAccessibilityGuide() {
         ['역할·상태·ID와 라벨·설명 연결', '실제 작업을 설명하는 라벨, 오류 원인과 수정 안내'],
         ['컴포넌트의 키보드 조작·포커스 이동·복귀', '화면 탐색 순서, 삭제·화면 전환 후 다음 포커스, 제출 오류 흐름'],
         ['공통 크기·배치·포커스 표시의 구조', '색상·서체 연결, 대비와 확대 결과, 고정 영역에 가려지는지 확인'],
-        ['컴포넌트별 명시된 조건의 검증 기록', '실제 데이터·조합·라우팅·지원 브라우저·보조 기술과 기기에서의 최종 검증'],
+        ['컴포넌트별 접근성 동작과 플랫폼 차이 안내', '실제 데이터·조합·라우팅·지원 브라우저·보조 기술과 기기에서의 최종 검증'],
       ]} />
       <p className="body-copy">패키지 결함은 재현 조건과 함께 패키지에서 수정합니다. 프로젝트별 CSS나 키보드 이벤트로 공통 규격을 덮어쓰지 않습니다. 색상과 서체는 <Link href="/styling">색상·서체 연결</Link>, 움직임 설정은 <Link href="/motion#reduced-motion">동작 줄이기</Link>에서 확인하세요.</p>
-      <p className="body-copy">대표 예제는 Tabs·TabPane·Modal·Input·FormGroup·Button을 다룹니다. 컴포넌트별 키보드·라벨·포커스의 세 검사와 실행 환경·날짜는 <Link href="/verification">검증 기록</Link>에서 확인하세요. 이전 결과가 현재 패키지와 다르면 ‘재검증 필요’로 표시하며, 실행하지 않은 검사를 통과로 간주하지 않습니다.</p>
+      <p className="body-copy">대표 예제는 Tabs·TabPane·Modal·Input·FormGroup·Button을 다룹니다. <Link href="/components">컴포넌트 목록</Link>에서 항목을 선택하면 ‘접근성·플랫폼 차이’에서 키보드 조작, 라벨 연결, 포커스 이동을 확인할 수 있습니다.</p>
       <p className="body-copy">React Native 선택의 실행 화면은 Native Web 미리보기입니다. 브라우저 검사는 iOS·Android 기기의 접근성, VoiceOver·TalkBack 낭독 또는 하드웨어 키보드 검증을 대신하지 않습니다.</p>
     </section>
   </div>;

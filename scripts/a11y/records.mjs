@@ -45,9 +45,15 @@ export function validateDefinitions(defs, catalog, api, navigation) {
   if (defs.length !== ids.size) fail('unknown check/target');
 }
 const statuses = new Set(['passed', 'failed', 'not-run', 'not-applicable']);
-// Records before 0.6.0 checked the Vue 2 package; they stay valid as recorded and never count for Vue 3.
-const retiredPlatforms = ['vue2'];
-export function validateRun(run, defs, hash) {
+export function initialResult(def) {
+  return {
+    id: def.id, component: def.component, platform: def.platform, item: def.item,
+    status: def.applicable ? 'not-run' : 'not-applicable', startedAt: null, finishedAt: null,
+    procedure: def.procedure, expected: def.expected, actual: def.applicable ? '실행 대기 또는 실행 필터 범위 밖' : def.reason,
+    reason: def.applicable ? '검사가 아직 실행되지 않았습니다.' : def.reason, observations: [],
+  };
+}
+export function validateRun(run, defs) {
   if (run.schemaVersion !== 1 || !/^a11y-\d{8}T\d{9}Z-[a-f0-9]{8}$/.test(run.id)) fail('invalid record identity');
   for (const date of [run.startedAt, run.finishedAt]) if (!date || !Number.isFinite(Date.parse(date))) fail('missing actual execution time');
   if (run.finishedAt < run.startedAt) fail('invalid execution interval');
@@ -55,28 +61,24 @@ export function validateRun(run, defs, hash) {
   const ids = new Set();
   for (const result of run.results) {
     if (ids.has(result.id)) fail('duplicate result ' + result.id); ids.add(result.id);
-    if (result.id !== `${result.component}.${result.platform}.${result.item}.v1` || ![...platforms, ...retiredPlatforms].includes(result.platform) || !items.includes(result.item)) fail('invalid result ID');
+    if (result.id !== `${result.component}.${result.platform}.${result.item}.v1` || !platforms.includes(result.platform) || !items.includes(result.item)) fail('invalid result ID');
     if (!statuses.has(result.status) || !result.actual || !result.procedure || !result.expected || !Array.isArray(result.observations)) fail('incomplete result');
     if (result.status !== 'passed' && !result.reason) fail('missing failure/skip reason');
     if (['passed', 'failed'].includes(result.status) && (!result.startedAt || !result.finishedAt || result.startedAt < run.startedAt || result.finishedAt > run.finishedAt)) fail('missing/invalid check execution time');
   }
-  if (run.definitionHash === hash) {
-    if (ids.size !== defs.length || defs.some(def => !ids.has(def.id))) fail('missing current check results');
-    for (const def of defs) {
-      const result = run.results.find(result => result.id === def.id);
-      if ((result.status === 'not-applicable') !== !def.applicable) fail('incorrect applicability ' + def.id);
-      if (result.procedure !== def.procedure || result.expected !== def.expected) fail('result definition mismatch ' + def.id);
-    }
+  if (ids.size !== defs.length || defs.some(def => !ids.has(def.id))) fail('missing current check results');
+  for (const def of defs) {
+    const result = run.results.find(result => result.id === def.id);
+    if ((result.status === 'not-applicable') !== !def.applicable) fail('incorrect applicability ' + def.id);
+    if (result.procedure !== def.procedure || result.expected !== def.expected) fail('result definition mismatch ' + def.id);
   }
   if (run.devices?.ios !== 'not-run' || run.devices?.android !== 'not-run' || run.screenReader !== 'not-run') fail('automatic DOM run cannot claim device or screen reader verification');
 }
-export function isStale(run, hash, packages) {
-  return run.definitionHash !== hash || run.packages.length !== packages.length || packages.some(pkg => !run.packages.some(old => old.name === pkg.name && old.version === pkg.version && old.integrity === pkg.integrity));
-}
-export async function loadCurrent() {
-  const [catalog, api, navigation, packages, hash] = await Promise.all([
-    json('shared/component-catalog.json'), json('apps/docs/lib/generated/api-reference.json'), json('shared/docs-navigation.json'), json('artifacts/manifest.json'), definitionHash(),
+export async function loadDefinitions() {
+  const [catalog, api, navigation] = await Promise.all([
+    json('shared/component-catalog.json'), json('apps/docs/lib/generated/api-reference.json'), json('shared/docs-navigation.json'),
   ]);
-  const defs = definitions(); validateDefinitions(defs, catalog, api, navigation);
-  return { definitions: defs, packages, definitionHash: hash };
+  const defs = definitions();
+  validateDefinitions(defs, catalog, api, navigation);
+  return defs;
 }

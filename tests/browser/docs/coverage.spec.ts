@@ -1,6 +1,6 @@
 import { captureReview, captureReviewViewport } from '../review-captures';
 import { test, expect, chromium, type Page } from '@playwright/test';
-import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import coverage from '../../../apps/docs/lib/generated/coverage.json' with { type: 'json' };
 import discovery from '../../../apps/docs/lib/generated/discovery.json' with { type: 'json' };
 import { searchDocuments } from '../../../shared/docs-search.mjs';
@@ -23,7 +23,7 @@ async function aligned(page: Page, id: string) {
   })).toBe(true);
 }
 
-test('all components, fixed totals, truthful platform scopes and original record downloads', async ({ page, request }) => {
+test('all components, fixed totals, platform scopes and service availability', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await visit(page);
   await expect(rows(page)).toHaveCount(coverage.components.length);
@@ -46,16 +46,7 @@ test('all components, fixed totals, truthful platform scopes and original record
     await expect(card.getByRole('heading', { name: service.name, exact: true })).toBeVisible();
     await expect(card.locator('dd')).toHaveText(service.platforms.length === 3 ? ['제공', '제공', '제공'] : ['미제공', '미제공', '제공']);
   }
-  for (const record of coverage.records) {
-    const card = page.locator(`[id="record-${record.id}"]`);
-    await expect(card.locator('time')).toHaveText(record.date);
-    await expect(card).toContainText(`연결된 컴포넌트 ${record.componentCount}개`);
-    const link = card.getByRole('link');
-    await expect(link).toHaveAttribute('download', '');
-    const response = await request.get((await link.getAttribute('href'))!);
-    expect(response.status()).toBe(200);
-    expect((await response.body()).equals(await readFile(record.source))).toBe(true);
-  }
+  await expect(page.locator('.coverage-page a[download], #verification')).toHaveCount(0);
 });
 
 test('search relevance, categories, empty/reset and URL history preserve platform and anchor', async ({ page }) => {
@@ -85,8 +76,9 @@ test('search relevance, categories, empty/reset and URL history preserve platfor
     expect(await rows(page).evaluateAll(elements => elements.map(element => element.getAttribute('data-coverage-component') || element.querySelector('[data-coverage-component]')?.getAttribute('data-coverage-component')))).toEqual(expected);
   }
   await expect(rows(page).locator('.coverage-component-link')).toHaveAttribute('href', '/components/search-input?platform=native');
-  await rows(page).getByRole('button', { name: 'SearchInput 플랫폼 차이·근거 펼치기', exact: true }).click();
+  await rows(page).getByRole('button', { name: 'SearchInput 플랫폼 차이 펼치기', exact: true }).click();
   await expect(rows(page).getByRole('link', { name: 'SearchInput 상세 API', exact: true })).toHaveAttribute('href', '/components/search-input?platform=native#api');
+  await expect(rows(page).getByRole('link', { name: 'SearchInput 접근성 안내', exact: true })).toHaveAttribute('href', '/components/search-input?platform=native#accessibility');
   await page.getByRole('button', { name: '문서 플랫폼', exact: true }).click();
   await page.getByRole('option', { name: 'React', exact: true }).click();
   await expect(rows(page).locator('.coverage-component-link')).toHaveAttribute('href', '/components/search-input?platform=react');
@@ -98,7 +90,7 @@ test('search relevance, categories, empty/reset and URL history preserve platfor
 test('720px content boundary and mobile cards retain expansion and expose only one view', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await visit(page, '?q=KjunSearchInput&platform=vue3');
-  const trigger = () => rows(page).getByRole('button', { name: /SearchInput 플랫폼 차이·근거/ });
+  const trigger = () => rows(page).getByRole('button', { name: /SearchInput 플랫폼 차이/ });
   await trigger().click();
   await expect(trigger()).toHaveAttribute('aria-expanded', 'true');
   for (const width of [720, 719, 720]) {
@@ -148,23 +140,22 @@ test('sticky comparison header and preserved anchors align below the document ba
   await aligned(page, 'coverage');
   await page.mouse.wheel(0, 800);
   await expect.poll(() => page.locator('.coverage-table-view .kjun-table thead').evaluate(element => Math.abs(element.getBoundingClientRect().top - document.querySelector('.topbar')!.getBoundingClientRect().bottom))).toBeLessThan(2);
-  for (const id of ['services', 'verification', 'coverage']) {
+  for (const id of ['services', 'support-summary', 'coverage']) {
     await visit(page, '?platform=react#' + id);
     await aligned(page, id);
     await expect(page).toHaveURL(url => url.searchParams.get('platform') === 'react' && url.hash === '#' + id);
   }
   await search(page).fill('KjunSearchInput');
   await rows(page).getByRole('button', { name: /펼치기/ }).click();
-  await rows(page).getByRole('link', { name: /원본 기록 ·/ }).click();
-  await expect(page.locator(locationSafeRecord())).toBeInViewport();
-  for (const id of ['coverage', 'services', 'verification']) {
+  await rows(page).getByRole('link', { name: 'SearchInput 접근성 안내', exact: true }).click();
+  await expect(page.locator('#accessibility')).toBeInViewport();
+  for (const id of ['coverage', 'services', 'support-summary']) {
     await page.setViewportSize({ width: 390, height: 844 });
     await visit(page, '?platform=native#' + id);
     await aligned(page, id);
     await noOverflow(page);
   }
 });
-function locationSafeRecord() { return `[id="record-${coverage.components.find(entry => entry.name === 'KjunSearchInput')!.recordId}"]`; }
 
 test('actual 200% browser zoom keeps all statuses and service names readable', async () => {
   const directory = await mkdtemp('/tmp/kjun-coverage-zoom-');

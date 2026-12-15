@@ -20,7 +20,7 @@ export const relatedGroups = {
   accessibility: files('accessibility', 'accessibility-docs', 'accessibility-docs-layout'),
   docs: files('docs-kjun', 'docs-layout', 'docs-spacing', 'docs-http', 'discovery'),
   overview: files('site', 'presentation', 'visual-zoom', 'discovery'),
-  catalog: files('catalog', 'coverage', 'verification-navigation'),
+  catalog: files('catalog', 'coverage', 'catalog-navigation'),
   foundations: files('foundations', 'tokens-docs', 'layout-document', 'elevation-docs', 'interaction-docs',
     'interaction-docs-layout', 'motion-docs', 'motion-docs-layout', 'motion-docs-reading', 'motion-docs-transitions'),
   guides: files('usage-examples', 'usage-layout', 'visual-guides', 'design-cases', 'implementation-examples', 'getting-started-setup'),

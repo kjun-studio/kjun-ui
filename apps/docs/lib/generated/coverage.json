@@ -73,8 +73,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunAccordionItem",
@@ -104,8 +103,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunAlert",
@@ -135,8 +133,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunAnimatedNumber",
@@ -166,8 +163,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunAvatar",
@@ -197,8 +193,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunAvatarGroup",
@@ -228,8 +223,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunBadge",
@@ -259,8 +253,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunBottomActionBar",
@@ -290,8 +283,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunBottomNavigation",
@@ -321,8 +313,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunBreadcrumb",
@@ -352,8 +343,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunButton",
@@ -383,8 +373,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunButtonGroup",
@@ -414,8 +403,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunCard",
@@ -445,8 +433,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunCarousel",
@@ -476,8 +463,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunChartSkeleton",
@@ -507,8 +493,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunCheckbox",
@@ -538,8 +523,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunChip",
@@ -569,8 +553,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunCollapse",
@@ -600,8 +583,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "collapse-reorder-verification"
+      }
     },
     {
       "name": "KjunCollectionMark",
@@ -631,8 +613,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunColorPicker",
@@ -662,8 +643,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunCombobox",
@@ -693,8 +673,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunCopyButton",
@@ -724,8 +703,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunDataState",
@@ -755,8 +733,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunDatePicker",
@@ -786,8 +763,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunDateRangePicker",
@@ -817,8 +793,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunDeviation",
@@ -848,8 +823,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunDrawer",
@@ -879,8 +853,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunDropdown",
@@ -910,8 +883,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunDropdownDivider",
@@ -941,8 +913,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunDropdownItem",
@@ -972,8 +943,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunDropdownSection",
@@ -1003,8 +973,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunDropdownSubmenu",
@@ -1034,8 +1003,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunEmpty",
@@ -1065,8 +1033,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunErrorBoundary",
@@ -1096,8 +1063,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunEventCalendar",
@@ -1127,8 +1093,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunExecutionStatusBadge",
@@ -1158,8 +1123,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunExternalLink",
@@ -1189,8 +1153,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunFab",
@@ -1220,8 +1183,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunFileUpload",
@@ -1251,8 +1213,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunFilterGroup",
@@ -1282,8 +1243,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunFloatingNavigation",
@@ -1313,8 +1273,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunFormActions",
@@ -1344,8 +1303,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunFormGroup",
@@ -1375,8 +1333,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunFormSkeleton",
@@ -1406,8 +1363,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunHeatmapCell",
@@ -1437,8 +1393,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunIcon",
@@ -1468,8 +1423,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunIconToggle",
@@ -1499,8 +1453,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunImage",
@@ -1530,8 +1483,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunInline",
@@ -1561,8 +1513,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunInput",
@@ -1592,8 +1543,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunKpiHero",
@@ -1623,8 +1573,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunKpiRow",
@@ -1654,8 +1603,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunListGroup",
@@ -1685,8 +1633,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunListItem",
@@ -1716,8 +1663,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunListRow",
@@ -1747,8 +1693,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunListSection",
@@ -1778,8 +1723,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunListSkeleton",
@@ -1809,8 +1753,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunMarketCards",
@@ -1840,8 +1783,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunMarketListPanel",
@@ -1871,8 +1813,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunMarketSimpleList",
@@ -1902,8 +1843,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunMarketTable",
@@ -1933,8 +1873,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunMarketTableSkeleton",
@@ -1964,8 +1903,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunMenuButton",
@@ -1995,8 +1933,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunModal",
@@ -2026,8 +1963,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunNumberInput",
@@ -2057,8 +1993,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunPagination",
@@ -2088,8 +2023,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunPopover",
@@ -2119,8 +2053,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunPressable",
@@ -2150,8 +2083,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunPriceCell",
@@ -2181,8 +2113,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunProgress",
@@ -2212,8 +2143,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunProgressCell",
@@ -2243,8 +2173,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunQuantityStepper",
@@ -2274,8 +2203,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunRadio",
@@ -2305,8 +2233,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunRadioGroup",
@@ -2336,8 +2263,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunRangeSlider",
@@ -2367,8 +2293,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunRefreshButton",
@@ -2398,8 +2323,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunReorder",
@@ -2429,8 +2353,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "collapse-reorder-verification"
+      }
     },
     {
       "name": "KjunScrollFade",
@@ -2460,8 +2383,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSearchInput",
@@ -2491,8 +2413,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSelect",
@@ -2522,8 +2443,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSideNavigation",
@@ -2553,8 +2473,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSideNavigationLayout",
@@ -2584,8 +2503,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSignedValue",
@@ -2615,8 +2533,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSkeleton",
@@ -2646,8 +2563,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSlider",
@@ -2677,8 +2593,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSpacer",
@@ -2708,8 +2623,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSparkline",
@@ -2739,8 +2653,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSpinner",
@@ -2770,8 +2683,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSplitPane",
@@ -2801,8 +2713,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunStack",
@@ -2832,8 +2743,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunStackedBar",
@@ -2863,8 +2773,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSteps",
@@ -2894,8 +2803,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSwatchGroup",
@@ -2925,8 +2833,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunSwitch",
@@ -2956,8 +2863,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunTable",
@@ -2987,8 +2893,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunTabPane",
@@ -3018,8 +2923,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunTabs",
@@ -3049,8 +2953,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunText",
@@ -3080,8 +2983,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunTextarea",
@@ -3111,8 +3013,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunTiles",
@@ -3142,8 +3043,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunTimePicker",
@@ -3173,8 +3073,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunTooltip",
@@ -3204,8 +3103,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunTopNavigation",
@@ -3235,8 +3133,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     },
     {
       "name": "KjunZoneGauge",
@@ -3266,8 +3163,7 @@
         "vue3": "supported",
         "react": "supported",
         "native": "preview"
-      },
-      "recordId": "verification-v0.3.0"
+      }
     }
   ],
   "services": [
@@ -3301,24 +3197,6 @@
       "platforms": [
         "native"
       ]
-    }
-  ],
-  "records": [
-    {
-      "id": "collapse-reorder-verification",
-      "title": "접이식 본문과 순서 변경 검증",
-      "date": "2026-12-15",
-      "source": "docs/collapse-reorder-verification.md",
-      "download": "/downloads/verification/collapse-reorder-verification.md",
-      "componentCount": 2
-    },
-    {
-      "id": "verification-v0.3.0",
-      "title": "v0.3.0 검증 기록",
-      "date": "2026-10-08",
-      "source": "docs/verification-v0.3.0.md",
-      "download": "/downloads/verification/verification-v0.3.0.md",
-      "componentCount": 102
     }
   ]
 }

@@ -8,7 +8,7 @@ import {
   CollapsibleTrigger,
 } from './disclosure';
 import reference from '@/lib/generated/api-reference.json';
-import { apiAnchor } from '../../../../shared/accessibility-guides/selection';
+import { apiAnchor, relatedApiAnchor } from '@/lib/api-anchor';
 import {
   platformNames,
   type PlatformName,
@@ -36,6 +36,11 @@ const components = reference.components as Record<
   Record<PlatformName, Contract>
 >;
 const services = reference.feedback as Record<PlatformName, Service>;
+
+export function accessibilityAnchor(component: string, platform: PlatformName, member: string) {
+  const contract = component === 'KjunFeedbackProvider' ? services[platform] : components[component][platform];
+  return relatedApiAnchor(platform, contract, member);
+}
 
 function MemberDetails({ member }: { member: Member }) {
   return (
@@ -127,9 +132,9 @@ export function ApiContract({ name }: { name: string }) {
             <>
               <h3>이벤트 · 슬롯</h3>
               <h4>이벤트</h4>
-              <ContractTable members={contract.events} label="이벤트" />
+              <ContractTable members={contract.events} label="이벤트" anchor={{ platform, group: 'events' }} />
               <h4>슬롯</h4>
-              <ContractTable members={contract.slots} label="슬롯" />
+              <ContractTable members={contract.slots} label="슬롯" anchor={{ platform, group: 'slots' }} />
             </>
           )}
           {!!contract.types.length && (
@@ -160,7 +165,7 @@ export function FeedbackReference() {
       <h3>메서드</h3>
       <ContractTable members={contract.methods} label="메서드" anchor={{ platform, group: 'methods' }} />
       <h3>서비스 옵션</h3>
-      <ContractTable members={contract.options} label="서비스 옵션" props />
+      <ContractTable members={contract.options} label="서비스 옵션" props anchor={{ platform, group: 'options' }} />
     </div>
   );
 }

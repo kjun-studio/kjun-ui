@@ -76,7 +76,7 @@
 .docs-kjun .nav-category-trigger { width: 100%; justify-content: flex-start; }
 .docs-kjun .nav-child-trigger { margin-right: var(--docs-value4); }
 .docs-kjun .api-detail-toggle { margin-top: var(--docs-value8); }
-.coverage-page .kjun-card > .kjun-card-body, .verification-check > .kjun-card-body, .verification-legacy > .kjun-card-body { display: grid; gap: var(--docs-value12); }
+.coverage-page .kjun-card > .kjun-card-body { display: grid; gap: var(--docs-value12); }
 .coverage-table-view .kjun-table { table-layout: fixed; white-space: normal; }
 .coverage-table-view .kjun-table td { overflow-wrap: anywhere; vertical-align: top; }
 .coverage-difference .kjun-button { margin-top: var(--docs-value8); }

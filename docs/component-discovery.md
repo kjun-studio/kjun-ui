@@ -20,19 +20,17 @@
 
 ## 전체 지원 현황
 
-`/catalog`는 지원·검증 요약, 검색 가능한 컴포넌트 목록, 설정·피드백 서비스, 검증 기록 순서로 구성합니다. 기존 `#coverage`, `#services`, `#verification` 주소를 유지하며 `#support-summary`에서 요약으로 이동합니다.
+`/catalog`는 플랫폼별 지원 요약(`#support-summary`), 검색 가능한 컴포넌트 목록(`#coverage`), 설정·피드백 서비스(`#services`)로 구성합니다. 목록에서 ‘차이 보기’를 펼치면 선택한 플랫폼의 상세 API와 접근성 안내로 이동할 수 있습니다.
 
-지원 상태 배지는 링크 없이 표시하고, `차이·근거`를 펼치면 플랫폼별 `검증 기록 보기`로 이동합니다. `/verification`의 제목은 `검증 기록`이며, 컴포넌트별 접근성 항목의 별도 링크와 문서 검색에서도 찾을 수 있습니다.
-
-`scripts/coverage.mjs`는 카탈로그의 구현·검증 상태와 기록 경로, 가이드의 플랫폼 차이, 탐색 분류·문서 목적지를 합쳐 `apps/docs/lib/generated/coverage.json`을 생성합니다. `docs:generate`·`docs:check`에 포함하며 컴포넌트 누락·중복, 잘못된 상세 문서·API 연결, 없는 기록과 오래된 생성물을 검사합니다. 제공 수와 상태 집계는 전체 공개 카탈로그 기준으로 고정됩니다.
+`scripts/coverage.mjs`는 카탈로그의 플랫폼별 구현·검증 상태, 가이드의 플랫폼 차이, 탐색 분류와 문서 경로를 합쳐 `apps/docs/lib/generated/coverage.json`을 생성합니다. `docs:generate`와 `docs:check`에서 컴포넌트 누락·중복, 잘못된 문서·API·접근성 연결과 오래된 생성물을 검사합니다. 제공 수와 상태 집계는 전체 공개 카탈로그를 기준으로 합니다.
 
 검색은 갤러리와 같은 `searchDocuments`를 사용합니다. 기본은 이름순, 검색 중에는 관련도순입니다. `q`·`category`를 URL에서 복원하고 변경 시 문서 플랫폼과 앵커를 보존합니다. 본문 가용 폭 720px 이상은 고정 헤더 비교표, 미만은 세 플랫폼을 세로로 보여주는 카드입니다. 숨긴 구성은 접근성 탐색에서 제외하며 검색·분류·플랫폼 변경과 화면 폭 전환 중 항목의 펼침 상태를 유지합니다.
 
-검증 원문은 현재 연결된 기록만 `/downloads/verification/`에 바이트 그대로 복사합니다. 제목과 기록일은 원문의 제목·첫 문단에서 읽고, 기록일을 최종 검증일로 해석하지 않습니다. `KjunProvider`·`KjunFeedbackProvider`는 세 플랫폼, `KjunFormLayout`은 Native 제공이며 서비스의 제공 여부와 개별 검증 통과를 구분합니다.
+`KjunProvider`·`KjunFeedbackProvider`는 세 플랫폼, `KjunFormLayout`은 Native 제공이며 서비스의 제공 여부와 개별 검증 통과를 구분합니다.
 
-카탈로그의 `verificationEvidence`가 가리키는 Markdown과 `docs/accessibility-runs/`의 JSON은 다운로드 원본입니다. `scripts/accessibility.mjs`는 실행 기록마다 패키지와 검사 정의가 현재와 같은지 판정합니다. 이전 기록을 최신 검증 결과로 덮어쓰지 않습니다.
+`scripts/accessibility.mjs`는 `shared/accessibility-guides/`에서 키보드 조작, 라벨·오류 연결, 포커스 이동에 관한 설명과 책임, 플랫폼 차이, 관련 API를 읽어 컴포넌트별 안내를 생성합니다.
 
-생성 데이터와 실패 경로는 `tests/coverage.test.mjs`, URL·검색·분류·펼침·반응형·실제 200% 확대·다운로드는 `tests/browser/docs/coverage.spec.ts`에서 검사합니다.
+생성 데이터와 실패 경로는 `tests/coverage.test.mjs`, URL·검색·분류·펼침·반응형·실제 200% 확대는 `tests/browser/docs/coverage.spec.ts`에서 검사합니다.
 
 ## 썸네일 생성
 

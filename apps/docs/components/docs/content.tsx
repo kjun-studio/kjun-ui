@@ -5,7 +5,6 @@ import { FoundationInteractionGuide } from "./foundation-interaction";
 import { ActionLink } from "./action-link";
 import { FoundationLayoutGuide } from "./foundation-layout";
 import { AccessibilityGuide } from './accessibility-guide';
-import { Verification } from './verification';
 import { FoundationElevationGuide } from "./foundation-elevation";
 import { FoundationMotionGuide } from "./foundation-motion";
 import { VisualSections, UsageAdvice } from './visual-guide';
@@ -133,7 +132,6 @@ export function PageContent({ id }: { id: PageId }) {
   if (id === "elevation") return <FoundationElevationGuide />;
   if (id === "styling") return <Styling />;
   if (id === "catalog") return <Coverage />;
-  if (id === "verification") return <Verification />;
   if (id === "components") return <ComponentGallery />;
   if (id === "feedback") return <FeedbackGuide />;
   if (id === "button" || id === "input" || id === "modal")

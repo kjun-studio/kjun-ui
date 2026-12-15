@@ -5,9 +5,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { platform, arch, release } from 'node:os';
 import { resolve } from 'node:path';
 import { assertCurrentConsumer } from './package-state.mjs';
-import { definitions } from '../shared/accessibility-guides/index.mjs';
-import { definitionHash, json, root } from './a11y/records.mjs';
-import { generateAccessibility } from './accessibility.mjs';
+import { definitionHash, initialResult, json, loadDefinitions, root, validateRun } from './a11y/records.mjs';
 import { openCase } from './a11y/context.mjs';
 import { verifyKeyboard } from './a11y/keyboard.mjs';
 import { verifyLabeling } from './a11y/labeling.mjs';
@@ -16,7 +14,7 @@ process.chdir(root);
 expect.configure({ timeout: 1800 });
 const arg = key => { const index = process.argv.indexOf(key); return index < 0 ? null : process.argv[index + 1]; };
 const onlyComponent = arg('--component'), onlyPlatform = arg('--platform');
-const defs = definitions();
+const defs = await loadDefinitions();
 if (onlyComponent && !defs.some(def => def.component === onlyComponent)) throw Error('Unknown component filter');
 if (onlyPlatform && !['react', 'vue3', 'native'].includes(onlyPlatform)) throw Error('Unknown platform filter');
 const startedAt = new Date().toISOString();
@@ -27,10 +25,7 @@ const run = {
     browser: 'not-started', playwright: (await json('node_modules/@playwright/test/package.json')).version,
     runtimes: {}, viewport: { width: 1280, height: 900 }, locale: 'ko-KR', timezone: 'Asia/Seoul' },
   packages: [], devices: { ios: 'not-run', android: 'not-run' }, screenReader: 'not-run', setupError: null,
-  results: defs.map(def => ({ id: def.id, component: def.component, platform: def.platform, item: def.item,
-    status: def.applicable ? 'not-run' : 'not-applicable', startedAt: null, finishedAt: null,
-    procedure: def.procedure, expected: def.expected, actual: def.applicable ? '실행 대기 또는 실행 필터 범위 밖' : def.reason,
-    reason: def.applicable ? '검사가 아직 실행되지 않았습니다.' : def.reason, observations: [] })),
+  results: defs.map(initialResult),
 };
 let browser;
 try {
@@ -87,12 +82,12 @@ try {
   for (const result of run.results.filter(result => result.status === 'not-run')) result.actual = result.reason = '검사 준비/실행 중단: ' + run.setupError;
 } finally {
   await browser?.close(); run.finishedAt = new Date().toISOString();
-  await mkdir(resolve(root, 'docs/accessibility-runs'), { recursive: true });
-  const path = resolve(root, 'docs/accessibility-runs', run.id + '.json');
-  // Exclusive creation keeps failed runs and reruns immutable.
-  await writeFile(path, JSON.stringify(run, null, 2) + '\n', { flag: 'wx' });
+  validateRun(run, defs);
+  const directory = resolve(root, 'artifacts/accessibility');
+  await mkdir(directory, { recursive: true });
+  const path = resolve(directory, 'latest.json');
+  await writeFile(path, JSON.stringify(run, null, 2) + '\n');
   console.log('Saved ' + path);
-  await generateAccessibility();
 }
 const counts = Object.fromEntries(['passed', 'failed', 'not-run', 'not-applicable'].map(status => [status, run.results.filter(result => result.status === status).length]));
 console.log(JSON.stringify(counts));

@@ -6,8 +6,6 @@ import { KjunCard as Card } from '@kjun-ui/react';
 import { KjunBadge as Badge } from '@kjun-ui/react';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './disclosure';
 import { KjunTable } from '@kjun-ui/react';
-import coverage from '@/lib/generated/coverage.json';
-import { verificationHref } from '../../../../shared/accessibility-guides/selection';
 import { categories, categoryFor } from '@/lib/discovery';
 import { baseline, isException, platformLabels, platforms, statusLabels, uniformPlatforms, type Entry } from './coverage-model';
 export { platformLabels, platforms, statusLabels };
@@ -22,20 +20,17 @@ export function CoverageStatus({ status }: { status: string }) {
 }
 function Difference({ entry, mode, open, toggle }: { entry: Entry; mode: string; open: boolean; toggle(): void }) {
   const id = `coverage-${mode}-${entry.name}`;
-  const record = coverage.records.find(record => record.id === entry.recordId)!;
   return <Collapsible open={open} onOpenChange={toggle} className="coverage-difference">
     {!open && <p className="coverage-excerpt">{entry.differences}</p>}
     <CollapsibleTrigger variant="ghost" size="sm" id={`${id}-trigger`}
-      aria-label={`${entry.title} 플랫폼 차이·근거 ${open ? '접기' : '펼치기'}`} aria-controls={id} aria-expanded={open}>
-      {open ? '접기' : '차이·근거'}
+      aria-label={`${entry.title} 플랫폼 차이 ${open ? '접기' : '펼치기'}`} aria-controls={id} aria-expanded={open}>
+      {open ? '접기' : '차이 보기'}
     </CollapsibleTrigger>
     <CollapsibleContent id={id} aria-labelledby={`${id}-trigger`} keepMounted>
       <p>{entry.differences}</p>
       <div className="coverage-detail-links">
         <Link href={`${entry.docs}#api`}>{entry.title} 상세 API</Link>
-        {platforms.map(platform => <Link key={platform} href={verificationHref(entry.name, platform, entry.recordId)}
-          aria-label={`${entry.title} ${platformLabels[platform]} 검증 기록 보기`}>{platformLabels[platform]} 검증 기록</Link>)}
-        <a href={`#record-${record.id}`}>원본 기록 · {record.title}</a>
+        <Link href={`${entry.docs}#accessibility`}>{entry.title} 접근성 안내</Link>
       </div>
     </CollapsibleContent>
   </Collapsible>;
@@ -99,7 +94,7 @@ export function CoverageList({ entries, expanded, toggle, grouped = false }: { e
             <span className="coverage-category">{categoryFor(entry.category)?.label}</span>
           </span> },
           ...columns.map(platform => ({ key: platform, label: platformLabels[platform], width: '12%', align: 'center' as const, render: (_: unknown, entry: Entry) => <CoverageStatus status={entry.states[platform]} /> })),
-          { key: 'differences', label: '플랫폼 차이·근거', render: (_, entry) => <Difference entry={entry} mode="table" open={expanded.has(entry.name)} toggle={() => toggle(entry.name)} /> },
+          { key: 'differences', label: '플랫폼 차이', render: (_, entry) => <Difference entry={entry} mode="table" open={expanded.has(entry.name)} toggle={() => toggle(entry.name)} /> },
         ]} data={entries} />
     </div>
     <div className="coverage-card-view">

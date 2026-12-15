@@ -20,8 +20,7 @@
   margin-bottom: 12px;
 }
 .doc-main .api-reference > div > h4,
-.doc-main .api-reference > div > div > h4,
-.doc-main .accessibility-item-heading > h3 {
+.doc-main .api-reference > div > div > h4 {
   font-size: var(--docs-type-body);
   line-height: 24px;
   font-weight: 600;

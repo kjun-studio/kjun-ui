@@ -2,7 +2,7 @@
 .coverage-page h3 { font-size: var(--docs-type-body); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .coverage-page p { line-height: 1.7; }
 /* Links read as links inside prose; dense lists underline on interaction only. */
-.coverage-page p a, .coverage-exceptions a, .coverage-service a, .coverage-record a { text-decoration: underline; text-underline-offset: 4px; }
+.coverage-page p a, .coverage-exceptions a, .coverage-service a { text-decoration: underline; text-underline-offset: 4px; }
 .coverage-component-link { font-weight: 600; text-decoration: none; }
 .coverage-component-link:hover, .coverage-component-link:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 
@@ -78,14 +78,12 @@
 .coverage-platform-list > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .coverage-platform-list dt { font-weight: 500; }
 
-/* Services and records */
+/* Services */
 .coverage-services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
 .coverage-service > .kjun-card-body, .coverage-service { display: flex; flex-direction: column; }
 .coverage-service h3 { word-break: normal; }
 .coverage-service p { color: var(--muted-foreground); overflow-wrap: anywhere; }
 .coverage-service .coverage-platform-list { margin: auto 0 8px; padding-top: 12px; }
-.coverage-records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
-.coverage-record { scroll-margin-top: var(--document-offset, 80px); }
 .coverage-empty { padding: 40px 20px; border: 1px dashed var(--border); border-radius: 12px; text-align: center; }
 .coverage-empty p { margin: 12px 0 20px; }
 
@@ -99,7 +97,6 @@
   .coverage-legend { margin-left: 0; }
 }
 @container coverage (width < 540px) {
-  .coverage-records { grid-template-columns: minmax(0, 1fr); }
   /* One scrollable row keeps the list close to the controls on phones. */
   .coverage-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 2px 4px; }
   .coverage-filters > * { flex-shrink: 0; }

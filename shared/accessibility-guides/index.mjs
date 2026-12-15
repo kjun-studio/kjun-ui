@@ -37,9 +37,9 @@ export function definitions() {
       behavior: contract ? platformBehavior(target, platform, item) : notApplicable(target.profile, item, target.subject),
       responsibility: responsibilities[item],
       platformNote: native
-        ? 'Native는 Pressable·TextInput·Modal과 접근성 속성을 사용합니다. 이 검사는 Native Web의 DOM·키보드 결과만 확인합니다. iOS·Android 기기와 스크린리더 검증은 미실행입니다.'
-        : platform === 'vue3' ? 'Vue 3의 DOM 속성·이벤트·슬롯 출력과 키보드 상호작용을 검사합니다. React와 같은 DOM 계약을 따르며 스크린리더 발화 검증은 포함하지 않습니다.'
-          : 'React DOM·React Aria의 실제 출력과 키보드 상호작용을 검사합니다. 스크린리더 발화 검증은 포함하지 않습니다.',
+        ? 'Native는 Pressable·TextInput·Modal과 접근성 속성을 사용합니다. Native Web은 브라우저 미리보기입니다. iOS·Android 기기에서 터치와 VoiceOver·TalkBack 동작을 확인하세요.'
+        : platform === 'vue3' ? 'Vue 3는 React와 같은 DOM 구조와 키보드 동작을 따릅니다. 슬롯을 조합할 때 접근성 이름과 스크린리더 안내를 확인하세요.'
+          : 'React DOM과 React Aria로 키보드 조작과 포커스를 처리합니다. 실제 화면에서 스크린리더 안내를 확인하세요.',
       api: (typeof target.api === 'string' ? target.api : target.api[platform]).split(' ').filter(Boolean)
         .map(name => platform === 'vue3' && name === 'value' && vueModelComponents.has(target.name) ? 'modelValue' : name),
       applicable: !!contract, reason: contract ? null : notApplicable(target.profile, item, target.subject),
