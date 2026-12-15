@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createReorderMoves, reorderPlaceAmong, reorderWarning, reorderConfirmed, reorderDragStep, reorderDuplicates, reorderFocus, reorderKeyAction, reorderMove, reorderPlace, reorderStep } from '../shared/package-runtime/reorder.ts';
+import { reorderBlocks, createReorderMoves, reorderPlaceAmong, reorderWarning, reorderConfirmed, reorderDragStep, reorderDuplicates, reorderFocus, reorderKeyAction, reorderMove, reorderPlace, reorderStep } from '../shared/package-runtime/reorder.ts';
 
 const order = ['a', 'b', 'c', 'd'];
 
@@ -147,4 +147,20 @@ test('a move is a request: it is announced only when an order shows it', () => {
   moves.step('b', 1, 'B');
   moves.expect(null);
   assert.equal(moves.confirm(asked.at(-1)), null);
+});
+
+test('block identity survives moves and distinguishes mixed and repeated keys', () => {
+  const rows = reorderBlocks([1, '1', '1', 'a'], (value, index) => index ? String(value) : 'First');
+  assert.equal(new Set(rows.map(r => r.key)).size, 4);
+  assert.equal(rows[0].name, 'First');
+  assert.equal(rows[1].name, '1');
+  assert.equal(rows[3].key, reorderBlocks(['a', '1', 1])[0].key);
+  assert.deepEqual(reorderBlocks([]), []);
+});
+
+test('a tall block moves at its midpoint, independent of the position of its handle', () => {
+  const rows = [{ top: 0, height: 40 }, { top: 56, height: 240 }, { top: 312, height: 40 }];
+  assert.equal(reorderDragStep(175, rows, 0), 0);
+  assert.equal(reorderDragStep(177, rows, 0), 1);
+  assert.equal(reorderDragStep(175, rows, 2), -1);
 });

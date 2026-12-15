@@ -2,6 +2,39 @@ import { sampleImage, sidePages, type ExampleTools } from "./example-tools";
 export function renderExtensionExample(name: string, tools: ExampleTools): any {
   const { h, get, set, change, action, button, settings, disabled, error, platform, colors } = tools;
   switch (name) {
+    case "KjunCollapse": {
+      const open = get("expanded", true), native = platform === "native";
+      const link = native ? { accessibilityState: { expanded: open } } : { "aria-expanded": open, "aria-controls": "detail-conditions" };
+      const content = settings.content === "필터"
+        ? h("KjunSwitch", { label: "완료한 작업 포함", value: get("include", false), onValueChange: change("include") })
+        : settings.content === "입력"
+        ? h("KjunInput", { placeholder: "검색어", ariaLabel: "검색어", value: get("query", ""), onValueChange: change("query") })
+        : settings.content === "가변 높이"
+        ? h("KjunStack", { gap: "sm" }, [
+            button("설명 전환", () => set("more", !get("more", false))),
+            get("more", false) && h("KjunText", {}, "지난 한 달 동안 완료한 작업을 포함합니다."),
+          ])
+        : h("KjunText", {}, "완료한 작업도 표시합니다.");
+      return h("KjunStack", { gap: "sm" }, [
+        h("KjunButton", { variant: "secondary", suffixIcon: open ? "chevron-up" : "chevron-down", ...link, ...action(() => set("expanded", !open)) }, "상세 조건"),
+        h("KjunCollapse", { open, id: "detail-conditions", keepMounted: !!settings.keepMounted },
+          h("KjunCard", { surface: "muted" }, content)),
+      ]);
+    }
+    case "KjunReorder": {
+      const nested = settings.placement === "중첩", custom = nested || settings.placement === "카드 헤더";
+      return h("KjunReorder", {
+        order: get("order", ["자료 수집", "초안 작성", "최종 검토"]), onOrderChange: change("order"),
+        controls: settings.controls, controlsPlacement: custom ? "custom" : "end", gap: settings.gap, ariaLabel: "작업 순서",
+        disabled, disabledText: "저장하는 동안 순서를 변경할 수 없습니다.",
+        renderItem: ({ value, moveControls }: any) => h("KjunCard", { title: value, surface: "muted", padding: "sm" },
+          nested && value === "자료 수집" ? h("KjunReorder", {
+            order: get("steps", ["자료 찾기", "출처 확인"]), onOrderChange: change("steps"), ariaLabel: "세부 단계",
+            gap: "sm", controls: settings.controls, disabled,
+            renderItem: ({ value: step }: any) => h("KjunInput", { ariaLabel: step, value: get(step, step), onValueChange: change(step) }),
+          }) : undefined, custom ? { headerActions: moveControls } : {}),
+      });
+    }
     case "KjunListRow":
     case "KjunListSection": {
       const leadingSize = ['xs', 'sm', 'md', 'lg'].includes(settings.leadingSize) ? settings.leadingSize : undefined;

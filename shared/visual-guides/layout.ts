@@ -1,5 +1,17 @@
 import { part as p, textPart as t, control as c, type GuideAuthor } from "./types.ts";
 export const layout: Record<string, GuideAuthor> = {
+  KjunCollapse: {
+    parts: [t("여는 버튼", "앱에서 펼침 상태를 버튼에 연결합니다.", "상세 조건", true),
+      t("본문", "높이가 바뀌는 영역입니다. 여백과 배경은 안쪽 카드가 정합니다.", "완료한 작업도 표시합니다.")],
+    states: [{ id: "closed", label: "접힘", description: "본문을 닫고 버튼을 남깁니다.", values: { expanded: false } }],
+    related: "form",
+  },
+  KjunReorder: {
+    parts: [t("항목", "ID가 바뀌지 않는 카드입니다.", "자료 수집"),
+      p("이동 버튼", "첫 항목은 아래로만 옮길 수 있습니다.", '[aria-label="자료 수집 아래로 이동"]', true)],
+    states: [{ id: "locked", label: "정렬 잠금", description: "이동을 잠근 이유를 안내합니다.", settings: { disabled: true } }],
+    related: "form",
+  },
   KjunAccordion: {
     action: "첫 항목",
     parts: [

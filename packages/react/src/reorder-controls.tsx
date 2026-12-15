@@ -46,12 +46,13 @@ export function ReorderControls({ value, name }: { value: ListChoiceValue; name:
 }
 
 /** The section's side: reports moves, announces them and keeps focus on the moved row's control. */
-export function useReorder({ reorderable, order, shown, disabled, controls, noteId, list, selector, owner, onOrderChange, onReorder }: {
+export function useReorder({ reorderable, order, shown, disabled, controls, noteId, list, selector, owner, confirmButtons, onOrderChange, onReorder }: {
   reorderable: boolean; order?: readonly ListChoiceValue[]; shown?: ReadonlySet<ListChoiceValue>; disabled: boolean; controls: KjunListReorderControls; noteId?: string; list: HTMLElement | null;
   /** Where the movable rows' controls are inside list (a Table's rows rather than a list section's). */
   selector?: string;
   /** The root selector that owns those controls, so a table nested in a row keeps its own. */
   owner?: string;
+  confirmButtons?: boolean;
   onOrderChange?: (order: ListChoiceValue[]) => void; onReorder?: (move: KjunListReorderMove) => void;
 }) {
   const m = useKjunMessages();
@@ -59,7 +60,7 @@ export function useReorder({ reorderable, order, shown, disabled, controls, note
   const latest = useRef({ order, disabled, list, onOrderChange, onReorder, m });
   latest.current = { order, disabled, list, onOrderChange, onReorder, m };
   const session = useMemo(() => createReorderSession({
-    order: () => latest.current.order, disabled: () => latest.current.disabled, list: () => latest.current.list, controls: selector, owner,
+    order: () => latest.current.order, disabled: () => latest.current.disabled, list: () => latest.current.list, controls: selector, owner, confirmButtons,
     text: () => ({ moved: latest.current.m.reorderMoved, grabbed: latest.current.m.reorderGrabbed, dropped: latest.current.m.reorderDropped, cancelled: latest.current.m.reorderCancelled }),
     say: setSaid, grabbed: setGrabbed,
     change: next => latest.current.onOrderChange?.(next), moved: move => latest.current.onReorder?.(move),

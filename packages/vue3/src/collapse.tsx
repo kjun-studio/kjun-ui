@@ -1,19 +1,23 @@
-import { onBeforeUnmount, onMounted, ref, watch, type SlotsType, type VNodeChild } from "vue";
+import { onBeforeUnmount, onMounted, ref, watch, type ExtractPublicPropTypes, type SlotsType, type VNodeChild } from "vue";
 import { defineComponent } from "./runtime/component";
 import { tokens } from "@kjun-ui/tokens";
 import { useReducedMotion } from "./runtime/presence";
 
+const collapseProps = {
+  id: { type: String, default: undefined },
+  open: { type: Boolean, required: true },
+  /** Once opened, the body stays mounted (inert, hidden from assistive technology) while closed. */
+  keepMounted: { type: Boolean, default: false },
+} as const;
+export type KjunCollapseProps = ExtractPublicPropTypes<typeof collapseProps>;
+
 /** Height motion for disclosure content; the closed body stays mounted until its exit ends. */
 export const KjunCollapse = defineComponent({
   name: "KjunCollapse",
-  props: {
-    open: { type: Boolean, required: true },
-    /** Once opened, the body stays mounted (inert, hidden from assistive technology) while closed. */
-    keepMounted: { type: Boolean, default: false },
-  },
-  /** settled reports a finished change of state (opened or closed), once its height motion has ended; not the first render,
+  props: collapseProps,
+  /** Each event reports a finished change of state (opened or closed), once its height motion has ended; not the first render,
    * a change that was reversed before it finished, or the body resizing while open. */
-  emits: { settled: (_open: boolean) => true },
+  emits: { "after-open": () => true, "after-close": () => true },
   slots: Object as SlotsType<{ default?: () => VNodeChild }>,
   setup(props, { slots, emit }) {
     const reduced = useReducedMotion();
@@ -41,7 +45,7 @@ export const KjunCollapse = defineComponent({
           if (disposed) return;
           el.style.height = open ? "auto" : "0px"; animation = null;
           retained.value = open;
-          if (settledOpen !== open) { settledOpen = open; emit("settled", open); }
+          if (settledOpen !== open) { settledOpen = open; if (open) emit("after-open"); else emit("after-close"); }
         };
         if (reduced.value || start === end) { finish(); return; }
         el.style.height = end + "px";
@@ -72,9 +76,9 @@ export const KjunCollapse = defineComponent({
     watch([() => props.open, reduced, present], run, { flush: "post" });
     onBeforeUnmount(() => dispose?.());
     return () => present() ? (
-      <div ref={root} class="kjun-motion-collapse" inert={!props.open} aria-hidden={!props.open || undefined}>
+      <div id={props.id} ref={root} class="kjun-motion-collapse" inert={!props.open} aria-hidden={!props.open || undefined}>
         <div ref={body}>{slots.default?.()}</div>
       </div>
-    ) : null;
+    ) : props.id ? <div key="closed" id={props.id} hidden /> : null;
   },
 });

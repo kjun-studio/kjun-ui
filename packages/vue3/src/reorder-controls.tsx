@@ -55,11 +55,12 @@ export function useReorder(options: {
   selector?: string;
   /** The root selector that owns those controls, so a table nested in a row keeps its own. */
   owner?: string;
+  confirmButtons?: boolean;
   onOrderChange: (order: ListChoiceValue[]) => void; onReorder: (move: KjunListReorderMove) => void;
 }) {
   const m = useKjunMessages(), said = ref(""), grabbed = ref<ListChoiceValue | null>(null);
   const session = createReorderSession({
-    order: options.order, disabled: options.disabled, list: options.list, controls: options.selector, owner: options.owner,
+    order: options.order, disabled: options.disabled, list: options.list, controls: options.selector, owner: options.owner, confirmButtons: options.confirmButtons,
     text: () => ({ moved: m.value.reorderMoved, grabbed: m.value.reorderGrabbed, dropped: m.value.reorderDropped, cancelled: m.value.reorderCancelled }),
     say: text => { said.value = text; }, grabbed: value => { grabbed.value = value; },
     change: options.onOrderChange, moved: options.onReorder,

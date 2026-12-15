@@ -615,5 +615,66 @@
       "children",
       "id"
     ]
+  },
+  "KjunCollapse": {
+    "vue3": [
+      "id",
+      "open",
+      "keepMounted"
+    ],
+    "react": [
+      "id",
+      "open",
+      "keepMounted",
+      "children",
+      "onAfterOpen",
+      "onAfterClose"
+    ],
+    "native": [
+      "id",
+      "open",
+      "keepMounted",
+      "children",
+      "onAfterOpen",
+      "onAfterClose"
+    ]
+  },
+  "KjunReorder": {
+    "vue3": [
+      "order",
+      "controls",
+      "controlsPlacement",
+      "gap",
+      "itemLabel",
+      "disabled",
+      "disabledText",
+      "ariaLabel"
+    ],
+    "react": [
+      "order",
+      "controls",
+      "controlsPlacement",
+      "gap",
+      "itemLabel",
+      "disabled",
+      "disabledText",
+      "ariaLabel",
+      "renderItem",
+      "onOrderChange",
+      "onReorder"
+    ],
+    "native": [
+      "order",
+      "controls",
+      "controlsPlacement",
+      "gap",
+      "itemLabel",
+      "disabled",
+      "disabledText",
+      "ariaLabel",
+      "renderItem",
+      "onOrderChange",
+      "onReorder"
+    ]
   }
 }

@@ -13,12 +13,12 @@ const input = { catalog, guides, navigation, discovery, helpers, records: genera
 test('coverage includes every public component once, excluding services and internals', () => {
   const data = buildCoverage(input);
   assert.deepEqual(data, generated);
-  assert.equal(data.total, 102);
+  assert.equal(data.total, 104);
   assert.deepEqual(data.components.map(entry => entry.name).sort(), catalog.filter(entry => entry.kind !== 'internal').map(entry => entry.name).sort());
   assert.equal(new Set(data.components.map(entry => entry.docs)).size, data.total);
   for (const summary of data.summary) {
-    assert.equal(summary.provided, 102);
-    assert.equal(summary.counts[summary.platform === 'native' ? 'preview' : 'supported'], 102);
+    assert.equal(summary.provided, 104);
+    assert.equal(summary.counts[summary.platform === 'native' ? 'preview' : 'supported'], 104);
     assert.deepEqual(summary.runtimes, [summary.platform === 'native' ? 'react-native-web' : 'chromium']);
   }
   assert.equal(data.summary.find(summary => summary.platform === 'native').devicesNotRun, true);
@@ -34,10 +34,10 @@ test('implementation and verification determine all four statuses and summary co
   altered.catalog[0].platforms.react.status = 'not-implemented';
   altered.catalog[1].platforms.native.verification = 'not-run';
   const data = buildCoverage(altered);
-  assert.equal(data.summary[1].provided, 101);
+  assert.equal(data.summary[1].provided, 103);
   assert.equal(data.summary[1].counts.unsupported, 1);
   assert.equal(data.summary[2].counts.review, 1);
-  assert.equal(data.summary[2].counts.preview, 101);
+  assert.equal(data.summary[2].counts.preview, 103);
 });
 
 test('coverage rejects missing, duplicate and invalid component, document and evidence mappings', () => {
@@ -53,8 +53,8 @@ test('coverage rejects missing, duplicate and invalid component, document and ev
 });
 
 test('downloaded records preserve original bytes, opening dates and current link counts', async () => {
-  assert.deepEqual(generated.records.map(record => record.date).sort(), ['2026-10-08']);
-  assert.deepEqual(generated.records.map(record => record.componentCount), [102]);
+  assert.deepEqual(generated.records.map(record => record.date).sort(), ['2026-10-08', '2026-12-15']);
+  assert.deepEqual(generated.records.map(record => record.componentCount).sort((a, b) => a - b), [2, 102]);
   for (const record of generated.records) {
     const source = await readFile(new URL('../' + record.source, import.meta.url));
     const download = await readFile(new URL('../apps/docs/public' + record.download, import.meta.url));

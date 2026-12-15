@@ -109,7 +109,7 @@ export class UsageBuilder {
     const attributes: string[] = [];
     if (this.vue) {
       // v-model pairs a state value with the update handler that writes it back.
-      for (const [valueKey, eventKey, model] of [['value', 'onValueChange', 'v-model'], ['open', 'onOpenChange', 'v-model:open'], ['checked', 'onCheckedChange', 'v-model:checked'], ['month', 'onMonthChange', 'v-model:month'], ['week', 'onWeekChange', 'v-model:week'], ['index', 'onIndexChange', 'v-model:index']] as const) {
+      for (const [valueKey, eventKey, model] of [['value', 'onValueChange', 'v-model'], ['order', 'onOrderChange', 'v-model:order'], ['open', 'onOpenChange', 'v-model:open'], ['checked', 'onCheckedChange', 'v-model:checked'], ['month', 'onMonthChange', 'v-model:month'], ['week', 'onWeekChange', 'v-model:week'], ['index', 'onIndexChange', 'v-model:index']] as const) {
         if (valueKey === 'checked' && name !== 'KjunListRow') continue;
         const value = props[valueKey], handler = props[eventKey];
         if (value instanceof Expression && handler instanceof Handler && handler.code === `${value.code} = $event` && (valueKey !== 'value' || vueModelComponents.has(name))) {

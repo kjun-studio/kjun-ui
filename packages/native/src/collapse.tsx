@@ -7,7 +7,9 @@ import { motionOut } from './motion';
 /** keepMounted: once opened, the body stays mounted (height 0, hidden from assistive technology) while closed. */
 /** onSettled reports a finished change of state (opened or closed), once its height motion has ended; not the first render,
  * a change that was reversed before it finished, or the body resizing while open. */
-export function Collapse({ open, keepMounted = false, onSettled, children }: { open: boolean; keepMounted?: boolean; onSettled?: (open: boolean) => void; children: ReactNode }) {
+export function Collapse({ open, id, keepMounted = false, onSettled, children }: {
+  open: boolean; id?: string; keepMounted?: boolean; onSettled?: (open: boolean) => void; children: ReactNode;
+}) {
   const settledOpen = useRef(open), notifySettled = useRef(onSettled);
   notifySettled.current = onSettled;
   const reduced = useReducedMotion();
@@ -28,10 +30,25 @@ export function Collapse({ open, keepMounted = false, onSettled, children }: { o
     first.current = false;
     return () => { version.current++; value.stopAnimation(); };
   }, [open, height, reduced, value]);
-  return open || retained || (keepMounted && opened.current) ? <Animated.View
+  return open || retained || (keepMounted && opened.current) ? <Animated.View nativeID={id}
     accessibilityElementsHidden={!open} importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
     {...(!open ? { inert: true, 'aria-hidden': true } : {})}
     style={{ pointerEvents: open ? 'auto' : 'none', height: settled && open ? undefined : value, overflow: 'hidden' }}>
     <View onLayout={event => setHeight(event.nativeEvent.layout.height)}>{children}</View>
-  </Animated.View> : null;
+  </Animated.View> : id ? <View nativeID={id} style={{ display: "none" }} /> : null;
+}
+
+export interface KjunCollapseProps {
+  open: boolean;
+  id?: string;
+  /** Keep the content mounted after its first opening. */
+  keepMounted?: boolean;
+  onAfterOpen?: () => void;
+  onAfterClose?: () => void;
+  children: ReactNode;
+}
+
+/** The app owns the trigger and open state. Only completed transitions notify it. */
+export function KjunCollapse({ onAfterOpen, onAfterClose, ...props }: KjunCollapseProps) {
+  return <Collapse {...props} onSettled={open => (open ? onAfterOpen : onAfterClose)?.()} />;
 }

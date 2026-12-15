@@ -36,8 +36,9 @@ export function ReorderControls({ value, name }: { value: ListChoiceValue; name:
 }
 
 /** The section's side: reports moves and announces them (a live region on Native Web, the screen reader on devices). */
-export function useReorder({ reorderable, order, shown, disabled, note, onOrderChange, onReorder }: {
+export function useReorder({ reorderable, order, shown, disabled, note, confirmButtons, onOrderChange, onReorder }: {
   reorderable: boolean; order?: readonly ListChoiceValue[]; shown?: ReadonlySet<ListChoiceValue>; disabled: boolean; note?: { id: string; text: string };
+  confirmButtons?: boolean;
   onOrderChange?: (order: ListChoiceValue[]) => void; onReorder?: (move: KjunListReorderMove) => void;
 }) {
   const m = useKjunMessages();
@@ -55,13 +56,17 @@ export function useReorder({ reorderable, order, shown, disabled, note, onOrderC
     const warning = reorderable ? reorderWarning(order, "onOrderChange") : null;
     if (warning) console.warn(warning);
   }, [reorderable, order]);
-  useEffect(() => { moves.confirm(order); }, [order]);
+  useEffect(() => {
+    const done = moves.confirm(order);
+    if (confirmButtons && done && order && done.focus !== "handle")
+      latest.current.onReorder?.({ value: done.value, from: done.to - done.focus, to: done.to, order: order.slice() });
+  }, [order, confirmButtons, moves]);
   useEffect(() => { if (!reorderable || disabled) moves.expect(null); }, [reorderable, disabled]);
   const context = useMemo<ReorderScope | null>(() => reorderable ? {
     order, shown, disabled, note,
     move: (value, step, name) => {
       const result = moves.step(value, step, name);
-      if (result) latest.current.onReorder?.(result);
+      if (result && !confirmButtons) latest.current.onReorder?.(result);
     },
   } : null, [reorderable, order, shown, disabled, note?.id, note?.text]);
   // Native Web has no announce call, so the move is spoken from a polite live region that takes no room.

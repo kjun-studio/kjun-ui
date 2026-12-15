@@ -1195,6 +1195,35 @@
       ]
     },
     {
+      "name": "KjunCollapse",
+      "category": "layout",
+      "aliases": [
+        "접기",
+        "펼치기",
+        "상세 영역",
+        "Collapsible",
+        "Disclosure"
+      ],
+      "useCases": [
+        "필터 펼치기",
+        "입력값 유지"
+      ]
+    },
+    {
+      "name": "KjunReorder",
+      "category": "layout",
+      "aliases": [
+        "순서 변경",
+        "드래그 정렬",
+        "순서 이동",
+        "Sortable"
+      ],
+      "useCases": [
+        "카드 정렬",
+        "중첩 편집"
+      ]
+    },
+    {
       "name": "KjunStack",
       "category": "layout",
       "aliases": [

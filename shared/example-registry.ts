@@ -62,6 +62,8 @@ const menuDensity = choice("density", "밀도", ["comfortable", "compact"]);
 assign("Dropdown", [disabled, toggle("rich", "확장 구성"), menuDensity]);
 assign("DropdownSection DropdownSubmenu", [toggle("rich", "확장 구성", true), menuDensity]);
 assign("DropdownItem", [toggle("itemDisabled", "첫 항목 비활성")]);
+assign("Collapse", [choice("content", "내용", ["기본", "필터", "입력", "가변 높이"]), toggle("keepMounted", "입력 상태 유지")]);
+assign("Reorder", [choice("controls", "이동 방식", ["both", "buttons", "handle"]), choice("placement", "배치", ["기본", "카드 헤더", "중첩"]), choice("gap", "간격", ["sm", "md", "lg"], "md"), disabled]);
 assign("Accordion AccordionItem", [choice("tone", "배경", ["card", "muted"], "muted"), toggle("multiple", "복수 펼침"), toggle("itemDisabled", "첫 항목 비활성"), toggle("divider", "구분선", true), toggle("separated", "항목 분리"), toggle("detail", "아이콘·설명"), toggle("trailing", "끝 정보")]);
 assign("FormActions", [choice("comparison", "비교", ["기본", "크기", "변형", "표시", "채우기"]), choice("size", "크기", ["sm", "md", "lg"], "lg"), choice("fill", "줄 채우기", ["기본", "같은 폭", "주 버튼 넓게"]), choice("variant", "확인 표현", ["primary", "danger", "success"]), choice("cancelVariant", "취소 표현", ["ghost", "secondary"]), field("confirmText", "확인 문구", "저장"), field("cancelText", "취소 문구", "취소"), toggle("showConfirm", "확인 표시", true), toggle("showCancel", "취소 표시", true), choice("exampleWidth", "예제 폭", ["360", "288", "200"]), toggle("cancelDisabled", "취소 비활성"), toggle("disabled", "확인 비활성"), toggle("loading", "확인 로딩")]);
 assign("Modal", [choice("size", "크기", ["sm", "md", "lg", "xl", "full"], "md"), toggle("disabled", "확인 비활성"), toggle("loading", "확인 로딩")]);
@@ -140,6 +142,8 @@ const extras: Record<string, ExamplePreset[]> = {
     { ...preset("long", "긴 문구 · 288px", { exampleWidth: "288", cancelText: "Cancel", confirmText: "Save changes and continue to next step" }), narrow: true },
   ],
   KjunIconToggle: [preset("favorite", "즐겨찾기", { usage: "즐겨찾기" }), preset("interest", "관심", { usage: "관심" })],
+  KjunCollapse: [preset("filters", "상세 필터", { content: "필터" }), preset("retain", "입력 상태 유지", { content: "입력", keepMounted: true }), preset("resize", "가변 높이", { content: "가변 높이" })],
+  KjunReorder: [preset("buttons", "이동 버튼", { controls: "buttons" }), preset("handle", "끌기 손잡이", { controls: "handle" }), preset("custom", "카드 헤더", { placement: "카드 헤더" }), preset("nested", "중첩 편집", { placement: "중첩", controls: "handle" })],
   KjunSwatchGroup: [
     preset("wrap", "줄바꿈과 추가 버튼", { arrangement: "줄바꿈" }),
     preset("symbols", "큰 이모지·글자 견본", { arrangement: "이모지·글자" }),

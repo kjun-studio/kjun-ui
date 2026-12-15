@@ -854,3 +854,22 @@ set("Card", {
 }, "native");
 set("MenuButton", { label: "트리거의 보이는 라벨이자 기본 접근성 이름입니다." }, "vue3");
 for (const platform of ["react", "native"]) set("MenuButton", { label: { type: "ReactNode", summary: "트리거의 보이는 라벨입니다. 색 견본·아이콘이 든 노드도 받습니다. 문자열이면 접근성 이름으로도 쓰고, 노드면 그 안의 글자를 이름으로 읽으므로 읽을 글자가 없으면 ariaLabel을 주세요." } }, platform);
+
+set("Collapse", {
+  id: "본문을 가리키는 고유 ID입니다. 웹에서는 여는 버튼의 aria-controls와 연결합니다.",
+  open: "앱이 정한 펼침 상태입니다. true이면 펼치고 false이면 접습니다.",
+  keepMounted: { default: "false", summary: "처음 펼친 뒤부터 접혀 있어도 입력값 등 본문의 상태를 보존합니다." },
+  onAfterOpen: "펼치기를 마쳤을 때 한 번 호출합니다. 초기 표시와 중단된 전환은 제외합니다.",
+  onAfterClose: "접기를 마쳤을 때 한 번 호출합니다. 초기 표시와 중단된 전환은 제외합니다.",
+});
+set("Reorder", {
+  order: "현재 순서대로 나열한 고유한 문자열 또는 숫자 ID입니다. 중복되면 이동할 수 없습니다.",
+  controls: { default: '"both"', summary: "buttons는 위·아래 버튼, handle은 손잡이, both는 둘 다 표시합니다. Native에서는 항상 버튼을 사용합니다." },
+  controlsPlacement: { default: '"end"', summary: "end는 항목 끝에 배치합니다. custom은 항목 안에서 moveControls를 한 번 직접 배치합니다." },
+  itemLabel: "ID와 현재 위치로 이동 버튼과 안내에 쓸 이름을 반환합니다. 생략하면 ID를 읽습니다.",
+  gap: { default: '"md"', summary: "항목 사이의 세로 간격을 Stack의 간격 단계로 지정합니다." },
+  disabledText: "이동할 수 없는 이유를 목록 아래에 표시하고 조작부에 연결합니다.",
+  renderItem: "value(ID), index(0부터 시작하는 위치), moveControls(직접 배치할 조작부)를 받아 항목을 그립니다.",
+  onOrderChange: "한 칸씩 이동할 때마다 새 ID 배열을 전달합니다. 앱이 이 배열로 order를 갱신합니다.",
+  onReorder: "이동이 적용되면 value, from, to, order를 전달합니다. 드래그 하나당 놓을 때 한 번만 호출합니다.",
+});

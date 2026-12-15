@@ -11,6 +11,8 @@ export const relatedGroups = {
   list: files('extensions'),
   select: files('input-docs', 'docs-platform', 'examples', 'example-runner'),
   input: files('input-docs', 'examples', 'docs-http'),
+  collapse: files('block-examples', 'usage-examples', 'visual-guides', 'discovery', 'presentation', 'accessibility-docs', 'coverage'),
+  reorder: files('block-examples', 'usage-examples', 'visual-guides', 'discovery', 'presentation', 'accessibility-docs', 'coverage'),
   swatch: files('examples', 'usage-examples', 'visual-guides', 'discovery', 'presentation', 'accessibility-docs'),
   button: files('component-detail', 'preview-scroll', 'docs-kjun', 'docs-http'),
   icons: files('icons-docs', 'icons-docs-layout', 'icons-docs-lifecycle', 'icons-docs-ux', 'icons-full-catalog'),

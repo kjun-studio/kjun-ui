@@ -1,4 +1,6 @@
 export default [
+  ['KjunCollapse', 'action', 'open keepMounted', '상세 조건 버튼으로 본문 펼침과 접기', { button: '상세 조건', event: 'expanded', children: true }],
+  ['KjunReorder', 'action', 'order controls disabled', '첫 카드의 아래로 이동 버튼과 새 위치 안내', { button: '자료 수집 아래로 이동', event: 'order' }],
   ['KjunAccordion', 'accordion', 'multiple', '첫 항목·둘째 항목의 펼침과 본문', {}],
   ['KjunAccordionItem', 'accordion', 'title disabled', 'KjunAccordion 안에서 항목 제목과 펼침 상태', { parent: 'KjunAccordion' }],
   ['KjunCard', 'action', 'title', '카드 푸터에 공급한 프로젝트 보기 버튼', { button: '프로젝트 보기', event: 'message', children: true }],

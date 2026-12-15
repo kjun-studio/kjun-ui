@@ -85,8 +85,8 @@ export function reorderPlaceAmong(order: readonly ReorderKey[] | undefined, valu
 
 /** What is wrong with a reorderable section's `order`, for the console; `model` names the platform's way to receive it. */
 export function reorderWarning(order: readonly ReorderKey[] | undefined, model: string) {
-  if (!order) return `KJUN reorder (ListSection, Table): reorderable needs \`order\` (the row values in the order shown) and ${model}.`;
-  return reorderDuplicates(order) ? "KJUN reorder (ListSection, Table): `order` lists a value twice; rows that share a value share one place." : null;
+  if (!order) return `KJUN reorder (ListSection, Table, Reorder): reorderable needs \`order\` (the row values in the order shown) and ${model}.`;
+  return reorderDuplicates(order) ? "KJUN reorder (ListSection, Table, Reorder): `order` lists a value twice; rows that share a value share one place." : null;
 }
 
 /** A requested step: `focus` is where focus goes once it is applied, and `quiet` skips the sentence. */
@@ -132,4 +132,15 @@ export function createReorderMoves(host: ReorderMovesHost) {
       return done;
     },
   };
+}
+
+/** A block key must distinguish 1 and "1" even on React, which stringifies keys.
+ * Keep duplicate content visible but never allow an ambiguous order to move. */
+export function reorderBlocks(order: readonly ReorderKey[], label?: (value: ReorderKey, index: number) => string) {
+  const seen = new Map<ReorderKey, number>();
+  return order.map((value, index) => {
+    const count = seen.get(value) ?? 0;
+    seen.set(value, count + 1);
+    return { value, index, key: `${typeof value}:${count}:${value}`, name: label?.(value, index) || String(value) };
+  });
 }

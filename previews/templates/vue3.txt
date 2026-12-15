@@ -8,15 +8,16 @@ const unitless = new Set(["lineHeight", "flex", "flexGrow", "flexShrink", "opaci
 const css = style => style && Object.fromEntries(Object.entries(style).map(([key, value]) => [key, typeof value === "number" && !unitless.has(key) ? value + "px" : value]));
 const list = children => Array.isArray(children) ? children : children == null ? [] : [children];
 const slotNames = { errorContent: "error", emptyContent: "empty", loadingContent: "loading", "selection-toolbar": "selectionToolbar" };
-const renderSlots = { renderCell: fn => ({ value, column, row, index }) => fn(value, column, row, index), renderExpand: fn => ({ row, index }) => fn(row, index), renderSelectionToolbar: fn => ({ selected }) => fn(selected),
+const renderSlots = { renderItem: fn => fn, renderCell: fn => ({ value, column, row, index }) => fn(value, column, row, index), renderExpand: fn => ({ row, index }) => fn(row, index), renderSelectionToolbar: fn => ({ selected }) => fn(selected),
   renderOption: fn => ({ option, highlight }) => fn(option, { highlight }) };
-const renderSlotNames = { renderCell: "cell", renderExpand: "expand", renderSelectionToolbar: "selectionToolbar", renderOption: "option" };
+const renderSlotNames = { renderItem: "item", renderCell: "cell", renderExpand: "expand", renderSelectionToolbar: "selectionToolbar", renderOption: "option" };
 function vueProps(name, props) {
   const component = K[name], declared = component?.props || {}, mapped = {}, slots = {};
   for (const [key, value] of Object.entries(props)) {
     if (key in renderSlots) { if (value) slots[renderSlotNames[key]] = renderSlots[key](value); continue; }
     if (key === "value" && "modelValue" in declared) mapped.modelValue = value;
     else if (key === "onValueChange") mapped["onUpdate:" + ("modelValue" in declared ? "modelValue" : "value")] = value;
+    else if (key === "onOrderChange") mapped["onUpdate:order"] = value;
     else if (key === "onOpenChange") mapped["onUpdate:open"] = value;
     else if (key === "onNavOpenChange") mapped["onUpdate:navOpen"] = value;
     else if (key === "onPanelCollapsedChange") mapped["onUpdate:panelCollapsed"] = value;

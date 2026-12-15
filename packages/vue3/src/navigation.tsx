@@ -145,7 +145,7 @@ export const KjunAccordionItem = defineComponent({
       return (
         <div class="kjun-accordion-item" data-leading={props.icon ? "" : undefined}>
           {Heading ? <Heading class="kjun-accordion-title">{trigger}</Heading> : trigger}
-          <KjunCollapse open={open} keepMounted={props.keepMounted} onSettled={(settled: boolean) => { if (settled) emit("after-open"); else emit("after-close"); }}>
+          <KjunCollapse open={open} keepMounted={props.keepMounted} onAfter-open={() => emit("after-open")} onAfter-close={() => emit("after-close")}>
             <div role={region ? "region" : undefined} id={id + "-panel"} aria-labelledby={region ? id + "-heading" : undefined} class="kjun-accordion-panel">{slots.default?.()}</div>
           </KjunCollapse>
         </div>

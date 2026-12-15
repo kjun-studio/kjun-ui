@@ -5,7 +5,9 @@ import { useReducedMotion } from './use-reduced-motion';
 /** keepMounted: once opened, the body stays mounted (inert, hidden from assistive technology) while closed. */
 /** onSettled reports a finished change of state (opened or closed), once its height motion has ended; not the first render,
  * a change that was reversed before it finished, or the body resizing while open. */
-export function Collapse({ open, keepMounted = false, onSettled, children }: { open: boolean; keepMounted?: boolean; onSettled?: (open: boolean) => void; children: ReactNode }) {
+export function Collapse({ open, id, keepMounted = false, onSettled, children }: {
+  open: boolean; id?: string; keepMounted?: boolean; onSettled?: (open: boolean) => void; children: ReactNode;
+}) {
   const settledOpen = useRef(open), notifySettled = useRef(onSettled);
   notifySettled.current = onSettled;
   const reduced = useReducedMotion();
@@ -60,7 +62,22 @@ export function Collapse({ open, keepMounted = false, onSettled, children }: { o
       }
     };
   }, [open, reduced, present]);
-  return present ? <div ref={root} className="kjun-motion-collapse" inert={!open} aria-hidden={!open || undefined}>
+  return present ? <div id={id} ref={root} className="kjun-motion-collapse" inert={!open} aria-hidden={!open || undefined}>
     <div ref={body}>{children}</div>
-  </div> : null;
+  </div> : id ? <div key="closed" id={id} hidden /> : null;
+}
+
+export interface KjunCollapseProps {
+  open: boolean;
+  id?: string;
+  /** Keep the content mounted after its first opening. */
+  keepMounted?: boolean;
+  onAfterOpen?: () => void;
+  onAfterClose?: () => void;
+  children: ReactNode;
+}
+
+/** The app owns the trigger and open state. Only completed transitions notify it. */
+export function KjunCollapse({ onAfterOpen, onAfterClose, ...props }: KjunCollapseProps) {
+  return <Collapse {...props} onSettled={open => (open ? onAfterOpen : onAfterClose)?.()} />;
 }

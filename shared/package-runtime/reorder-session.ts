@@ -12,6 +12,8 @@ export interface ReorderHost {
   controls?: string;
   /** Selects the root that owns a control group: one whose nearest such root is not list() belongs to a nested table or list. */
   owner?: string;
+  /** Standalone blocks only finish a button move once their controlled order reflects it. */
+  confirmButtons?: boolean;
   text: () => {
     moved: (name: string, position: number, total: number) => string;
     grabbed: (name: string) => string;
@@ -52,7 +54,7 @@ export function createReorderSession(host: ReorderHost) {
   // This section's own control groups: a table or list nested in a row keeps its own.
   const marks = () => {
     const list = host.list();
-    return Array.from(list?.querySelectorAll<HTMLElement>(controls) ?? []).filter(mark => !host.owner || mark.closest(host.owner) === list);
+    return Array.from(list?.querySelectorAll<HTMLElement>(controls) ?? []).filter(mark => !host.owner || mark.closest(host.owner + ", .kjun-reorder, .kjun-list, .kjun-table-state") === list);
   };
   // Moves focus to a row's control. Focus follows a move only while it is still in this section (or nowhere): a user
   // who went on to another field keeps their place. false when the control could not take focus.
@@ -103,7 +105,7 @@ export function createReorderSession(host: ReorderHost) {
   // The movable rows' boxes in order, and the place among them of the row at an order index.
   const rows = (index: number) => {
     const sorted = marks().sort((a, b) => Number(a.dataset.reorderIndex) - Number(b.dataset.reorderIndex));
-    const boxes = sorted.map(mark => (mark.closest(".kjun-list-row") ?? mark).getBoundingClientRect());
+    const boxes = sorted.map(mark => (mark.closest(".kjun-list-row, .kjun-reorder-item") ?? mark).getBoundingClientRect());
     return { boxes, at: sorted.findIndex(mark => Number(mark.dataset.reorderIndex) === index) };
   };
   // One step toward the pointer; the next waits for the app to apply this one.
@@ -140,7 +142,7 @@ export function createReorderSession(host: ReorderHost) {
     /** An up or down button: one step, one finished move. */
     press(value: ReorderKey, direction: -1 | 1, name: string) {
       const result = step(value, direction, name, direction);
-      if (result) host.moved(result);
+      if (result && !host.confirmButtons) host.moved(result);
     },
     /** A key on a row's handle. */
     key(event: KeyEvent, value: ReorderKey, name: string, target?: Element | null) {
@@ -190,6 +192,9 @@ export function createReorderSession(host: ReorderHost) {
       // A step a drop was waiting for is reported by the drop, not on its own.
       const done = moves.confirm(order, !session?.dropping);
       if (!done) return;
+      if (host.confirmButtons && order && done.focus !== "handle") {
+        host.moved({ value: done.value, from: done.to - done.focus, to: done.to, order: order.slice() });
+      }
       if (session?.dropping) return drop();
       // During a pointer drag focus stays where it is, and the pointer may already be past the next row.
       if (session && session.pointer !== null) return advance();

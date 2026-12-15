@@ -276,3 +276,9 @@
 /* KjunListGroup sets the spacing between its sections: rounded cards apart, or flush sections close together. */
 .kjun-list-group{display:flex;flex-direction:column;gap:var(--_kjun-extension-list-group-gap);min-width:0}
 .kjun-list-group[data-variant="flush"]{gap:var(--_kjun-extension-list-flush-group-gap)}
+
+/* Standalone blocks keep their own surfaces and spacing. Only the control group owns a drag. */
+.kjun-reorder-item{display:flex;align-items:flex-start;gap:var(--_kjun-geometry-space-inline-sm);min-width:0}
+.kjun-reorder-body{flex:1;min-width:0}
+.kjun-reorder-item[data-reordering]{background-color:var(--_kjun-color-active)}
+.kjun-list-reorder>[data-reorder=handle][aria-pressed=true]{cursor:grabbing}

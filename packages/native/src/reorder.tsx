@@ -1,0 +1,31 @@
+import { View } from "react-native";
+import { tokens } from "@kjun-ui/tokens";
+import { useReorderBlocks, type KjunReorderProps } from "../../../shared/package-runtime/use-reorder-blocks";
+import { KjunStack, KjunText } from "./layout-primitives";
+import { ReorderContext, ReorderControls, useReorder } from "./reorder-controls";
+
+export type { KjunReorderProps, KjunReorderItem, KjunReorderKey, KjunReorderMove, KjunReorderControls } from "../../../shared/package-runtime/use-reorder-blocks";
+
+/** As in ListSection, Native gives every item an accessible pair of move buttons. */
+export function KjunReorder(props: KjunReorderProps) {
+  const { disabled, note, custom, blocks } = useReorderBlocks(props);
+  const { context, status } = useReorder({
+    order: props.order, reorderable: true, disabled, note, confirmButtons: true,
+    onOrderChange: props.onOrderChange, onReorder: props.onReorder,
+  });
+  return <View>
+    <KjunStack role="list" accessibilityLabel={props.ariaLabel} gap={props.gap}>
+      {blocks.map(({ key, value, index, name }) => {
+        const moves = <ReorderContext.Provider value={context}><ReorderControls value={value} name={name} /></ReorderContext.Provider>;
+        return <View key={key} role="listitem" style={{ flexDirection: "row", alignItems: "flex-start", gap: tokens.space.inline.sm }}>
+          <View style={{ flex: 1, minWidth: 0 }}>{props.renderItem({ value, index, moveControls: custom ? moves : null })}</View>
+          {!custom && moves}
+        </View>;
+      })}
+    </KjunStack>
+    {note && <View nativeID={note.id} style={{ paddingTop: tokens.extensions.list.footerGap }}>
+      <KjunText variant="caption" tone="tertiary">{note.text}</KjunText>
+    </View>}
+    {status}
+  </View>;
+}

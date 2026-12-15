@@ -24,6 +24,49 @@ export function generate(input: UsageInput) {
   ].join('\n');
   let content: string;
   switch (name) {
+    case 'KjunCollapse': {
+      const open = b.state('expanded', true);
+      const toggle = b.handler('toggle', '', b.set('expanded', '!state.expanded'));
+      const body = s.content === '필터'
+        ? b.node('KjunSwitch', { label: '완료한 작업 포함', value: b.state('include', false), onValueChange: b.update('include') })
+        : s.content === '입력'
+        ? b.node('KjunInput', { ariaLabel: '검색어', placeholder: '검색어', value: b.state('query', ''), onValueChange: b.update('query') })
+        : s.content === '가변 높이'
+        ? b.node('KjunStack', { gap: 'sm' }, [
+            b.button('설명 전환', b.handler('toggleMore', '', b.set('more', '!state.more'))),
+            b.node('KjunText', {}, b.text(expr(b.state('more', false).code + ' ? "지난 한 달 동안 완료한 작업을 포함합니다." : ""'))),
+          ].join('\n'))
+        : b.node('KjunText', {}, b.text('완료한 작업도 표시합니다.'));
+      content = b.node('KjunStack', { gap: 'sm' }, [
+        b.button('상세 조건', toggle, { variant: 'secondary', suffixIcon: expr('state.expanded ? "chevron-up" : "chevron-down"'),
+          ...(b.native ? { accessibilityState: expr('{ expanded: state.expanded }') } : { 'aria-expanded': open, 'aria-controls': 'detail-conditions' }) }),
+        b.node(name, { open, id: 'detail-conditions', keepMounted: !!s.keepMounted }, b.node('KjunCard', { surface: 'muted' }, body)),
+      ].join('\n'));
+      break;
+    }
+    case 'KjunReorder': {
+      const nested = s.placement === '중첩', custom = nested || s.placement === '카드 헤더';
+      const list = (props: Record<string, unknown>, fields: string, body: string) => b.vue
+        ? b.node(name, props, `<template #item="{ ${fields} }">\n${body}\n</template>`)
+        : b.node(name, { ...props, renderItem: expr(`({ ${fields} }) => (\n${body}\n)`) });
+      const common = { controls: s.controls, disabled: !!s.disabled };
+      let steps = '';
+      if (nested) {
+        const fields = { '자료 찾기': input.values['자료 찾기'] ?? '자료 찾기', '출처 확인': input.values['출처 확인'] ?? '출처 확인' };
+        b.state('fields', fields);
+        const edit = b.handler('edit', 'step, text', b.set('fields', '{ ...state.fields, [step]: text }'));
+        const field = b.node('KjunInput', { ariaLabel: expr('step'), value: expr('state.fields[step]'),
+          onValueChange: b.vue ? b.call(edit, 'step, $event') : expr('text => edit(step, text)') });
+        steps = list({ ...common, order: b.state('steps', ['자료 찾기', '출처 확인']), onOrderChange: b.update('steps'), ariaLabel: '세부 단계', gap: 'sm' }, 'value: step', field);
+        steps = b.vue ? `<template v-if="value === '자료 수집'">${steps}</template>` : `{value === "자료 수집" && (${steps})}`;
+      }
+      const card = b.node('KjunCard', { title: expr('value'), surface: 'muted', padding: 'sm',
+        ...(!b.vue && custom ? { headerActions: expr('moveControls') } : {}) }, steps, b.vue && custom ? { headerActions: '<component :is="moveControls" />' } : {});
+      content = list({ ...common, order: b.state('order', ['자료 수집', '초안 작성', '최종 검토']), onOrderChange: b.update('order'),
+        controlsPlacement: custom ? 'custom' : 'end', gap: s.gap, ariaLabel: '작업 순서', disabledText: '저장하는 동안 순서를 변경할 수 없습니다.' },
+        custom ? 'value, moveControls' : 'value', card);
+      break;
+    }
     case 'KjunCard': return generateCard(input);
     case 'KjunAlert': {
       const body = String(s.body ?? '');
