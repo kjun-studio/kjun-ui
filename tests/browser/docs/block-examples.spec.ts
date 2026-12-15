@@ -48,7 +48,11 @@ for (const platform of ['vue3', 'react', 'native']) {
 
   test(platform + ' Reorder 프리셋은 실제 이동을 반영하고 기본 코드는 유지한다', async ({ page }) => {
     await page.goto('/components/reorder?platform=' + platform);
-    const frame = page.frameLocator('#preview .playground iframe');
+    const preview = page.locator('#preview .playground');
+    await expect(preview).toHaveAttribute('data-ready', 'true');
+    const frame = preview.frameLocator('iframe');
+    const showList = () => frame.getByRole('list', { name: '작업 순서', exact: true })
+      .evaluate(list => list.scrollIntoView({ behavior: 'instant', block: 'center' }));
     await frame.getByRole('button', { name: '자료 수집 아래로 이동', exact: true }).click();
     await expect(frame.getByRole('button', { name: '초안 작성 위로 이동', exact: true })).toBeDisabled();
     const basic = page.locator('#usage pre').first();
@@ -69,6 +73,7 @@ for (const platform of ['vue3', 'react', 'native']) {
     await expect(fields.nth(1)).toHaveValue('검색 결과');
     await expect(fields.first()).toHaveValue('출처 확인');
     await choosePreset(page, '위치 고정');
+    await showList();
     await expect(frame.getByText('고정', { exact: true })).toBeVisible();
     await expect(frame.getByRole('button', { name: '초안 작성 아래로 이동', exact: true })).toBeDisabled();
     await frame.getByRole('button', { name: '자료 수집 아래로 이동', exact: true }).click();
@@ -77,6 +82,8 @@ for (const platform of ['vue3', 'react', 'native']) {
     // 기본 사용법은 미리보기 설정과 독립적이다. 프리셋별 코드는 usage-examples 단위 테스트에서 검사한다.
     await expect(basic).toHaveText(initialCode, { useInnerText: true });
     await choosePreset(page, '손잡이 메뉴');
+    // 설정으로 스크롤한 뒤에는 상단 바로가기 아래로 목록과 이동 메뉴가 모두 보이게 한다.
+    await showList();
     await expect(basic).toHaveText(initialCode, { useInnerText: true });
     if (platform === 'native') {
       await expect(frame.getByRole('button', { name: '자료 수집 아래로 이동', exact: true })).toBeEnabled();
