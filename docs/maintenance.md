@@ -1,15 +1,13 @@
 # KJUN UI 유지보수
 
-KJUN은 컴포넌트의 구조·상태·상호작용 계약을 소유한다. 모든 Node/npm 명령은 `kjun_ui_dev` Docker 컨테이너에서 실행한다.
-
 ## 실행과 검증
 
+`./scripts/dev.sh`로 문서 서버를 시작한다. Node.js와 npm 명령은 `kjun_ui_dev`에서 실행한다. 기본 작업 경로 `/workspace`는 원래 프로젝트 폴더에 연결된다. 다른 worktree를 검사할 때는 컨테이너에서 해당 경로와 의존성이 올바른 작업 사본을 가리키는지 먼저 확인한다.
+
 ```sh
-./scripts/dev.sh
+docker exec kjun_ui_dev npm run typecheck
+docker exec kjun_ui_dev npm run workflow -- node --test tests/size-tokens.test.mjs
 docker exec kjun_ui_dev npm run build
-docker exec kjun_ui_dev npm test
-docker exec kjun_ui_dev npm run test:browser
-docker exec kjun_ui_dev npm run test:docs
 ```
 
 `build`는 `tokens:check` → `build:packages` → `catalog:check` → `pack:local` → `docs:install` → `docs:generate` → `docs:check` → `typecheck` → `verify:consumers` → `build:previews` → `examples:verify` → `guides:verify` → `build:thumbnails` → `build:guide-figures` → `build:design-figures` → 문서 빌드 순서로 실행한다.
@@ -20,7 +18,7 @@ docker exec kjun_ui_dev npm run test:docs
 
 빌드·패키징·설치·검사는 같은 checkout의 공통 잠금을 사용한다. 다른 작업이 실행 중이면 작업명과 경과 시간을 표시하며 대기한다. 빌드 안에서 호출하는 하위 npm 명령은 같은 잠금을 재사용한다. 실패·중단 시 해당 명령의 자식 프로세스를 정리하고 잠금을 해제한다. 잠금 파일은 Docker의 `/tmp`에 있으며 직접 삭제하지 않는다. `test:workflow`로 실행 순서·중단·검사 선택을 검증할 수 있다.
 
-기본 검증은 변경의 영향 범위에 해당하는 관련 검사(필요하면 빠른 검사 포함)만 실행한다. 전체 검사는 요청이 있을 때 실행한다. 문서 관련 검사는 패키지 계약 검사를 대체하지 않는다. 공통 토큰·런타임·레이어·레이아웃·모션 변경은 전체 패키지·문서 검사를 실행한다.
+패키지 동작은 `test:browser:related`로, 문서와 미리보기는 `test:docs:related`로 검사한다. 아래 명령은 용도별 예시다. 범위 이름을 쉼표로 묶고 `--list`로 선택한 파일을 미리 확인할 수 있다. `npm test`는 패키지 정합성을 먼저 확인한 뒤 단위 테스트 전체를 실행한다.
 
 ```sh
 docker exec kjun_ui_dev npm run test:browser:smoke
@@ -60,8 +58,8 @@ docker exec kjun_ui_dev npm run test:docs:related -- select --list
 ```
 
 - `test:docs`와 `test:docs:full`: 기존 전체 검사. 기존 파일 지정·`--grep` 인자도 유지한다.
-- `test:docs:smoke`: 문서 셸·검색·모바일 탐색과 Vue 3/React/Native Web의 데스크톱·모바일 미리보기 12개 사례. 전체 검증 완료로 기록하지 않는다.
-- `test:docs:related`: `api`, `alert`, `data-state`, `card`, `table`, `list`, `select`, `input`, `collapse`, `reorder`, `swatch`, `button`, `icons`, `navigation`, `accessibility`, `docs`, `overview`, `catalog`, `foundations`, `guides`, `exports` 중 하나 이상을 쉼표로 지정한다. 선택 파일의 모든 플랫폼 사례를 실행한다. `all`, `tokens`, `runtime`, `layers`, `layout`, `motion`, `shell`이 포함되면 전체 검사로 확장한다. 기본 검증은 영향 범위만 실행한다. 전역 CSS 파일을 수정하더라도 바뀐 선택자를 실제로 쓰는 페이지의 범위를 지정하고, 셸·사이드바·헤더의 배치를 바꾼 경우에만 `shell`로 전체 검사를 실행한다. 전체 검사는 요청이 있을 때나 공통 토큰·런타임·레이어 변경에만 실행한다. 모든 문서 spec은 적어도 한 그룹에 속해야 하며 `test:workflow`가 이를 확인한다. 4174 포트에 이미 응답하는 서버가 있으면 오래된 빌드를 검사하지 않도록 빌드 전과 서버 시작 직전에 실패한다. 목록에 없는 범위는 실패하므로 전체 검사 또는 명시적인 spec 파일을 선택한다. 매핑은 `scripts/docs-test-profiles.mjs`에서 관리하며 컴포넌트 소비 관계가 바뀌면 함께 갱신한다.
+- `test:docs:smoke`: 문서 셸·검색·모바일 탐색과 Vue 3/React/Native Web의 데스크톱·모바일 미리보기 검사. 전체 검증 완료로 기록하지 않는다.
+- `test:docs:related`: `api`, `alert`, `data-state`, `card`, `table`, `list`, `select`, `input`, `collapse`, `reorder`, `swatch`, `button`, `icons`, `navigation`, `accessibility`, `docs`, `overview`, `catalog`, `foundations`, `guides`, `exports` 중 하나 이상을 쉼표로 지정한다. 선택 파일의 모든 플랫폼 사례를 실행한다. `all`, `tokens`, `runtime`, `layers`, `layout`, `motion`, `shell`이 포함되면 전체 검사로 확장한다. 전역 CSS를 수정할 때는 바뀐 선택자를 실제로 쓰는 페이지를 기준으로 범위를 고른다. 모든 문서 spec은 적어도 한 그룹에 속해야 하며 `test:workflow`가 이를 확인한다. 4174 포트에 이미 응답하는 서버가 있으면 오래된 빌드를 검사하지 않도록 빌드 전과 서버 시작 직전에 실패한다. 목록에 없는 범위는 `test:docs -- <spec 파일>`로 지정한다. 매핑은 `scripts/docs-test-profiles.mjs`에서 관리하며 컴포넌트 소비 관계가 바뀌면 함께 갱신한다.
 
 문서 검사 명령은 입력과 산출물의 내용 해시가 모두 일치하면 기존 빌드를 재사용한다. 문서 소스·생성 데이터·public 미리보기·공유 정의·presentation 소스·빌드 스크립트·의존성 lock·packed manifest·Node 버전·빌드 환경과 `.env` 파일을 확인한다. 테스트 파일이나 보고서 경로만 바꿨다면 재빌드하지 않는다. packed 패키지와 문서에 설치된 패키지의 일치 검사는 재사용할 때도 실행하며 서버는 매번 새로 시작한다.
 
@@ -100,22 +98,9 @@ Playwright의 기본 조건 대기는 30초, 일반 테스트 제한은 90초다
 
 문서 앱의 색상·서체는 `apps/docs/app/kjun.css`에 있고, `DocsKjunProvider`가 앱 토큰을 공급한다. 탐색 링크와 검색 결과 목록은 문서에 맞게 조합하며 버튼·입력·선택·표·카드·탭·레이어는 공개 KJUN API를 사용한다. 예시 팔레트와 서체는 `shared/demo-colors.ts`에서 관리하며 패키지에 포함하지 않는다.
 
-### worktree 작업 마무리
-
-여러 세션이 함께 작업하므로 작업은 `.superpowers/` 아래 자기 detached worktree에서 하고 브랜치는 만들지 않는다. 작업 중에는 typecheck와 변경을 덮는 unit 파일만 실행하고, 빌드와 브라우저 검사는 모인 뒤 main에서 한 번 실행한다. 작업을 끝낼 때는 다음 순서를 따른다.
-
-1. worktree에서 커밋한다.
-2. `git rebase main`으로 최신 main 위에 올린다. 그 사이 main의 커밋이 같은 경로를 바꿨으면 typecheck와 관련 unit 파일을 다시 실행한다. 공개 컴포넌트를 추가했다면 개수를 세는 기대값(`tests/browser/docs/presentation.spec.ts`, `usage-examples.spec.ts`, unit 개수 검사)은 main의 값 + 1로 다시 맞춘다.
-3. main 체크아웃에서 `git cherry-pick`이나 `checkout <커밋>`을 하지 않는다. 다른 세션의 미커밋 변경이 있기 때문이다. 먼저 내 커밋이 바꾼 파일 가운데 main에 미커밋 변경이 있는 파일을 찾는다. 그 파일마다 임시 폴더에서 `git merge-file <main 작업 사본> <이전 main 내용> <내 커밋 내용>`으로 합친다.
-4. `git update-ref refs/heads/main <내 커밋> <이전 main>`으로 main을 옮기고 main 체크아웃에서 `git reset -q`를 실행한다. 이전 main을 함께 주므로 그 사이 main이 움직였으면 실패하고, 그때는 2부터 다시 한다. 이어서 겹친 파일은 3에서 합친 파일을 복사하고, 겹치지 않은 내 파일은 `git checkout -- <파일>`로 맞춘다. 끝나면 main의 `git diff`가 내 줄을 지우지 않는지 확인한다.
-5. 커밋이 main에 있고 worktree가 깨끗하면 `git worktree remove .superpowers/<이름>`으로 지운다. 다른 세션의 worktree는 지우지 않는다.
-6. push는 요청이 있을 때만 한다.
-
-worktree에서 패키지를 빌드해야 하면(새 토큰, 시안 확인 등) 컨테이너 안에서 worktree의 `node_modules`를 실제 폴더로 만든다. `/workspace/node_modules`의 항목은 `@kjun-ui`만 빼고 링크하고, `@kjun-ui/{icons,tokens,react,vue3,native}`는 worktree의 `../../packages/<패키지>`로 링크한다. 루트 `node_modules`를 통째로 링크하면 `@kjun-ui/*`가 main 체크아웃의 패키지를 가리켜 Vue 선언 빌드가 새 토큰에서 실패한다. `apps/docs/node_modules`는 모든 worktree가 함께 쓰므로 worktree에서 `docs:install`을 실행하지 않고, 두 세션이 동시에 전체 빌드를 돌리지 않는다.
-
 ## 패키지와 공개 범위
 
-이 저장소의 패키지 버전은 `@kjun-ui/*` v0.26.0이다. `pack:local`은 다섯 패키지의 `.tgz`를 생성하고 `artifacts/manifest.json`에 파일명·버전·무결성을 기록한다. 문서 다운로드와 소비 검증은 이 manifest를 사용한다. `verify:consumers`는 별도 임시 프로젝트에 설치하여 워크스페이스 소스 없이 소비할 수 있는지 확인한다.
+다섯 패키지의 공통 버전은 [루트 package.json](../package.json)의 `version`에서 확인한다. `pack:local`은 다섯 패키지의 `.tgz`를 생성하고 `artifacts/manifest.json`에 파일명·버전·무결성을 기록한다. 문서 다운로드와 소비 검증은 이 manifest를 사용한다. `verify:consumers`는 별도 임시 프로젝트에 설치하여 워크스페이스 소스 없이 소비할 수 있는지 확인한다.
 
 소비 검증 폴더는 후속 `verify:current`·예제 검사에서도 사용하므로 현재 성공 폴더 하나를 보존한다. 새 검증이 성공하면 `consumer.json`을 원자적으로 교체한 뒤 이전 폴더를 삭제한다. 실패하면 새 폴더만 삭제하고, 강제 종료 잔여물은 다음 소비 검증 시작 시 정리한다. 모든 정리는 공통 workflow 잠금 안에서 Linux `rm`을 낮은 CPU 우선순위로 실행해 폴더별로 순차 처리한다. 이전 형식 폴더도 삭제 전에 checkout별 이름으로 옮겨 중간에 종료돼도 소유권을 식별할 수 있게 한다. 현재 기록이 손상됐으면 정리를 중단하고, 다른 checkout·일반 임시 폴더·심볼릭 링크는 정리 대상으로 삼지 않는다. 삭제 실패는 경고를 남기고 다음 실행에서 재시도한다.
 
@@ -123,13 +108,9 @@ worktree에서 패키지를 빌드해야 하면(새 토큰, 시안 확인 등) �
 
 `artifacts/build-state.json`은 빌드 입력과 출력 해시, `pack-state.json`은 패키지 manifest와 빌드 연결을 기록한다. 빌드를 시작하면 이전 성공 기록을 무효화하므로 실패한 빌드 뒤에 이전 파일을 최신 패키지로 검증할 수 없다. 빌드 중 자동 생성하는 Vue API 선언은 입력에서 제외하고 배포되는 `dist/index.d.ts`를 출력으로 검사한다. 소비 검증은 lockfile의 무결성과 설치된 파일 내용까지 대조한다. 미리보기·복사 예제·그림·접근성 검사도 같은 사전 검사를 사용한다.
 
-[컴포넌트 카탈로그](../shared/component-catalog.json)는 공개 컴포넌트 104개(컴포넌트 94개, 도메인 10개)와 내부 구현 5개를 추적한다. 내부 TableCards는 KjunTable, Toast·ToastContainer·ConfirmModal·PromptModal은 KjunFeedbackProvider에 연결된다. 사용자용 지원 현황에는 공개 컴포넌트·설정 API·피드백 서비스와 플랫폼별 사용 범위를 표시한다.
+[컴포넌트 카탈로그](../shared/component-catalog.json)는 공개 컴포넌트와 내부 구현을 구분한다. 내부 TableCards는 KjunTable, Toast·ToastContainer·ConfirmModal·PromptModal은 KjunFeedbackProvider에 연결된다. 사용자용 지원 현황에는 공개 컴포넌트·설정 API·피드백 서비스와 플랫폼별 사용 범위를 표시한다.
 
 카탈로그의 `origin`, `sources`, 내부 `owner`는 유지보수 정보다. 공개 화면의 제목·설명·검색 결과에 구현 출처나 이관 단위를 그대로 표시하지 않는다. 문서 플랫폼이 Native일 때 공통 셸에서 브라우저 미리보기·기기 미검증 안내를 한 번 표시하고, 컴포넌트 본문에는 해당 기능의 구체적인 차이를 설명한다.
-
-### 토큰 메타데이터 · 2026-09-14
-
-`tokens.basis`와 `tokens.json`의 `basis` 키 값은 `KJUN`이다. 이는 현재 규격의 이름을 나타내는 메타데이터다. 구조·크기·간격·색상 역할·동작 토큰은 바꾸지 않는다. 저장소의 소비 코드에는 이 값으로 분기하거나 이전 리터럴 타입에 의존하는 곳이 없었다. 별도 소비 코드가 이전 문자열을 비교한다면 해당 비교를 갱신해야 한다.
 
 ## CI와 릴리스
 
@@ -139,7 +120,9 @@ GitHub Actions는 `compose.yaml`과 같은 `node:24-bookworm-slim` 이미지에�
 - `full.yml`: Actions 화면에서 수동으로 실행하는 전체 패키지·문서 검사다.
 - `release.yml`: `vX.Y.Z` 태그를 push하면 태그와 패키지 버전이 같은지 확인하고 `npm run setup` → `npm test` → `test:browser:smoke` → `test:docs:smoke`를 실행한 다음 문서를 production용으로 다시 빌드한다. 전체 검사는 실행하지 않는다. 이어서 npm trusted publishing으로 다섯 패키지를 provenance와 함께 배포하고 문서를 Cloudflare에 배포한다. 이미 npm에 있는 버전은 건너뛰며, 새 패키지의 첫 버전은 trusted publisher를 설정할 수 있도록 직접 배포한다.
 
-릴리스 순서: 다섯 패키지와 루트의 버전을 올리고 `tokens:generate`를 실행한다(`tokens.version`이 `packages/tokens/package.json`의 버전을 따르므로 실행하지 않으면 `tokens:check`가 실패한다). `CHANGELOG.md`를 갱신한 뒤 로컬 검증을 마치고 커밋한다. `git tag -a vX.Y.Z -m "KJUN UI X.Y.Z"` 후 main과 태그를 push한다. npm 패키지마다 trusted publisher(`kjun-studio/kjun-ui`, `release.yml`)를 등록해야 하며, 문서 배포에는 GitHub `production` Environment의 `CLOUDFLARE_API_TOKEN` 비밀값이 필요하다.
+릴리스 준비 시 루트와 패키지의 버전·내부 의존성·잠금 파일을 함께 갱신한다. `tokens:generate`는 `packages/tokens/package.json`의 버전을 `tokens.version`에 반영한다. 변경 내역은 [CHANGELOG](../CHANGELOG.md)에 기록한다.
+
+npm 패키지마다 trusted publisher(`kjun-studio/kjun-ui`, `release.yml`)를 등록해야 하며, 문서 배포에는 GitHub `production` Environment의 `CLOUDFLARE_API_TOKEN` 비밀값이 필요하다.
 
 ## 공통 상태와 선언 파일
 
@@ -173,24 +156,24 @@ React 레이어의 기존 재수출 경로는 유지하며 FloatingPanel·Popove
 
 `tokens.motion`의 `layerEnter/layerExit`, `backdrop`, `popupEnter/popupExit`, `tooltipEnter/tooltipExit`, `toastEnter/toastExit`, `collapse`, `indicator`, `toastMove`가 모션 시간을 정의한다. CSS 변수는 토큰 생성기가 만들고, JavaScript 애니메이션과 제거 타이머도 같은 역할의 값을 사용한다. 기존 시간과 easing은 유지한다. 모션 시간을 변경할 때는 `tokens:generate` 뒤 packed 모션 검사를 실행한다.
 
-소비 타입 검사는 Bundler·Node16·NodeNext × ESM·CommonJS의 여섯 조합에서 모든 공개 컴포넌트와 provider, 주요 제네릭·오류 타입·서브패스를 확인한다. 재현성 검사는 오래된 `.d.ts`와 `.d.cts`가 모두 제거되는지도 확인한다.
-
 ## 스타일 소스
 
 웹 스타일은 모두 `packages/tokens/src/*.css`에서 관리하며 입력 스타일은 `packages/tokens/src/forms.css`에 있다. 빌드는 입력 스타일을 `.kjun-scope` 범위로 묶고, `shared/web-style-sources.json`에 등록된 파일을 순서대로 합쳐 tokens·Vue 3·React·Native 패키지에 같은 `styles.css`로 넣는다. 새 CSS 파일은 이 목록에 등록해야 빌드에 포함된다. 0.6.0부터 Tailwind `kj-` 유틸리티는 만들지 않는다. 레이어와 버튼 반경은 공통 토큰에서 가져온다. 서드파티 라이선스와 에셋 기록은 `licenses/`에 둔다.
 
-## 상세 유지보수 문서
+## 패키지 선언과 소비 환경
 
 패키지 선언은 `scripts/declarations.mjs`가 Vue API 생성 뒤 후처리한다. ESM 선언의 내부 상대 경로는 `.js`, CJS의 `.d.cts` 선언은 `.cjs`를 사용한다. `package.json`의 `exports.import.types`와 `exports.require.types`는 각 선언으로 연결하고 기존 최상위 `types` 필드는 유지한다. Vue plugin의 CJS는 `module.exports`로 내보내는 설치 객체를 `export =`로 선언한다.
 
 `verify:consumers`는 새 tarball을 설치한 환경에서 Bundler·Node16·NodeNext와 ESM·CJS의 6개 조합을 검사한다. 정상 import, 공개 타입 재수출, 제네릭 추론과 `@ts-expect-error` 사례를 함께 검사하므로 선언이 `any`로 사라져서 통과하는 경우도 잡는다. 선언 AST의 상대 경로 정규화와 설치본의 전체 선언 그래프는 단위 검사에서 별도로 확인한다.
 
-- [API 설명과 검토](api-reference.md)
+## 상세 유지보수 문서
+
+- [API 설명과 컴포넌트별 계약](api-reference.md)
 - [컴포넌트 탐색과 검색](component-discovery.md)
-- [문서 예제와 상태 복사](component-examples.md)
+- [문서 예제와 기본 사용 코드](component-examples.md)
 - [구조 도해와 상태 비교](visual-guides.md)
 - [화면 배치와 레이어](foundations.md)
-- [신규 계약과 레시피](extensions.md)
+- [프로젝트 색상·서체 연결](project-styling.md)
 
 선택적 WebMCP 예제 설정은 모의 레지스트리로 검사하며 실제 브라우저의 WebMCP 구현 검증과 구분한다. Native 검증 결과는 React Native Web에 한정한다. 실제 기기의 DatePicker·ScrollFade·배경 흐림 등의 차이는 해당 컴포넌트 가이드에서 관리한다.
 
@@ -218,7 +201,7 @@ Chip의 크기별 타이포그래피는 `extensions.chip.typography`를 Web과 N
 
 독립 입력이 아닌 조회용 별칭은 `scripts/token-aliases.mjs`에서 정규 역할에 대한 `$ref`를 강제한다. `button.fontSizes/radius/weight/formActionRadius`, `input.*.placeholderSize`, `extensions.compound`의 크기·반경과 이전 `extensions.navigation`의 중복 필드가 해당한다. 작성 원본에서 별칭을 별도 값으로 바꾸면 생성 단계에서 정규 역할을 안내하며 실패한다. 입력 글자와 placeholder는 동일 크기를 사용하고, Compound는 Input, 상단·하단 탐색은 `topNavigation/bottomNavigation`이 규격을 소유한다. `navigation.padding/actionsGap/actionGap`은 BottomActionBar의 독립 역할로 유지한다.
 
-같은 파일은 Empty 아이콘, Badge 점, Alert 간격·닫기, FormActions, 크기별 입력 글자·affix, Modal 너비·제목, Drawer 닫기 반경, Tooltip 안쪽 여백, Table 스켈레톤, Pagination과 오류·KPI 표시를 검사한다. `scripts/token-mutation.mjs`는 이 역할들을 기본 공통값과 다르게 바꾸어 다시 생성·패키징한 뒤 같은 검사를 실행한다. 모든 Node/npm 명령은 `docker exec kjun_ui_dev ...`로 실행한다.
+같은 파일은 Empty 아이콘, Badge 점, Alert 간격·닫기, FormActions, 크기별 입력 글자·affix, Modal 너비·제목, Drawer 닫기 반경, Tooltip 안쪽 여백, Table 스켈레톤, Pagination과 오류·KPI 표시를 검사한다. `scripts/token-mutation.mjs`는 이 역할들을 기본 공통값과 다르게 바꾸어 다시 생성·패키징한 뒤 같은 검사를 실행한다.
 
 `definitions/sizing.json`은 Spinner·Progress, 아이콘, Skeleton, 금융·시장·KPI 로딩 표시, 메뉴·Tooltip·Drawer와 닫기 컨트롤의 크기를 소유한다. Vue의 크기 유틸리티는 이 역할에서 생성하며, 버튼 높이도 간격 유틸리티와 분리한다. 새 절대 치수는 용도에 맞는 역할을 추가하거나 기존 역할을 참조한다.
 

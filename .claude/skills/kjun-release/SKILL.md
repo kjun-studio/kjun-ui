@@ -1,6 +1,6 @@
 ---
 name: "kjun-release"
-description: "여러 worktree에서 main에 모인 KJUN 작업을 main에서 한 번에 검증하고, 버전·CHANGELOG를 올려 태그 직전까지 준비한다. 태그 push와 배포 확인은 사용자가 요청할 때만 한다. 사용자가 /kjun-release [X.Y.Z]로 실행할 때만 쓴다."
+description: "main에 반영된 KJUN 변경을 검증하고, 버전·CHANGELOG를 올려 태그 직전까지 준비한다. 태그 push와 배포 확인은 사용자가 요청할 때만 한다. 사용자가 /kjun-release [X.Y.Z]로 실행할 때만 쓴다."
 disable-model-invocation: true
 ---
 
@@ -8,12 +8,12 @@ disable-model-invocation: true
 
 인자: 새 버전(선택). 없으면 3단계에서 CHANGELOG를 근거로 제안한다. 어느 쪽이든 사용자가 확정한 뒤에만 버전을 바꾼다.
 사용자에게 하는 말은 한국어로 쓴다. 모든 npm 명령은 `kjun_ui_dev` 컨테이너에서 workflow 잠금을 지켜 실행한다.
-로그는 `output/release/v<X.Y.Z>/logs/`에 저장하고 실패 부분만 읽는다.
+로그는 원래 폴더의 `output/release/v<X.Y.Z>/logs/`에 저장하고 실패 부분만 읽는다.
 
 ## 0. 모인 작업 확인
 
 1. 마지막 태그: `git describe --tags --abbrev=0`. 이번 범위는 `<태그>..main`이다.
-2. `git worktree list`로 `.superpowers/` 아래 worktree를 확인한다. 각 worktree에 main에 없는 커밋(`git log main..<HEAD>`)이나 미커밋 변경이 있으면 목록으로 보여 준다. 지우거나 반영하지 않는다(다른 세션 작업일 수 있다). 이미 main에 들어가고 깨끗한 worktree는 정리 후보로만 알린다.
+2. `git worktree list --porcelain`으로 main 이외의 모든 worktree를 확인한다. 각 경로에서 `git log main..HEAD --oneline`과 `git status --short`로 미반영 커밋과 변경을 확인하고 목록으로 보여 준다. 다른 세션의 작업을 반영하거나 지우지 않는다.
 3. main 체크아웃의 미커밋 변경(`git status --short`)을 보여 준다. 다른 세션 작업일 수 있으므로 건드리지 않는다.
 
 ⛔ **멈춤**: 반영 안 된 worktree나 미커밋 변경이 있으면 이번 릴리즈에 기다릴지, 빼고 갈지 사용자에게 묻는다. 없으면 계속한다.
@@ -23,7 +23,7 @@ disable-model-invocation: true
 - `git diff --stat <태그>..main`과 `git log --oneline <태그>..main`으로 바뀐 컴포넌트를 모은다.
 - `output/component-review/*/history.md`에 "릴리즈 대기" 회차의 `scope:` 줄이 있으면 함께 모은다.
 - scope는 바뀐 파일 위치가 아니라 그 코드를 쓰는 페이지·컴포넌트로 고른다(`docs/maintenance.md`의 범위 목록).
-- 공유 토큰·`shared/package-runtime`·레이어·레이아웃·모션이 바뀌었으면 full suite가 필요하다고 표시한다.
+- 공통 토큰·런타임·레이어 등의 변경이 모든 패키지나 문서 페이지에 영향을 줄 때 해당 전체 검사를 제안한다.
 
 browser scope, docs scope, full 필요 여부를 한 번에 보여 준다.
 
@@ -40,7 +40,7 @@ browser scope, docs scope, full 필요 여부를 한 번에 보여 준다.
 5. `npm run workflow -- npm --prefix apps/docs run build`
 
 - 다른 세션이 4174 포트를 쓰고 있으면 `KJUN_DOCS_TEST_PORT=4175`로 돌린다.
-- 실패하면 원인 커밋을 `git log`로 찾아 보고한다. 고치는 작업은 worktree에서 하고 `docs/maintenance.md`의 "worktree 작업 마무리"대로 main에 반영한 뒤 실패한 단계부터 다시 돌린다.
+- 실패하면 원인 커밋을 `git log`로 찾아 보고한다. 수정이 필요하면 `AGENTS.md`의 작업·커밋 절차를 따르고 main에 반영한 뒤 실패한 단계부터 다시 돌린다.
 - 결과는 단계별 통과/실패와 돌리지 않은 검사(예: interaction·accessibility 3종 브라우저)를 함께 보고한다. 부분 검사를 전체 검증이라고 말하지 않는다.
 
 ## 3. 버전과 CHANGELOG
@@ -55,13 +55,13 @@ browser scope, docs scope, full 필요 여부를 한 번에 보여 준다.
 
 ⛔ **멈춤**: 제안 버전, 근거가 된 항목(호환성 변경은 따로 표시), 빠진 CHANGELOG 항목을 보여 주고 사용자가 버전을 확정할 때까지 기다린다. 확정 전에는 어떤 파일의 버전도 바꾸지 않는다.
 
-확정되면 worktree에서 하고 "worktree 작업 마무리"대로 main에 반영한다.
+버전 확정 후 `AGENTS.md`의 작업·커밋 절차를 따른다.
 
 1. 다섯 패키지(`packages/*/package.json`)와 루트 `package.json`의 버전, 패키지끼리의 `@kjun-ui/*` 의존 버전을 올린다.
 2. `package-lock.json`(루트, `apps/docs`)은 `@kjun-ui/*` 항목과 workspace `"version"` 줄만 바꾼다. 이전 버전 문자열을 전체 치환하지 않는다(다른 의존성 범위가 같이 바뀐다). 바뀐 줄 가운데 `@kjun-ui`·workspace가 아닌 줄이 없는지 diff로 확인한다.
 3. `npm run tokens:generate` (`tokens.version`이 tokens 패키지 버전을 따른다).
-4. `CHANGELOG.md`의 "미배포" 섹션 제목을 `## X.Y.Z — YYYY-MM-DD`로 바꾼다. `docs/maintenance.md`의 "현재 배포 버전"도 고친다.
-5. `npm ci --dry-run --ignore-scripts`, `npm run tokens:check`, `npm run build:packages` → `pack:local` → `docs:install` → `npm test`를 다시 돌린다.
+4. `CHANGELOG.md`의 "미배포" 섹션 제목을 `## X.Y.Z — YYYY-MM-DD`로 바꾼다.
+5. `npm run workflow -- npm ci --dry-run --ignore-scripts`, `npm run tokens:check`, `npm run build:packages` → `pack:local` → `docs:install` → `npm test`를 다시 돌린다.
 6. "KJUN UI X.Y.Z" 커밋을 main에 반영한다. push는 하지 않는다.
 
 ⛔ **멈춤**: 바뀐 버전, CHANGELOG 요약, 검증 결과를 보여 주고 태그를 push할지 묻는다.

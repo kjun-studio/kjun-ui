@@ -29,10 +29,6 @@ docs/migration-0.3.md
 .dev.vars*
 *.pem
 
-# Internal implementation plans
-docs/superpowers/
-.superpowers/
-
 # Local review captures, logs and scratch output
 output/
 

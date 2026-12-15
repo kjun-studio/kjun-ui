@@ -32,7 +32,7 @@ output/component-review/
    - 거절·보류 항목을 확인한다. 다시 내지 않는다. 관련 코드가 그 뒤에 바뀐 경우에만 "다시 확인"으로 표시해 낸다.
    - `git log <지난 회차 커밋>..HEAD -- <컴포넌트 관련 경로>`로 그 사이 바뀐 부분을 먼저 본다.
    - 반영했던 항목이 되돌아가지 않았는지 짧게 점검한다.
-3. 작업은 main HEAD에서 만든 detached worktree에서 한다(`.superpowers/` 아래). 브랜치는 만들지 않는다. main 반영과 worktree 삭제는 5단계에서 한다.
+3. 원래 폴더의 `AGENTS.md`에 따라 작업 위치를 정한다. 추가 세션에서 코드를 분리해도 `output/component-review/` 기록과 시안은 원래 폴더에 둔다.
 4. `index.md` 상태를 "코드 검토 중"(또는 플래그에 맞는 단계)으로 갱신한다.
 
 ## 1. 코드 검토 (수정 금지)
@@ -75,10 +75,7 @@ output/component-review/
 - 고른 항목만 수정한다. 기능은 세 플랫폼에 함께 구현한다.
 - 기능을 추가하면 API reference · docs 예제 · usage-examples · 테스트를 함께 갱신한다. 생성 파일은 `*:generate`로 다시 만들고 손으로 고치지 않는다.
 - 새 치수는 토큰 역할을 거친다. 색은 역할 토큰만 쓴다.
-- 검증(모두 `kjun_ui_dev` 컨테이너, workflow 잠금 유지):
-  1. 수정 중: typecheck + 관련 `node --test` 파일 + 직접 관련 spec 파일
-  2. related 검사(`test:browser:related`, `test:docs:related`)는 worktree에서 돌리지 않는다. 5단계에서 scope만 기록하고 `/kjun-release`가 main에서 한 번에 돌린다. 시안 비교 PNG처럼 빌드가 필요하면 `docs/maintenance.md`의 worktree 빌드 방식을 따르고, worktree에서 `docs:install`은 하지 않는다.
-  - scope는 바뀐 파일 위치가 아니라 그 코드를 실제로 쓰는 페이지·컴포넌트로 고른다(`docs/maintenance.md`의 범위 목록).
+- 수정 중에는 변경한 동작을 다루는 단위 테스트만 파일별로 실행한다. 검증 명령과 범위는 `docs/maintenance.md`의 ‘실행과 검증’을 참고한다.
 - 시안을 고른 F 항목은 구현 뒤 같은 칸 구성으로 **고른 시안 / 실제 구현** PNG(`r<N>/design/F<n>-check.png`)를 만들어 보내고, 어긋난 부분을 측정값으로 보고한다.
 - 로그는 `r<N>/logs/`에 저장하고 실패 부분만 읽는다.
 - `history.md`에 항목별 결과를 기록한다: 반영 / 거절(이유) / 보류. 커밋 해시는 5단계에서 main 해시로 채운다.
@@ -111,9 +108,9 @@ output/component-review/
 
 `--code`만 돌렸어도 이 단계를 거친다.
 
-1. worktree에서 컴포넌트 단위로 커밋하고, `docs/maintenance.md`의 "worktree 작업 마무리" 순서대로 main에 반영한 뒤 worktree를 지운다.
+1. `AGENTS.md`의 검증·커밋 절차에 따라 변경한 파일만 컴포넌트 단위로 커밋한다. 추가 세션은 rebase와 `--ff-only` 병합 절차를 따른다. 브라우저·문서 검사는 변경을 main에 모아 해당 범위만 한 번 실행한다.
 2. main의 커밋 해시로 `history.md`·`index.md`의 커밋 칸을 채운다. `index.md` 상태는 "릴리즈 대기"로 둔다(`/kjun-release`가 배포 뒤 지운다).
-3. 이 단계에서 돌리지 않은 브라우저·docs 검사 scope를 `history.md` 회차 섹션에 `scope: select, table`처럼 한 줄로 적는다. `/kjun-release`가 이 줄을 모아 main에서 한 번에 돌린다.
+3. 실행한 검사와 생략한 범위를 구분해 적는다. 릴리스 때 확인할 범위가 남으면 `history.md`에 `scope: select, table`처럼 한 줄로 적는다.
 
 ## history.md 정리
 
@@ -135,7 +132,5 @@ output/component-review/
 ## 규칙
 
 - 세션 안에서 모델을 바꾸지 않는다. subagent는 읽을 양이 많을 때만 쓴다.
-- 전체 테스트(`:full`, 전체 docs)는 사용자가 요청할 때만 돌린다. 부분 테스트 결과를 전체 검증이라고 말하지 않는다.
-- Native 결과는 React Native Web 결과다. 기기·시뮬레이터 검증이라고 말하지 않는다.
-- 다른 적용 프로젝트는 수정하지 않는다. 배포·레지스트리 publish는 하지 않는다.
+- 검토 작업에서 배포나 레지스트리 게시를 진행하지 않는다.
 - 끝나면 `index.md` 기준으로 다음 대상을 제안하고, 새 세션이나 `/clear` 뒤에 이어가라고 안내한다.
