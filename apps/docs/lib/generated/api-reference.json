@@ -55807,6 +55807,24 @@
             "source": "packages/vue3/src/reorder.tsx"
           },
           {
+            "name": "handlePress",
+            "type": "\"menu\"",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "웹에서 controls=\"handle\"과 함께 \"menu\"를 지정하면 손잡이를 짧게 눌러 위·아래 이동 메뉴를 엽니다. 끌기와 키보드 이동도 유지합니다. Native는 위·아래 버튼을 씁니다.",
+            "source": "packages/vue3/src/reorder.tsx"
+          },
+          {
+            "name": "fixedValues",
+            "type": "readonly ReorderKey[]",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "위치를 고정할 ID 배열입니다. 고정한 항목은 자물쇠와 고정 문구로 표시하며 다른 항목도 그 자리를 넘어갈 수 없습니다. 본문은 계속 편집할 수 있습니다.",
+            "source": "packages/vue3/src/reorder.tsx"
+          },
+          {
             "name": "controlsPlacement",
             "type": "\"end\" | \"custom\"",
             "required": false,
@@ -55882,7 +55900,7 @@
               },
               {
                 "label": "상태 책임",
-                "text": "앱이 order를 갱신해야 화면에 반영됩니다."
+                "text": "앱이 요청받은 순서를 order에 적용하면 화면에 반영됩니다."
               }
             ],
             "example": "/components/reorder#preview"
@@ -55895,7 +55913,7 @@
             "details": [
               {
                 "label": "발생 시점",
-                "text": "버튼 이동을 반영하거나 손잡이를 놓았을 때 위치가 바뀌었으면 한 번 알립니다. 취소한 이동은 제외합니다."
+                "text": "버튼·메뉴로 요청한 전체 순서가 반영되거나 손잡이를 놓고 위치가 바뀌었을 때 한 번 알립니다. 취소하거나 외부 변경으로 중단된 이동은 제외합니다."
               },
               {
                 "label": "전달값",
@@ -56003,7 +56021,7 @@
               },
               {
                 "label": "상태 책임",
-                "text": "앱이 order를 갱신해야 화면에 반영됩니다."
+                "text": "앱이 요청받은 순서를 order에 적용하면 화면에 반영됩니다."
               }
             ],
             "source": "packages/react/src/reorder.tsx",
@@ -56019,7 +56037,7 @@
             "details": [
               {
                 "label": "발생 시점",
-                "text": "버튼 이동을 반영하거나 손잡이를 놓았을 때 위치가 바뀌었으면 한 번 알립니다. 취소한 이동은 제외합니다."
+                "text": "버튼·메뉴로 요청한 전체 순서가 반영되거나 손잡이를 놓고 위치가 바뀌었을 때 한 번 알립니다. 취소하거나 외부 변경으로 중단된 이동은 제외합니다."
               },
               {
                 "label": "전달값",
@@ -56077,6 +56095,24 @@
             "default": "\"both\"",
             "description": "Native always uses buttons.",
             "summary": "buttons는 위·아래 버튼, handle은 손잡이, both는 둘 다 표시합니다. Native에서는 항상 버튼을 사용합니다.",
+            "source": "packages/react/src/reorder.tsx"
+          },
+          {
+            "name": "handlePress",
+            "type": "\"menu\" | undefined",
+            "required": false,
+            "default": "—",
+            "description": "In handle mode, a pointer click opens the move menu. Native keeps the move buttons.",
+            "summary": "웹에서 controls=\"handle\"과 함께 \"menu\"를 지정하면 손잡이를 짧게 눌러 위·아래 이동 메뉴를 엽니다. 끌기와 키보드 이동도 유지합니다. Native는 위·아래 버튼을 씁니다.",
+            "source": "packages/react/src/reorder.tsx"
+          },
+          {
+            "name": "fixedValues",
+            "type": "readonly ReorderKey[] | undefined",
+            "required": false,
+            "default": "—",
+            "description": "Fixed items stay editable. Other items cannot cross their position.",
+            "summary": "위치를 고정할 ID 배열입니다. 고정한 항목은 자물쇠와 고정 문구로 표시하며 다른 항목도 그 자리를 넘어갈 수 없습니다. 본문은 계속 편집할 수 있습니다.",
             "source": "packages/react/src/reorder.tsx"
           },
           {
@@ -56193,7 +56229,7 @@
               },
               {
                 "label": "상태 책임",
-                "text": "앱이 order를 갱신해야 화면에 반영됩니다."
+                "text": "앱이 요청받은 순서를 order에 적용하면 화면에 반영됩니다."
               }
             ],
             "source": "packages/native/src/reorder.tsx",
@@ -56209,7 +56245,7 @@
             "details": [
               {
                 "label": "발생 시점",
-                "text": "버튼 이동을 반영하거나 손잡이를 놓았을 때 위치가 바뀌었으면 한 번 알립니다. 취소한 이동은 제외합니다."
+                "text": "버튼·메뉴로 요청한 전체 순서가 반영되거나 손잡이를 놓고 위치가 바뀌었을 때 한 번 알립니다. 취소하거나 외부 변경으로 중단된 이동은 제외합니다."
               },
               {
                 "label": "전달값",
@@ -56267,6 +56303,24 @@
             "default": "\"both\"",
             "description": "Native always uses buttons.",
             "summary": "buttons는 위·아래 버튼, handle은 손잡이, both는 둘 다 표시합니다. Native에서는 항상 버튼을 사용합니다.",
+            "source": "packages/native/src/reorder.tsx"
+          },
+          {
+            "name": "handlePress",
+            "type": "\"menu\" | undefined",
+            "required": false,
+            "default": "—",
+            "description": "In handle mode, a pointer click opens the move menu. Native keeps the move buttons.",
+            "summary": "웹에서 controls=\"handle\"과 함께 \"menu\"를 지정하면 손잡이를 짧게 눌러 위·아래 이동 메뉴를 엽니다. 끌기와 키보드 이동도 유지합니다. Native는 위·아래 버튼을 씁니다.",
+            "source": "packages/native/src/reorder.tsx"
+          },
+          {
+            "name": "fixedValues",
+            "type": "readonly ReorderKey[] | undefined",
+            "required": false,
+            "default": "—",
+            "description": "Fixed items stay editable. Other items cannot cross their position.",
+            "summary": "위치를 고정할 ID 배열입니다. 고정한 항목은 자물쇠와 고정 문구로 표시하며 다른 항목도 그 자리를 넘어갈 수 없습니다. 본문은 계속 편집할 수 있습니다.",
             "source": "packages/native/src/reorder.tsx"
           },
           {

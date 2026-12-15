@@ -514,6 +514,7 @@
       "packages/native/src/number-input.tsx",
       "packages/native/src/pagination.tsx",
       "packages/native/src/progress.tsx",
+      "packages/native/src/reorder-controls.tsx",
       "packages/native/src/selection-groups.tsx",
       "packages/native/src/side-navigation-layout-spaces.tsx",
       "packages/native/src/side-navigation-parts.tsx",
