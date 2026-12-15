@@ -1,5 +1,5 @@
 /* KjunListSection, KjunListRow, KjunListItem and KjunListGroup. */
-.kjun-list-section{--_kjun-list-inset:var(--_kjun-extension-list-padding);min-width:0;max-width:100%;color:var(--_kjun-color-text);background:var(--_kjun-color-surface)}
+.kjun-list-section{--_kjun-list-divider-inset:initial;--_kjun-list-inset:var(--_kjun-extension-list-padding);min-width:0;max-width:100%;color:var(--_kjun-color-text);background:var(--_kjun-color-surface)}
 /* bleed: the section reaches past its container's content edge by the container's inset (a KjunCard body's padding, or
    the rows' own 16px on a page) and every row, heading and footer takes that inset, so text keeps to the content line
    while fills and dividers run to the container's edge. Each section sets the inset, so a nested list starts over. */
@@ -10,8 +10,8 @@
    none of them dissolves into the fill. A heading outside the rows' card stays on the page. */
 .kjun-list-section[data-surface="muted"]{background:var(--_kjun-color-secondary)}
 .kjun-list-section[data-surface="muted"]:not([data-outside]),.kjun-list-panel[data-surface="muted"]{--_kjun-badge-fill:var(--_kjun-color-surface)}
-:is(.kjun-list-section[data-surface="muted"]:not([data-outside]),.kjun-list-panel[data-surface="muted"]) .kjun-list>:is(.kjun-list-row,.kjun-list-item)::after{background:var(--_kjun-color-border)}
-:is(.kjun-list-section[data-surface="muted"]:not([data-outside]),.kjun-list-panel[data-surface="muted"]) .kjun-list[data-variant=open]>.kjun-list-row:not([data-destructive]) .kjun-list-icon-background{background-color:var(--_kjun-color-surface)}
+:is(.kjun-list-section[data-surface="muted"]:not([data-outside]),.kjun-list-panel[data-surface="muted"]) > .kjun-list>:is(.kjun-list-row,.kjun-list-item)::after{background:var(--_kjun-color-border)}
+:is(.kjun-list-section[data-surface="muted"]:not([data-outside]),.kjun-list-panel[data-surface="muted"]) > .kjun-list[data-variant=open]>.kjun-list-row:not([data-destructive]) > :where(.kjun-list-main) .kjun-list-icon-background{background-color:var(--_kjun-color-surface)}
 
 /* Heading: the title takes the remaining width; actions sit at the end, centered on the title's first line. */
 .kjun-list-heading{
@@ -77,7 +77,7 @@
 .kjun-list-row{
   --_kjun-list-leading-width:var(--_kjun-extension-list-leading-width);--_kjun-list-leading-height:0px;
   /* Reset on every row, so a list nested in a row never inherits its parent list's shared column. */
-  --_kjun-list-shared-column:0px;
+  --_kjun-list-shared-column:0px;--_kjun-list-divider-inset:initial;
   --_kjun-list-title-line:var(--_kjun-type-label-line);
   --_kjun-list-band:calc(var(--_kjun-list-title-line) + var(--_kjun-extension-list-description-gap) + var(--_kjun-type-caption-line));
   --_kjun-list-padding-y:var(--_kjun-extension-list-padding);--_kjun-list-padding-x:var(--_kjun-list-inset,var(--_kjun-extension-list-padding));
@@ -122,14 +122,14 @@
 /* A badge follows the title and centers on its first line; a long title wraps before it, never under it. */
 .kjun-list-title-row{display:flex;align-items:flex-start;gap:var(--_kjun-extension-list-badge-gap);min-width:0}
 .kjun-list-title-row > .kjun-list-title{min-width:0}
-.kjun-list-badge{flex:none;display:flex;align-items:center;min-height:var(--_kjun-list-title-line)}
+.kjun-list-badge,.kjun-list-title-indicator{flex:none;display:flex;align-items:center;min-height:var(--_kjun-list-title-line)}
 /* trailingPosition="title": the value shares the title line, so the description and content keep the full text column. */
 .kjun-list-value-line{display:flex;align-items:flex-start;gap:var(--_kjun-list-gap);min-width:0}
 .kjun-list-value-line > :first-child{flex:1;min-width:0}
 .kjun-list-value-line > .kjun-list-trailing{flex:none;display:flex;align-items:center;justify-content:flex-end;min-height:var(--_kjun-list-title-line)}
 /* Row titles sit one weight below section titles, so a long list does not read heavy. */
 .kjun-list-title{font-size:var(--_kjun-type-label-size);line-height:var(--_kjun-type-label-line);font-weight:var(--_kjun-type-label-weight);letter-spacing:var(--_kjun-type-label-tracking)}
-.kjun-list-row[data-destructive] .kjun-list-title{color:var(--_kjun-color-danger)}
+.kjun-list-row[data-destructive] > :where(.kjun-list-main) .kjun-list-title{color:var(--_kjun-color-danger)}
 .kjun-list-description{margin-top:var(--_kjun-extension-list-description-gap);font-size:var(--_kjun-type-caption-size);line-height:var(--_kjun-type-caption-line);font-weight:var(--_kjun-type-caption-weight);letter-spacing:var(--_kjun-type-caption-tracking);color:var(--_kjun-color-text-secondary)}
 /* titleLines / descriptionLines clamp a row's text to a few lines with an ellipsis. */
 .kjun-list-title[data-clamp],.kjun-list-description[data-clamp]{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
@@ -151,7 +151,7 @@
 .kjun-list-main:has(.kjun-list-description) > .kjun-switch{margin-top:calc(var(--_kjun-list-lift) + (var(--_kjun-list-band) - var(--_kjun-extension-switch-heights-md)) / 2)}
 .kjun-list-icon-background{display:flex;flex-shrink:0;align-items:center;justify-content:center;width:var(--_kjun-list-tile-size,var(--_kjun-list-leading-width));height:var(--_kjun-list-tile-size,var(--_kjun-list-leading-width));border-radius:var(--_kjun-extension-list-icon-background-radius)}
 .kjun-list-icon{color:var(--_kjun-color-text-secondary)}
-.kjun-list-row[data-destructive] .kjun-list-icon{color:var(--_kjun-color-danger)}
+.kjun-list-row[data-destructive] > :where(.kjun-list-main) .kjun-list-icon{color:var(--_kjun-color-danger)}
 /* A value at the row's end reads one step below the title and keeps the row's end line when it wraps. */
 .kjun-list-trailing{max-width:var(--_kjun-extension-list-trailing-max-percent);overflow-wrap:anywhere;text-align:end;color:var(--_kjun-color-text-secondary)}
 /* trailingDescription: the value keeps the title's line and its second line the first description line, in the description
@@ -159,11 +159,11 @@
 .kjun-list-trailing[data-lines],.kjun-list-main:has(.kjun-list-description) > .kjun-list-trailing[data-lines]{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:var(--_kjun-extension-list-description-gap)}
 .kjun-list-trailing-value{display:flex;align-items:center;justify-content:flex-end;min-height:var(--_kjun-list-title-line)}
 .kjun-list-trailing-description{display:block;font-size:var(--_kjun-type-caption-size);line-height:var(--_kjun-type-caption-line);font-weight:var(--_kjun-type-caption-weight);letter-spacing:var(--_kjun-type-caption-tracking);color:var(--_kjun-color-text-tertiary)}
-.kjun-list[data-variant=open] .kjun-list-trailing-description{font-size:var(--_kjun-type-body-size);line-height:var(--_kjun-type-body-line);font-weight:var(--_kjun-type-body-weight);letter-spacing:var(--_kjun-type-body-tracking)}
+.kjun-list[data-variant=open] > :where(.kjun-list-row) > :where(.kjun-list-main) .kjun-list-trailing-description{font-size:var(--_kjun-type-body-size);line-height:var(--_kjun-type-body-line);font-weight:var(--_kjun-type-body-weight);letter-spacing:var(--_kjun-type-body-tracking)}
 /* With a second line the value takes the title's type and the text color, so the title and the value read as one line
    over the two quieter lines below them. An emphasized row keeps its large number. */
-.kjun-list-row:not([data-emphasized]) .kjun-list-trailing[data-lines] > .kjun-list-trailing-value{font-size:var(--_kjun-type-label-size);line-height:var(--_kjun-type-label-line);font-weight:var(--_kjun-type-label-weight);letter-spacing:var(--_kjun-type-label-tracking);color:var(--_kjun-color-text)}
-.kjun-list[data-variant=open] .kjun-list-row:not([data-emphasized]) .kjun-list-trailing[data-lines] > .kjun-list-trailing-value{font-size:var(--_kjun-type-input-size);line-height:var(--_kjun-type-input-line);letter-spacing:var(--_kjun-type-input-tracking)}
+.kjun-list-row:not([data-emphasized]) > .kjun-list-main > .kjun-list-trailing[data-lines] > .kjun-list-trailing-value{font-size:var(--_kjun-type-label-size);line-height:var(--_kjun-type-label-line);font-weight:var(--_kjun-type-label-weight);letter-spacing:var(--_kjun-type-label-tracking);color:var(--_kjun-color-text)}
+.kjun-list[data-variant=open] > .kjun-list-row:not([data-emphasized]) > .kjun-list-main > .kjun-list-trailing[data-lines] > .kjun-list-trailing-value{font-size:var(--_kjun-type-input-size);line-height:var(--_kjun-type-input-line);letter-spacing:var(--_kjun-type-input-tracking)}
 .kjun-list-check{flex-shrink:0;color:var(--_kjun-color-brand)}
 .kjun-list-chevron{flex-shrink:0;color:var(--_kjun-color-text-tertiary)}
 /* A busy row (not a switch) spins in place of its mark, check or chevron. */
@@ -214,14 +214,15 @@
   --_kjun-list-minimum-height:var(--_kjun-extension-list-open-minimum-height);--_kjun-list-gap:var(--_kjun-extension-list-open-gap);
 }
 .kjun-list[data-variant=open][data-density=compact]>.kjun-list-row{--_kjun-list-padding-y:var(--_kjun-extension-list-open-compact-padding-y);--_kjun-list-minimum-height:var(--_kjun-extension-list-open-compact-minimum-height)}
-.kjun-list[data-variant=open] .kjun-list-main{border-radius:inherit}
-.kjun-list[data-variant=open] .kjun-list-title{font-size:var(--_kjun-type-input-size);line-height:var(--_kjun-type-input-line);font-weight:var(--_kjun-type-label-weight);letter-spacing:var(--_kjun-type-input-tracking)}
-.kjun-list[data-variant=open] .kjun-list-description{font-size:var(--_kjun-type-body-size);line-height:var(--_kjun-type-body-line);font-weight:var(--_kjun-type-body-weight);letter-spacing:var(--_kjun-type-body-tracking)}
-.kjun-list[data-variant=open] .kjun-list-trailing{font-size:var(--_kjun-type-label-size);line-height:var(--_kjun-type-label-line);font-weight:var(--_kjun-type-label-weight);letter-spacing:var(--_kjun-type-label-tracking)}
-.kjun-list[data-variant=open] .kjun-list-icon-background{border-radius:var(--_kjun-extension-list-open-leading-radius);background-color:var(--_kjun-color-secondary)}
-.kjun-list[data-variant=open] .kjun-list-icon{color:var(--_kjun-color-text)}
-.kjun-list[data-variant=open]>.kjun-list-row[data-destructive] .kjun-list-icon-background{background-color:var(--_kjun-color-danger-bg)}
-.kjun-list[data-variant=open]>.kjun-list-row[data-destructive] .kjun-list-icon{color:var(--_kjun-color-danger)}
+/* 변형은 직계 행의 본문에만 적용한다. ListItem과 펼친 영역의 안쪽 섹션은 자체 변형을 쓴다. */
+.kjun-list[data-variant=open] > :where(.kjun-list-row) > .kjun-list-main{border-radius:inherit}
+.kjun-list[data-variant=open] > :where(.kjun-list-row) > :where(.kjun-list-main) .kjun-list-title{font-size:var(--_kjun-type-input-size);line-height:var(--_kjun-type-input-line);font-weight:var(--_kjun-type-label-weight);letter-spacing:var(--_kjun-type-input-tracking)}
+.kjun-list[data-variant=open] > :where(.kjun-list-row) > :where(.kjun-list-main) .kjun-list-description{font-size:var(--_kjun-type-body-size);line-height:var(--_kjun-type-body-line);font-weight:var(--_kjun-type-body-weight);letter-spacing:var(--_kjun-type-body-tracking)}
+.kjun-list[data-variant=open] > :where(.kjun-list-row) > :where(.kjun-list-main) .kjun-list-trailing{font-size:var(--_kjun-type-label-size);line-height:var(--_kjun-type-label-line);font-weight:var(--_kjun-type-label-weight);letter-spacing:var(--_kjun-type-label-tracking)}
+.kjun-list[data-variant=open] > :where(.kjun-list-row) > :where(.kjun-list-main) .kjun-list-icon-background{border-radius:var(--_kjun-extension-list-open-leading-radius);background-color:var(--_kjun-color-secondary)}
+.kjun-list[data-variant=open] > :where(.kjun-list-row) > :where(.kjun-list-main) .kjun-list-icon{color:var(--_kjun-color-text)}
+.kjun-list[data-variant=open]>.kjun-list-row[data-destructive] > :where(.kjun-list-main) .kjun-list-icon-background{background-color:var(--_kjun-color-danger-bg)}
+.kjun-list[data-variant=open]>.kjun-list-row[data-destructive] > :where(.kjun-list-main) .kjun-list-icon{color:var(--_kjun-color-danger)}
 /* No specificity, so the row's hover and pressed fill still win over the chosen row's. */
 :where(.kjun-list[data-variant=open]>.kjun-list-row:has(> .kjun-list-main:is([role=radio],[role=checkbox])[aria-checked=true])){background:var(--_kjun-color-selected-bg)}
 /* The item open now (current) takes the selected fill; hover and press still show over it, like an open section's chosen row. */
@@ -240,11 +241,11 @@
    box keeps that end line. Both start on the first line. */
 .kjun-list[data-variant=details]{padding-block:var(--_kjun-extension-list-details-list-padding-y)}
 .kjun-list[data-variant=details]>.kjun-list-row{--_kjun-list-title-line:var(--_kjun-type-body-line);--_kjun-list-padding-y:var(--_kjun-extension-list-details-padding-y);--_kjun-list-minimum-height:var(--_kjun-extension-list-details-minimum-height)}
-.kjun-list[data-variant=details] .kjun-list-main{align-items:baseline}
-.kjun-list[data-variant=details] .kjun-list-title{font-size:var(--_kjun-type-body-size);line-height:var(--_kjun-type-body-line);font-weight:var(--_kjun-type-body-weight);letter-spacing:var(--_kjun-type-body-tracking);color:var(--_kjun-color-text-secondary)}
-.kjun-list[data-variant=details] .kjun-list-body{flex:0 0 auto;max-width:var(--_kjun-extension-list-details-title-max-percent)}
-.kjun-list[data-variant=details] .kjun-list-trailing{max-width:none;font-size:var(--_kjun-type-label-size);line-height:var(--_kjun-type-label-line);font-weight:var(--_kjun-type-label-weight);letter-spacing:var(--_kjun-type-label-tracking);color:var(--_kjun-color-text)}
-.kjun-list[data-variant=details] .kjun-list-main > .kjun-list-trailing{display:block;flex:0 1 auto;min-width:0;min-height:0;margin-inline-start:auto;text-align:start}
+.kjun-list[data-variant=details] > :where(.kjun-list-row) > .kjun-list-main{align-items:baseline}
+.kjun-list[data-variant=details] > :where(.kjun-list-row) > :where(.kjun-list-main) .kjun-list-title{font-size:var(--_kjun-type-body-size);line-height:var(--_kjun-type-body-line);font-weight:var(--_kjun-type-body-weight);letter-spacing:var(--_kjun-type-body-tracking);color:var(--_kjun-color-text-secondary)}
+.kjun-list[data-variant=details] > :where(.kjun-list-row) > :where(.kjun-list-main) .kjun-list-body{flex:0 0 auto;max-width:var(--_kjun-extension-list-details-title-max-percent)}
+.kjun-list[data-variant=details] > :where(.kjun-list-row) > :where(.kjun-list-main) .kjun-list-trailing{max-width:none;font-size:var(--_kjun-type-label-size);line-height:var(--_kjun-type-label-line);font-weight:var(--_kjun-type-label-weight);letter-spacing:var(--_kjun-type-label-tracking);color:var(--_kjun-color-text)}
+.kjun-list[data-variant=details] > :where(.kjun-list-row) > .kjun-list-main > .kjun-list-trailing{display:block;flex:0 1 auto;min-width:0;min-height:0;margin-inline-start:auto;text-align:start}
 /* A value that closes the list (a total) keeps a little more room above it. */
 .kjun-list[data-variant=details]>.kjun-list-row[data-emphasized]:last-child:not(:first-child){padding-top:var(--_kjun-extension-list-details-emphasized-gap)}
 
@@ -255,8 +256,8 @@
 
 /* emphasized: the row a list leads to, such as a total or a balance: the title in the text color one weight up, the
    value in the large number type. Size and weight only, never color, so the app's meaning colors stay its own. */
-.kjun-list-row[data-emphasized] .kjun-list-title{font-weight:var(--_kjun-type-label-strong-weight);color:var(--_kjun-color-text)}
-.kjun-list-row[data-emphasized] .kjun-list-trailing{font-size:var(--_kjun-type-number-lg-size);line-height:var(--_kjun-type-number-lg-line);font-weight:var(--_kjun-type-number-lg-weight);letter-spacing:var(--_kjun-type-number-lg-tracking);color:var(--_kjun-color-text)}
+.kjun-list-row[data-emphasized] > :where(.kjun-list-main) .kjun-list-title{font-weight:var(--_kjun-type-label-strong-weight);color:var(--_kjun-color-text)}
+.kjun-list-row[data-emphasized] > :where(.kjun-list-main) .kjun-list-trailing{font-size:var(--_kjun-type-number-lg-size);line-height:var(--_kjun-type-number-lg-line);font-weight:var(--_kjun-type-number-lg-weight);letter-spacing:var(--_kjun-type-number-lg-tracking);color:var(--_kjun-color-text)}
 
 /* In place of rows: loading content (a row skeleton, which brings its own row inset) or the empty note. */
 .kjun-list-loading{min-width:0}

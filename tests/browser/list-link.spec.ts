@@ -43,6 +43,11 @@ test('native: a pressable row names its element badge and value, and an expandab
   const row = page.getByRole('button', { name: '로그인한 기기' });
   const controls = await row.getAttribute('aria-controls');
   expect(controls).toBeTruthy();
+  const panel = page.locator(`[id="${controls}"]`);
+  await expect(panel).toHaveCount(1);
   await row.click();
-  await expect(page.locator(`[id="${controls}"]`)).toContainText('이 휴대폰');
+  await expect(panel).toContainText('이 휴대폰');
+  await row.click();
+  await expect(panel).toHaveCount(1);
+  await expect(panel).not.toContainText('이 휴대폰');
 });

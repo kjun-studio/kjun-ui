@@ -24,7 +24,8 @@ export const listRowExpandable = ({ expanded, checked, selected, href }: { expan
  * pressable row (not a switch, whose thumb spins) draws a spinner in place of its mark, check and chevron.
  */
 export function listRowEnd({ kind, selected, mode, open, busy = false }: { kind: ListRowKind; selected?: boolean; mode: ListSelectionMode; open: boolean; busy?: boolean }) {
-  if (busy && kind !== "switch" && kind !== "static") return "spinner" as const;
+  if (kind === "switch") return null;
+  if (busy && kind !== "static") return "spinner" as const;
   if ((kind === "radio" || kind === "checkbox") && (open || mode === "multiple")) return "mark" as const;
   return selected ? "check" as const : null;
 }
@@ -53,6 +54,21 @@ export function listRowMetrics({ open, compact, details = false }: { open: boole
     : { paddingY: compact ? list.compactPaddingY : list.padding, paddingX: list.padding, gap: list.gap, minimumHeight: compact ? list.compactMinimumHeight : list.minimumHeight, actionsPadding: list.actionsPadding, title: "label" as ListTypeRole, description: "caption" as ListTypeRole, trailing: "body" as ListTypeRole };
 }
 
+// 행을 여는 화살표와 처리 중 스피너는 같은 자리를 공유한다.
+export function listRowChevron(kind: ListRowKind, expandable: boolean, chevron: boolean, position: "end" | "title") {
+  if (!chevron || expandable || kind === "switch") return undefined;
+  return kind === "link" || kind === "button" ? position : "end";
+}
+
+// 처리 중에는 주소를 빼서 보조 클릭도 막고 링크 역할과 키보드 접근은 유지한다.
+export function listLinkProps(href: string, disabled: boolean, busy: boolean) {
+  return {
+    href: disabled || busy ? undefined : href,
+    role: disabled || busy ? "link" as const : undefined,
+    tabIndex: busy && !disabled ? 0 : undefined,
+  };
+}
+
 export type ListChoiceValue = string | number;
 /** A section's selection: its mode and, when the section owns the value, that value and its change handler. */
 export interface ListSelection {
@@ -64,8 +80,9 @@ export interface ListSelection {
  * A row's choice state. A row with a `value` inside a section that owns its value (value given) reads its selection from
  * the section and changes it when pressed; any other row keeps its own `selected` and press handler.
  */
-export function listRowChoice(selection: ListSelection | undefined, rowValue: ListChoiceValue | undefined, selected: boolean | undefined) {
-  if (!selection || selection.mode === "none" || rowValue === undefined || selection.value === undefined) return { selected, owned: false, press: undefined };
+export function listRowChoice(selection: ListSelection | undefined, rowValue: ListChoiceValue | undefined, selected: boolean | undefined, checked?: boolean) {
+  // 스위치의 value는 순서 변경에만 쓰고 섹션 선택과 연결하지 않는다.
+  if (checked !== undefined || !selection || selection.mode === "none" || rowValue === undefined || selection.value === undefined) return { selected, owned: false, press: undefined };
   const change = selection.onValueChange as ((value: unknown) => void) | undefined;
   if (selection.mode === "multiple") {
     const values = Array.isArray(selection.value) ? selection.value as readonly ListChoiceValue[] : [], on = values.includes(rowValue);

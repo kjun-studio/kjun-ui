@@ -29,11 +29,15 @@ export function generate(input: UsageInput) {
     case 'KjunListRow': {
       // Transactions: a status mixed into the description line, and the balance under each amount.
       if (s.transactions) {
-        const failed = b.node('KjunText', { variant: 'inherit', tone: 'danger' }, b.text('결제 실패')) + '\n' + (b.native ? '<Text> · 3월 12일 09:02</Text>' : b.vue ? ' · 3월 12일 09:02' : "{' · 3월 12일 09:02'}");
+        // Native는 문자열에 행의 금액·잔액 서체를 적용한다. Vue 3는 같은 값을 슬롯으로 받는다.
+        const transaction = (props: Record<string, unknown>, trailing: string, trailingDescription: string, slots: Record<string, string> = {}) =>
+          b.vue ? b.node('KjunListRow', props, '', { ...slots, trailing: b.text(trailing), trailingDescription: b.text(trailingDescription) })
+            : b.node('KjunListRow', { ...props, trailing, trailingDescription }, '', slots);
+        const failed = b.node('KjunText', { variant: 'inherit', tone: 'danger' }, b.text('결제 실패')) + '\n' + (b.vue ? ' · 3월 12일 09:02' : "{' · 3월 12일 09:02'}");
         content = b.node('KjunListSection', { title: '최근 거래' }, [
-          b.node('KjunListRow', { title: '스타벅스 강남점', description: '3월 12일 14:20', icon: 'shopping-cart', leadingSize: 'md' }, '', { trailing: b.text('−5,600원'), trailingDescription: b.text('잔액 3,178,800원') }),
-          b.node('KjunListRow', { title: '쿠팡', icon: 'wallet', leadingSize: 'md' }, '', { description: failed, trailing: b.text('−21,000원'), trailingDescription: b.text('결제되지 않음') }),
-          b.node('KjunListRow', { title: '월급', description: '3월 10일', icon: 'building-bank', leadingSize: 'md' }, '', { trailing: b.text('+3,200,000원'), trailingDescription: b.text('잔액 3,205,400원') }),
+          transaction({ title: '스타벅스 강남점', description: '3월 12일 14:20', icon: 'shopping-cart', leadingSize: 'md' }, '−5,600원', '잔액 3,178,800원'),
+          transaction({ title: '쿠팡', icon: 'wallet', leadingSize: 'md', chevron: true, chevronPosition: 'title', [action]: notify('openPayment', '쿠팡 결제 열기') }, '−21,000원', '결제되지 않음', { description: failed }),
+          transaction({ title: s.long ? '3월 급여 (주식회사 한빛테크 정기 지급)' : '월급', titleLines: 1, description: '3월 10일', icon: 'building-bank', leadingSize: 'md' }, '+3,200,000원', '잔액 3,205,400원'),
         ].join('\n'));
         break;
       }

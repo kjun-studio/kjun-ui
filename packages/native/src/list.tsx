@@ -5,7 +5,7 @@ import { CardBodyInsetContext, CardBrandContext, CardTintContext } from "./card-
 import { typeStyle } from "./typography";
 import { tokens, type CardRadius } from "@kjun-ui/tokens";
 import { Children, Fragment, cloneElement, createContext, isValidElement, useContext, useEffect, useId, useLayoutEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
-import { linkRel, listRowChoice, listRowCurrent, listRowEnd, listRowExpandable, listRowKind, listRowMetrics, listSectionInset, listSectionShape, listSectionSurface, warnListRowProps, warnListTrailingDescription, warnListSectionProps, warnListSelection, type ListChoiceValue, type ListGroupVariant, type ListSectionSurface, type ListSectionVariant, type ListSelection, type ListSelectionMode } from "../../../shared/package-runtime/list-row";
+import { linkRel, listRowChevron, listRowChoice, listRowCurrent, listRowEnd, listRowExpandable, listRowKind, listRowMetrics, listSectionInset, listSectionShape, listSectionSurface, warnListRowProps, warnListTrailingDescription, warnListSectionProps, warnListSelection, type ListChoiceValue, type ListGroupVariant, type ListSectionSurface, type ListSectionVariant, type ListSelection, type ListSelectionMode } from "../../../shared/package-runtime/list-row";
 import { ListShapeContext } from "./list-context";
 import { ReorderContext, ReorderControls, useReorder, type KjunListReorderMove } from "./reorder-controls";
 import { reorderPlace } from "../../../shared/package-runtime/reorder";
@@ -76,6 +76,8 @@ export interface KjunListRowProps {
   emphasized?: boolean;
   /** Ends the row with a decorative chevron that marks it as navigation. */
   chevron?: boolean;
+  /** 이동 행에서 화살표와 처리 중 스피너를 끝 또는 제목 옆에 표시한다. */
+  chevronPosition?: "end" | "title";
   /** The item open now, such as the message shown beside its list or the settings page in view: the row takes the
    * selected fill and reads as selected (aria-current on Native Web, "page" on a link). Not for switch or choice rows. */
   current?: boolean;
@@ -123,9 +125,9 @@ function ChoiceMark({ checkbox, on }: { checkbox: boolean; on: boolean }) {
     {on && <KjunIcon name="check" size={list.markIconSize} color={colors.onBrand} />}
   </View>;
 }
-export function KjunListRow({ title, description: descriptionNode, badge, icon, leadingSize, iconColor, iconBackground, leading, trailing, trailingDescription, trailingPosition = "side", actions, href, target, rel, disabled = false, destructive = false, emphasized = false, chevron = false, current = false, selected: ownSelected, checked, onCheckedChange, busy = false, value, onPress: ownPress, ariaLabel, children, titleLines, descriptionLines, expanded, onExpandedChange, expandedContent }: KjunListRowProps) {
+export function KjunListRow({ title, description: descriptionNode, badge, icon, leadingSize, iconColor, iconBackground, leading, trailing, trailingDescription, trailingPosition = "side", actions, href, target, rel, disabled = false, destructive = false, emphasized = false, chevron = false, chevronPosition = "end", current = false, selected: ownSelected, checked, onCheckedChange, busy = false, value, onPress: ownPress, ariaLabel, children, titleLines, descriptionLines, expanded, onExpandedChange, expandedContent }: KjunListRowProps) {
   const { colors } = useKjunStyles(), { divider, selection, ringRadius, column: sharedColumn = 0, closes = false } = useContext(ListRowContext), { open, details = false, compact, muted = false, inset: sectionInset } = useContext(ListShapeContext);
-  const choice = listRowChoice(selection, value, ownSelected), selected = choice.selected;
+  const choice = listRowChoice(selection, value, ownSelected, checked), selected = choice.selected;
   const id = "kjun-" + useId().replace(/[^\w-]/g, "");
   // In a reorderable section a row its order lists draws move buttons after its own actions.
   const reorder = useContext(ReorderContext), movable = !!reorder && !!reorderPlace(reorder.order, value);
@@ -167,9 +169,15 @@ export function KjunListRow({ title, description: descriptionNode, badge, icon, 
   const leadingHeight = Math.max(geometry.size ? leadingWidth : 0, hasDescription ? band : 0);
   const lift = hasDescription && geometry.size ? Math.max(0, (leadingWidth - band) / 2) : 0;
   const switchHeight = tokens.extensions.switch.heights.md, endIcon = list.endIconSize;
-  const titleBlock = hasContent(badge) ? <View style={{ flexDirection: "row", alignItems: "flex-start", gap: list.badgeGap, minWidth: 0 }}>
+  const arrow = listRowChevron(kind, expandable, chevron, chevronPosition);
+  const indicator = endMark === "spinner" ? <KjunSpinnerGlyph size={endIcon} color={colors.textTertiary} />
+    : arrow && <KjunIcon name="chevron-right" size={endIcon} color={colors.textTertiary} />;
+  const hasBadge = hasContent(badge);
+  const titleBlock = hasBadge || arrow === "title" ? <View style={{ flexDirection: "row", alignItems: "flex-start", gap: list.badgeGap, minWidth: 0 }}>
         <KText {...wordProps} numberOfLines={titleLines} style={{ ...titleType, ...words, flexShrink: 1, ...(destructive ? { color: colors.danger } : {}) }}>{title}</KText>
-        <View style={{ flexShrink: 0, minHeight: titleType.lineHeight, justifyContent: "center" }}>{content(badge)}</View>
+        {hasBadge && <View style={{ flexShrink: 0, minHeight: titleType.lineHeight, justifyContent: "center" }}>{content(badge)}</View>}
+        {arrow === "title" && <View accessible={false} aria-hidden importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
+          style={{ flexShrink: 0, minHeight: titleType.lineHeight, justifyContent: "center" }}>{indicator}</View>}
       </View> : <KText {...wordProps} numberOfLines={titleLines} style={{ ...titleType, ...words, ...(destructive ? { color: colors.danger } : {}) }}>{title}</KText>;
   // A value at the row's end reads one step below the title and keeps the row's end line when it wraps.
   // trailingPosition="title" puts it on the title line, so the description and children keep the full text column.
@@ -197,8 +205,7 @@ export function KjunListRow({ title, description: descriptionNode, badge, icon, 
       {hasContent(children) && <View style={{ marginTop: list.descriptionGap }}>{content(children)}</View>}
     </View>
     {!onTitle && !below && endValue}
-    {endMark === "spinner" ? <View style={end(endIcon)}><KjunSpinnerGlyph size={endIcon} color={colors.textTertiary} /></View>
-      : endMark === "mark" ? <View style={end(list.markSize)}><ChoiceMark checkbox={kind === "checkbox"} on={!!selected} /></View>
+    {endMark === "mark" ? <View style={end(list.markSize)}><ChoiceMark checkbox={kind === "checkbox"} on={!!selected} /></View>
       : endMark === "check" && <View style={hasDescription ? end(endIcon) : undefined}><KjunIcon name="check" size={endIcon} color={colors.brand} /></View>}
     {/* A switch row is one switch control: the drawn switch is decoration and the row carries role and state. */}
     {toggle && <View accessible={false} aria-hidden importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
@@ -206,7 +213,8 @@ export function KjunListRow({ title, description: descriptionNode, badge, icon, 
       style={{ pointerEvents: "none", height: switchHeight, justifyContent: "center", ...end(switchHeight) }}><SwitchMark on={!!checked} busy={busy} /></View>}
     {/* Like Web: an expandable row ends with a chevron that points down and turns over when open. */}
     {expandable && endMark !== "spinner" && <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={[hasDescription ? end(endIcon) : undefined, expanded ? { transform: [{ rotate: "180deg" }] } : null]}><KjunIcon name="chevron-down" size={endIcon} color={colors.textTertiary} /></View>}
-    {chevron && !expandable && endMark !== "spinner" && <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={hasDescription ? end(endIcon) : undefined}><KjunIcon name="chevron-right" size={endIcon} color={colors.textTertiary} /></View>}
+    {arrow !== "title" && indicator && <View accessible={false} aria-hidden importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
+      style={hasDescription || endMark === "spinner" ? end(endIcon) : undefined}>{indicator}</View>}
   </>;
   // Like Web: a details row lines its label and value up on their first line, and a closing emphasized row (a total) keeps
   // a little more room above it.
@@ -255,7 +263,9 @@ export function KjunListRow({ title, description: descriptionNode, badge, icon, 
   // pressed fill stays on the head, and the content is outside the button, so it may hold buttons and links.
   return <View role={role} style={shape}>
     <View style={{ ...head, ...(open ? { borderRadius: list.open.rowRadius } : {}) }}>{row}</View>
-    <Collapse open={!!expanded}><View nativeID={id + "-expanded"} style={{ paddingLeft: inset, paddingRight: paddingX, paddingBottom: paddingY }}>{content(expandedContent)}</View></Collapse>
+    <View nativeID={id + "-expanded"}>
+      <Collapse open={!!expanded}><View style={{ paddingLeft: inset, paddingRight: paddingX, paddingBottom: paddingY }}>{content(expandedContent)}</View></Collapse>
+    </View>
     {rule}
   </View>;
 }

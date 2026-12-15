@@ -81,3 +81,19 @@ test('implementation examples use recommended initial state and delegate common 
     assert.equal((setup[0].code.match(/<KjunFeedbackProvider\b/g) || []).length, usage.feedback ? 1 : 0);
   }
 });
+
+test('목록의 복사용 코드는 알림 토글과 거래 상세 이동을 연결한다', async () => {
+  const group = await usageTools.usageExample({ name: 'KjunListGroup', platform: 'vue3', ...presetConfig('KjunListGroup') });
+  assert.match(group.code, /v-model:checked="state.push"/);
+  assert.doesNotMatch(group.code, /@checked-change/);
+  for (const platform of platforms) {
+    const tx = await usageTools.usageExample({ name: 'KjunListRow', platform, ...presetConfig('KjunListRow', 'transactions') });
+    assert.match(tx.code, platform === 'vue3' ? /chevron-position="title"/ : /chevronPosition=\{"title"\}/);
+    assert.match(tx.code, /openPayment/);
+    assert.match(tx.code, /월급/);
+    const { settings } = presetConfig('KjunListRow', 'transactions');
+    const long = await usageTools.usageExample({ name: 'KjunListRow', platform, settings: { ...settings, long: true }, values: {} });
+    assert.match(long.code, /3월 급여 \(주식회사 한빛테크 정기 지급\)/);
+    assert.match(long.code, platform === 'vue3' ? /:title-lines="1"/ : /titleLines=\{1\}/);
+  }
+});

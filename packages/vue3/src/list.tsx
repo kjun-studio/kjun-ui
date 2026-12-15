@@ -8,7 +8,7 @@ import { useKjunId } from "./input";
 import { hasContent, slotText } from "./runtime/slots";
 import { listLeadingGeometry, type ListLeadingSize } from "../../../shared/package-runtime/list-leading";
 import { warnNestedControls } from "../../../shared/package-runtime/nested-controls";
-import { linkRel, listRowChoice, listRowCurrent, listRowEnd, listRowExpandable, listRowKind, listSectionShape, listSectionSurface, observeListHeadingActions, warnListRowProps, warnListSectionProps, warnListTrailingDescription, warnListSelection, type ListChoiceValue, type ListGroupVariant, type ListSectionSurface, type ListSectionVariant, type ListSelection, type ListSelectionMode } from "../../../shared/package-runtime/list-row";
+import { linkRel, listLinkProps, listRowChevron, listRowChoice, listRowCurrent, listRowEnd, listRowExpandable, listRowKind, listSectionShape, listSectionSurface, observeListHeadingActions, warnListRowProps, warnListSectionProps, warnListTrailingDescription, warnListSelection, type ListChoiceValue, type ListGroupVariant, type ListSectionSurface, type ListSectionVariant, type ListSelection, type ListSelectionMode } from "../../../shared/package-runtime/list-row";
 import { kjunListShapeKey } from "./runtime/list-context";
 import { kjunReorderKey, renderReorderControls, useReorder, type KjunListReorderControls, type KjunListReorderMove } from "./reorder-controls";
 import { reorderPlace } from "../../../shared/package-runtime/reorder";
@@ -58,6 +58,8 @@ const kjunListRowProps = {
   emphasized: { type: Boolean, default: false },
   /** Ends the row with a decorative chevron that marks it as navigation. */
   chevron: { type: Boolean, default: false },
+  /** 이동 행에서 화살표와 처리 중 스피너를 끝 또는 제목 옆에 표시한다. */
+  chevronPosition: { type: String as PropType<"end" | "title">, default: "end" },
   /** The item open now, such as the message shown beside its list or the settings page in view: the row takes the
    * selected fill and its link or button aria-current ("page" on a link). Not for switch or choice rows. */
   current: { type: Boolean, default: false },
@@ -107,7 +109,7 @@ export const KjunListRow = defineComponent({
     const reorder = inject(kjunReorderKey, null), messages = useKjunMessages();
     // Like React: the row's choice comes from the section when the section owns the value.
     const state = computed(() => {
-      const current = selection?.value ?? noSelection, choice = listRowChoice(current, props.value, props.selected);
+      const current = selection?.value ?? noSelection, choice = listRowChoice(current, props.value, props.selected, props.checked);
       // Like React: a row with `expanded` and no other role opens its own content.
       const expandable = listRowExpandable({ expanded: props.expanded, checked: props.checked, selected: choice.selected, href: props.href });
       const press = choice.press, handle = press ? (event: MouseEvent) => { press(); props.onClick?.(event); }
@@ -139,8 +141,7 @@ export const KjunListRow = defineComponent({
       // Like React: choice rows in an open section or a multiple-choice list draw a mark, empty until chosen; other rows
       // draw a check when selected.
       const choiceRow = kind === "radio" || kind === "checkbox", end = listRowEnd({ kind, selected, mode, open, busy: props.busy });
-      const mark = end === "spinner" ? spinnerGlyph({ class: "kjun-list-busy", size: tokens.extensions.list.endIconSize })
-        : end === "mark" ? <span class="kjun-list-mark" data-kind={kind} data-checked={selected ? "" : undefined} aria-hidden="true">{selected && <KjunIcon name="check" size={tokens.extensions.list.markIconSize} />}</span>
+      const mark = end === "mark" ? <span class="kjun-list-mark" data-kind={kind} data-checked={selected ? "" : undefined} aria-hidden="true">{selected && <KjunIcon name="check" size={tokens.extensions.list.markIconSize} />}</span>
         : end === "check" && <KjunIcon name="check" class="kjun-list-check" size={tokens.iconSizes.default} />;
       const leadingStyle = leading && geometry.size ? { "--_kjun-list-leading-width": `${geometry.column}px`, "--_kjun-list-leading-height": `${geometry.width}px`, "--_kjun-list-tile-size": `${geometry.width}px` } : undefined;
       // Like React: a pressable row is named by its title, badge and end value and described by its description and content.
@@ -154,7 +155,13 @@ export const KjunListRow = defineComponent({
       const notes = [hasDescription && id + "-description", subValue && id + "-trailing-description", hasBody && id + "-content"].filter(Boolean).join(" ") || undefined;
       const label = { "aria-label": props.ariaLabel, "aria-labelledby": names, "aria-describedby": notes };
       const titleText = <span id={id + "-title"} class="kjun-list-title" data-clamp={props.titleLines ? "" : undefined} style={props.titleLines ? { WebkitLineClamp: props.titleLines } : undefined}>{title}</span>;
-      const titleBlock = hasBadge ? <span class="kjun-list-title-row">{titleText}<span id={id + "-badge"} class="kjun-list-badge">{badge}</span></span> : titleText;
+      const arrow = listRowChevron(kind, expandable, props.chevron, props.chevronPosition);
+      const indicator = end === "spinner" ? spinnerGlyph({ class: "kjun-list-busy", size: tokens.extensions.list.endIconSize }) : arrow && <KjunIcon name="chevron-right" class="kjun-list-chevron" size={tokens.extensions.list.endIconSize} />;
+      const titleBlock = hasBadge || arrow === "title" ? <span class="kjun-list-title-row">
+        {titleText}
+        {hasBadge && <span id={id + "-badge"} class="kjun-list-badge">{badge}</span>}
+        {arrow === "title" && <span class="kjun-list-title-indicator" aria-hidden="true">{indicator}</span>}
+      </span> : titleText;
       const endValue = hasTrailing && (subValue
         ? <span class="kjun-list-trailing" data-lines="2"><span id={id + "-trailing"} class="kjun-list-trailing-value">{trailing}</span><span id={id + "-trailing-description"} class="kjun-list-trailing-description">{sub}</span></span>
         : <span id={id + "-trailing"} class="kjun-list-trailing">{trailing}</span>), onTitle = hasTrailing && props.trailingPosition === "title", below = hasTrailing && props.trailingPosition === "below";
@@ -164,8 +171,8 @@ export const KjunListRow = defineComponent({
         {!onTitle && !below && endValue}
         {mark}
         {props.checked !== undefined && <span class={"kjun-switch kjun-switch--md" + (props.checked ? " kjun-switch--on" : "")} aria-hidden="true"><span class="kjun-switch-thumb">{props.busy && spinnerGlyph({ class: "kjun-switch-spinner", size: tokens.extensions.switch.spinnerSize })}</span></span>}
-        {expandable ? end !== "spinner" && <KjunIcon name="chevron-down" class="kjun-list-chevron kjun-list-expand-icon" size={tokens.iconSizes.default} />
-          : props.chevron && end !== "spinner" && <KjunIcon name="chevron-right" class="kjun-list-chevron" size={tokens.iconSizes.default} />}
+        {expandable && end !== "spinner" ? <KjunIcon name="chevron-down" class="kjun-list-chevron kjun-list-expand-icon" size={tokens.iconSizes.default} />
+          : arrow !== "title" && indicator}
       </>;
       // Like React: a switch row is one switch control and the drawn switch is decoration; a choice row is a radio (a
       // checkbox in a multiple-choice section).
@@ -175,7 +182,7 @@ export const KjunListRow = defineComponent({
         : choiceRow
           ? <button class="kjun-list-main" type="button" role={kind} aria-checked={!!selected} {...label} aria-busy={props.busy || undefined} disabled={props.disabled} onClick={(event: MouseEvent) => onClick?.(event)}>{contents}</button>
         : props.href
-          ? <a class="kjun-list-main" href={props.disabled ? undefined : props.href} role={props.disabled ? "link" : undefined} target={props.target} rel={linkRel(props.target, props.rel)} {...label} aria-current={now} aria-disabled={props.disabled || undefined} aria-busy={props.busy || undefined}
+          ? <a class="kjun-list-main" {...listLinkProps(props.href, props.disabled, props.busy)} target={props.target} rel={linkRel(props.target, props.rel)} {...label} aria-current={now} aria-disabled={props.disabled || undefined} aria-busy={props.busy || undefined}
               onClick={(event: MouseEvent) => { if (props.disabled) event.preventDefault(); else onClick?.(event); }}>{contents}</a>
         : onClick
           ? <button class="kjun-list-main" type="button" {...label} aria-current={now} aria-expanded={expandable ? !!props.expanded : undefined} aria-controls={expandable ? id + "-expanded" : undefined} aria-busy={props.busy || undefined} disabled={props.disabled} onClick={(event: MouseEvent) => onClick?.(event)}>{contents}</button>

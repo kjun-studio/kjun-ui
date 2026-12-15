@@ -187,6 +187,7 @@ export const kjunPropValues = Object.freeze({
     variant: Object.freeze(["flush","inset","open"] as const),
   }),
   KjunListRow: Object.freeze({
+    chevronPosition: Object.freeze(["end","title"] as const),
     leadingSize: Object.freeze(["xs","sm","md","lg"] as const),
     trailingPosition: Object.freeze(["below","side","title"] as const),
   }),

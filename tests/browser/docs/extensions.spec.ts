@@ -73,6 +73,36 @@ for (const platform of platforms) {
     expect((await notificationBackground().boundingBox())?.width).toBe(56);
     expect(await decoration()).toEqual(expectedDecoration);
   });
+  test(`${platform} 거래 예제는 긴 급여 제목을 한 줄로 줄여 날짜와 잔액을 정렬한다`, async ({ page }) => {
+    await visit(page, platform, "KjunListRow", { transactions: true, long: true });
+    const title = page.getByText("3월 급여 (주식회사 한빛테크 정기 지급)", { exact: true });
+    const row = page.getByRole("listitem").filter({ has: title });
+    const check = async (width: number) => {
+      await page.setViewportSize({ width: width + 48, height: 800 });
+      await expect(title).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const bounds = await row.boundingBox();
+      expect(bounds?.width).toBe(width);
+      expect(await page.getByRole("listitem").evaluateAll(rows => rows.map(item => item.getBoundingClientRect().height))).toEqual([72, 72, 72]);
+      expect((await title.boundingBox())?.height).toBe(20);
+      const date = await row.getByText("3월 10일", { exact: true }).boundingBox();
+      const balance = await row.getByText("잔액 3,205,400원", { exact: true }).boundingBox();
+      expect(Math.abs(date!.y - balance!.y)).toBeLessThan(1);
+    };
+    await check(376);
+    await check(320);
+    await replay(page, platform, "KjunListRow", "usage");
+    await check(376);
+    await check(320);
+  });
+  test(`${platform} 목록 그룹 기본 예제에서 알림 전환`, async ({ page }) => {
+    await visit(page, platform, "KjunListGroup");
+    await replay(page, platform, "KjunListGroup", "usage");
+    const toggle = page.getByRole("switch", { name: "푸시 알림" });
+    await expect(toggle).toBeChecked();
+    await toggle.click();
+    await expect(toggle).not.toBeChecked();
+  });
   test(`${platform} generic rows isolate secondary actions and preserve consumer selection`, async ({ page }) => {
     await visit(page, platform, "KjunListRow");
     await page.getByRole("button", { name: "공유", exact: true }).click();

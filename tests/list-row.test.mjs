@@ -1,7 +1,7 @@
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { linkRel, listRowChoice, listRowCurrent, listRowEnd, listRowKind, listRowMetrics, listSectionInset, listSectionShape, listSectionSurface, warnListRowProps, warnListSectionProps, warnListSelection, warnListTrailingDescription } from '../shared/package-runtime/list-row.ts';
+import { linkRel, listLinkProps, listRowChevron, listRowChoice, listRowCurrent, listRowEnd, listRowKind, listRowMetrics, listSectionInset, listSectionShape, listSectionSurface, warnListRowProps, warnListSectionProps, warnListSelection, warnListTrailingDescription } from '../shared/package-runtime/list-row.ts';
 import { listLeadingGeometry, listRowBleed } from '../shared/package-runtime/list-leading.ts';
 import { nodeText } from '../shared/package-runtime/node-text.ts';
 
@@ -99,7 +99,7 @@ test('a node description and a second end line keep their lines on every platfor
   assert.match(css, /\.kjun-list-trailing\[data-lines\],\.kjun-list-main:has\(\.kjun-list-description\) > \.kjun-list-trailing\[data-lines\]\{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:var\(--_kjun-extension-list-description-gap\)\}/);
   assert.match(css, /\.kjun-list-trailing-value\{[^}]*min-height:var\(--_kjun-list-title-line\)/);
   assert.match(css, /\.kjun-list-trailing-description\{[^}]*color:var\(--_kjun-color-text-tertiary\)/);
-  assert.match(css, /\.kjun-list-row:not\(\[data-emphasized\]\) \.kjun-list-trailing\[data-lines\] > \.kjun-list-trailing-value\{[^}]*font-weight:var\(--_kjun-type-label-weight\);[^}]*color:var\(--_kjun-color-text\)/);
+  assert.match(css, /\.kjun-list-row:not\(\[data-emphasized\]\) > \.kjun-list-main > \.kjun-list-trailing\[data-lines\] > \.kjun-list-trailing-value\{[^}]*font-weight:var\(--_kjun-type-label-weight\);[^}]*color:var\(--_kjun-color-text\)/);
   for (const platform of ['react', 'vue3', 'native']) {
     const source = readFileSync(new URL(`../packages/${platform}/src/list.tsx`, import.meta.url), 'utf8');
     assert.match(source, /trailingDescription/, platform);
@@ -233,7 +233,8 @@ test('a bleeding section reaches past the card body padding, or the rows\' own i
 test('web list paddings follow the section inset, which bleed takes from the card body', () => {
   const css = readFileSync(new URL('../packages/tokens/src/list.css', import.meta.url), 'utf8');
   const inset = 'var(--_kjun-list-inset,var(--_kjun-extension-list-padding))';
-  assert.match(css, /\.kjun-list-section\{--_kjun-list-inset:var\(--_kjun-extension-list-padding\);/);
+  assert.match(css, /\.kjun-list-section\{[^}]*--_kjun-list-inset:var\(--_kjun-extension-list-padding\);/);
+  assert.match(css, /\.kjun-list-section\{[^}]*--_kjun-list-divider-inset:initial;/);
   assert.ok(css.includes('.kjun-list-section[data-bleed]{--_kjun-list-inset:var(--_kjun-card-body-padding,var(--_kjun-extension-list-padding));margin-inline:calc(-1 * var(--_kjun-list-inset));max-width:none;border-radius:0}'));
   for (const rule of ['--_kjun-list-padding-x:' + inset, '.kjun-list-item{padding:var(--_kjun-extension-list-padding) ' + inset, 'padding-inline:' + inset + '}', '.kjun-list-footer{padding:var(--_kjun-extension-list-footer-gap) ' + inset, 'inset-inline:var(--_kjun-list-divider-inset,' + inset + ') 0'])
     assert.ok(css.includes(rule), rule);
@@ -252,4 +253,29 @@ test('React, Vue 3 and Native pass bleed to the shared shape; Native rows read t
   assert.match(native, /const paddingX = sectionInset \?\? m\.paddingX/);
   const card = readFileSync(new URL('../packages/native/src/card.tsx', import.meta.url), 'utf8');
   assert.equal(card.split('<CardBodyInsetContext.Provider value={bodyInset}>').length - 1, 2);
+});
+
+test('스위치의 값은 섹션 선택을 변경하지 않고 화살표와 선택 표시를 그리지 않는다', () => {
+  for (const mode of ['multiple', 'single']) for (const checked of [false, true]) {
+    const selection = { mode, value: mode === 'multiple' ? ['a'] : 'a' };
+    assert.deepEqual(listRowChoice(selection, 'a', undefined, checked), { selected: undefined, press: undefined, owned: false });
+    assert.equal(listRowEnd({ kind: 'switch', selected: true, mode, open: true }), null);
+    assert.equal(listRowChevron('switch', false, true, 'end'), undefined);
+  }
+});
+
+test('이동 행에서만 제목 옆 화살표를 사용한다', () => {
+  for (const kind of ['link', 'button']) {
+    assert.equal(listRowChevron(kind, false, true, 'title'), 'title');
+    assert.equal(listRowChevron(kind, false, true, 'end'), 'end');
+    assert.equal(listRowChevron(kind, false, false, 'title'), undefined);
+  }
+  assert.equal(listRowChevron('button', true, true, 'title'), undefined);
+  assert.equal(listRowChevron('radio', false, true, 'title'), 'end');
+});
+
+test('링크는 처리 중 주소만 빼고 비활성일 때는 Tab 순서에서도 빠진다', () => {
+  assert.deepEqual(listLinkProps('/x', false, false), { href: '/x', role: undefined, tabIndex: undefined });
+  assert.deepEqual(listLinkProps('/x', false, true), { href: undefined, role: 'link', tabIndex: 0 });
+  for (const busy of [true, false]) assert.deepEqual(listLinkProps('/x', true, busy), { href: undefined, role: 'link', tabIndex: undefined });
 });

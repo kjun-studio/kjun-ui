@@ -35,3 +35,61 @@ for (const platform of ['react', 'vue3', 'native']) {
     expect(description.x).toBeCloseTo(row.left, 0);
   });
 }
+
+for (const platform of ['react', 'vue3', 'native']) {
+  test(`${platform} 스위치와 섹션의 선택값을 독립적으로 변경한다`, async ({ page }) => {
+    await openFixture(page, platform, '', 'list-value');
+    const toggle = page.getByRole('switch', { name: '독립 스위치' });
+    await expect(toggle).not.toBeChecked();
+    await toggle.click();
+    await expect(toggle).toBeChecked();
+    await expect(page.getByTestId('changes')).toHaveText('0');
+    await expect(toggle.locator('.kjun-list-check,.kjun-list-mark,.kjun-list-chevron')).toHaveCount(0);
+  });
+
+  test(`${platform} 제목 옆 화살표와 처리 중 표시가 금액을 밀지 않는다`, async ({ page }) => {
+    await openFixture(page, platform, '', 'list-value');
+    const link = page.getByRole('link', { name: /결제.*신규.*12,000원/ });
+    const right = async (text: string) => page.getByText(text, { exact: true }).evaluate(node => node.getBoundingClientRect().right);
+    const edge = await right('30,000원');
+    const check = async () => {
+      for (const amount of ['12,000원', '23,000원', '잔액 18,000원']) expect(Math.abs(await right(amount) - edge)).toBeLessThan(1);
+    };
+    await check();
+    await expect(link).toHaveAttribute('href', '#pay');
+    if (platform !== 'native') {
+      await expect(link.locator('.kjun-list-title-indicator .kjun-list-chevron')).toHaveCount(1);
+      await expect(link).toHaveAccessibleDescription('오늘 잔액 18,000원');
+    }
+    const change = page.getByRole('button', { name: '처리 전환' });
+    await link.focus();
+    await change.evaluate(button => (button as HTMLButtonElement).click());
+    await expect(link).toHaveAttribute('aria-busy', 'true');
+    await expect(link).not.toHaveAttribute('href');
+    if (platform !== 'native') {
+      await expect(link).toBeFocused();
+      await expect(link).toHaveAttribute('tabindex', '0');
+      await expect(link.locator('.kjun-list-title-indicator .kjun-list-busy')).toHaveCount(1);
+    }
+    await check();
+    await link.click({ button: 'middle' });
+    await link.press('Enter');
+    expect(new URL(page.url()).hash).toBe('');
+    await change.click();
+    await expect(link).toHaveAttribute('href', '#pay');
+    await check();
+  });
+
+  test(`${platform} ListItem 안의 기본 목록은 바깥 목록의 글꼴을 따르지 않는다`, async ({ page }) => {
+    await openFixture(page, platform, '', 'list-value');
+    const style = (variant: string) => page.getByText('안쪽 ' + variant, { exact: true }).evaluate(el => {
+      const s = getComputedStyle(el);
+      return [s.fontSize, s.fontWeight, s.color, s.lineHeight];
+    });
+    const base = await style('default');
+    expect(await style('open')).toEqual(base);
+    expect(await style('details')).toEqual(base);
+    const sizes = await page.getByText('3,500원', { exact: true }).evaluateAll(nodes => nodes.map(n => getComputedStyle(n).fontSize));
+    expect(sizes).toEqual([base[0], base[0], base[0]]);
+  });
+}
