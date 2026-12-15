@@ -11,7 +11,7 @@ async function choosePreset(page: Page, name: string) {
 }
 
 for (const platform of ['vue3', 'react', 'native']) {
-  test(platform + ': disclosure and reorder examples use the public components', async ({ page }) => {
+  test(platform + ': disclosure examples use the public component', async ({ page }) => {
     await page.goto('/components/collapse?platform=' + platform);
     const frame = page.frameLocator('#preview .playground iframe');
     const text = frame.getByText('완료한 작업도 표시합니다.');
@@ -44,8 +44,11 @@ for (const platform of ['vue3', 'react', 'native']) {
     await expect(panel.locator('input')).toHaveCount(0);
     await toggle.click();
     await expect(input).toHaveValue('');
+  });
 
+  test(platform + ' Reorder 프리셋은 실제 이동을 반영하고 기본 코드는 유지한다', async ({ page }) => {
     await page.goto('/components/reorder?platform=' + platform);
+    const frame = page.frameLocator('#preview .playground iframe');
     await frame.getByRole('button', { name: '자료 수집 아래로 이동', exact: true }).click();
     await expect(frame.getByRole('button', { name: '초안 작성 위로 이동', exact: true })).toBeDisabled();
     const basic = page.locator('#usage pre').first();
@@ -80,7 +83,7 @@ for (const platform of ['vue3', 'react', 'native']) {
     } else {
       await frame.getByRole('button', { name: '자료 수집 순서 바꾸기', exact: true }).click();
       await frame.getByRole('menuitem', { name: '아래로 이동' }).click();
-      await expect(frame.getByRole('status')).toContainText('2번째');
+      await expect(frame.locator('.kjun-reorder').getByRole('status')).toContainText('자료 수집, 3개 중 2번째로 이동');
     }
   });
 }
