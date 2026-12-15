@@ -1,6 +1,6 @@
 # 문서 예제 유지보수
 
-공개 컴포넌트 104개와 Provider·피드백 예제는 Vue 3, React, Native Web에서 동일한 예제 정의를 사용한다. 패키지 API·스타일은 수정하지 않으며, 실제 기기 검증 여부는 기존 카탈로그를 따른다.
+공개 컴포넌트와 Provider·피드백 예제는 Vue 3, React, Native Web에서 동일한 예제 정의를 사용한다. 패키지 API·스타일은 수정하지 않으며, 실제 기기 검증 여부는 기존 카탈로그를 따른다.
 
 ## 정의와 생성
 
@@ -12,7 +12,7 @@
 
 ## 기본 사용 코드
 
-공개 104개 컴포넌트 상세와 피드백 서비스는 `#usage`의 기본 사용법에 선택한 플랫폼의 기본 프리셋 코드를 펼쳐 표시한다. 미리보기 → 동작과 책임 → 기본 사용법 → 디자인 → API → 접근성 순서이며, 입력·선택·크기·열림 상태·초기화는 코드에 반영하지 않는다. Vue는 template과 script가 있는 SFC, React·Native는 JSX 컴포넌트다. Button 기본 예제는 각 플랫폼에서 30줄 이하다. 표·검색·피드백은 샘플 데이터와 실제 핸들러를 포함하며 길이를 줄이기 위해 동작을 생략하지 않는다.
+공개 컴포넌트 상세와 피드백 서비스는 `#usage`의 기본 사용법에 선택한 플랫폼의 기본 프리셋 코드를 펼쳐 표시한다. 미리보기 → 동작과 책임 → 기본 사용법 → 디자인 → API → 접근성 순서이며, 입력·선택·크기·열림 상태·초기화는 코드에 반영하지 않는다. Vue는 template과 script가 있는 SFC, React·Native는 JSX 컴포넌트다. Button 기본 예제는 각 플랫폼에서 30줄 이하다. 표·검색·피드백은 샘플 데이터와 실제 핸들러를 포함하며 길이를 줄이기 위해 동작을 생략하지 않는다.
 
 - `shared/usage-examples/`의 명시적인 생성기를 입력·선택, 레이어, 데이터 표시, 확장 컴포넌트, 검색, 피드백, 구현 사례로 나누어 필요한 분류만 지연 로드한다. 새 공개 컴포넌트에 생성기가 없으면 검증이 실패한다.
 - 생성기는 기존 조절기 설정·프리셋·샘플 데이터를 재사용한다. 출력에는 데모 렌더러, 이벤트 변환표, 계측 코드나 예제 내부 모듈 import가 없다.
@@ -52,32 +52,10 @@
 
 ## 검증
 
-모든 Node/npm 명령은 `kjun_ui_dev`의 `/workspace`에서 실행한다.
+[실행과 검증](maintenance.md#실행과-검증)의 빌드 순서에 따라 미리보기와 소비 예제를 준비한다. 문서 검사 범위는 가이드 변경에 `guides`, 복사 코드 변경에 `exports`를 사용한다.
 
-```sh
-docker exec -w /workspace kjun_ui_dev npm run typecheck
-docker exec -w /workspace kjun_ui_dev npm run build:previews
-docker exec -w /workspace kjun_ui_dev npm run examples:verify
-docker exec -w /workspace kjun_ui_dev npm test
-docker exec -w /workspace kjun_ui_dev npm run build:thumbnails
-docker exec -w /workspace kjun_ui_dev npm --prefix apps/docs run build
-docker exec -w /workspace kjun_ui_dev npm run test:docs:related -- guides,exports
-```
-
-`examples:verify`는 전체 코드와 짧은 코드의 기본·프리셋·상태 복원·boolean false 조합을 실제 소비 환경에서 컴파일한다. 짧은 코드만 검사하려면 `node scripts/example-consumers.mjs --usage`를 사용한다. 시작하기의 공통 설정과 해당 예제의 추가 설정을 결합하며 Vue는 패키지 빌드와 동일한 compiler·transpiler로 template의 render 함수까지 연결한다. 결과는 `artifacts/export-checks`에만 저장한다. 브라우저 테스트는 이 결과를 읽어 독립 실행하고, UI에서 실제 복사한 코드도 다시 컴파일하여 실행한다. 테스트 전 packed 프리뷰와 소비 예제를 생성해야 한다.
+`examples:verify`는 전체 코드와 짧은 코드의 기본·프리셋·상태 복원·boolean false 조합을 실제 소비 환경에서 컴파일한다. 짧은 코드만 검사하려면 `docker exec kjun_ui_dev npm run workflow -- node scripts/example-consumers.mjs --usage`를 사용한다. 시작하기의 공통 설정과 해당 예제의 추가 설정을 결합하며 Vue는 패키지 빌드와 동일한 compiler·transpiler로 template의 render 함수까지 연결한다. 결과는 `artifacts/export-checks`에만 저장한다. 브라우저 테스트는 이 결과를 읽어 독립 실행하고, UI에서 실제 복사한 코드도 다시 컴파일하여 실행한다.
 
 `tests/usage-examples.test.mjs`는 전체 대상의 생성기, Button 길이, 문자열 escaping, false·0·빈 문자열·배열·null 보존을 검사한다. `tests/browser/docs/getting-started-setup.spec.ts`는 문서에서 복사한 공통 설정과 추가 설정 4개 조합의 독립 실행, 링크·플랫폼·앵커·목차·검색·모바일 배치를 확인한다. `usage-examples.spec.ts`는 전체 기본 코드의 독립 실행·배치 순서·상태 분리·코드 재시도·빠른 플랫폼 전환을 확인한다. `implementation-examples.spec.ts`는 15개 소유 사례와 공개 API 동작을, `usage-layout.spec.ts`는 세 플랫폼의 390·1280·1440px 및 실제 200% 확대를 확인한다. Native 실행 결과는 Native Web 검증이다.
 
-패키지·예제·스타일 변경 후 썸네일을 갱신하고 모달·메뉴·표·하위 구성 이미지를 확인한다. 기본 빌드는 현재 KJUN 패키지·소비 환경·문서를 검증한다. 빌드 절차는 [유지보수 안내](maintenance.md)를 따른다.
-
-### 2026-09-12 검증 결과
-
-- 플랫폼 선택 통합을 포함한 타입 검사와 단위 테스트 22개, 전체 브라우저 테스트 95개 통과.
-- packed 소비 환경에서 복사 예제 348개 컴파일, 세 플랫폼의 모든 기본 예제 실행 확인.
-- React 썸네일 68개 재생성, 대표 레이어·표·하위 구성과 데스크톱·모바일 문서 화면 확인.
-- 플랫폼 통합 후에는 예제 정의를 변경하지 않았으며 썸네일 68개와 검색 색인의 유효성을 다시 확인했다. 320px·390px·900px·1440px에서 상단 선택기와 문서 레이아웃을 검증했다.
-- 패키지·프리뷰·문서의 개별 빌드 통과.
-
-문서 브라우저 테스트(`test:docs`)는 문서 앱을 직접 빌드해 `http://127.0.0.1:4174`에서 제공하므로 실행 중인 개발 서버가 필요하지 않다. Native 검증은 Web 실행에 한정한다.
-
-현재 범위와 검증 결과는 [신규 계약](extensions.md)과 [v0.3.0 검증 기록](verification-v0.3.0.md)을 따릅니다. 문서에 남은 날짜별 수치는 당시 이력입니다.
+패키지·예제·스타일 변경 후 썸네일을 갱신하고 모달·메뉴·표·하위 구성 이미지를 확인한다.

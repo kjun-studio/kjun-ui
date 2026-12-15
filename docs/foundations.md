@@ -26,38 +26,8 @@
 
 ## 검증
 
-모든 Node/npm 명령은 `kjun_ui_dev`에서 실행한다.
-
-```sh
-docker exec kjun_ui_dev npm run build
-docker exec kjun_ui_dev npm test
-docker exec kjun_ui_dev npm run test:docs -- tests/browser/docs/foundations.spec.ts
-```
-
-Foundation 상호작용 검사는 최신 packed 정적 예제를 별도 임시 HTTP 서버에서 읽는다. 문서 경로 검사는 `test:docs`가 문서 앱을 직접 빌드해 `http://127.0.0.1:4174`에서 제공하므로 실행 중인 개발 서버가 필요하지 않다.
+[실행과 검증](maintenance.md#실행과-검증)의 `foundations` 범위에서 화면 배치 문서와 레이어를 검사한다. 상호작용은 독립 소비 환경에서 패키지로 만든 정적 예제를 사용한다. 문서 셸의 배치나 도구가 바뀌면 `docs-layout.spec.ts`와 `docs-layout-controls.spec.ts`도 확인한다.
 
 검사 범위는 320·375px, 767/768·1023/1024·1199/1200px, 1440px, 입력값과 읽기 순서, 720px 읽기 폭, 두 CTA 배치의 높이 재계산, 안전 영역 한 번 적용, 모달 배경 입력 제한·본문 스크롤·Toast 행동·포커스 복귀, 복사 코드 독립 실행, 실제 Chromium 200% 확대다.
 
 Native Web 결과는 iOS·Android 기기 검증이 아니다. 안전 영역과 키보드 상태는 앱이 제공하는 입력을 모의 적용한다. 실제 기기의 키보드 회피·접근성·뒤로 가기는 별도로 검증한다.
-
-### 2026-09-26 화면 배치 문서 검증
-
-- Docker에서 문서 생성·정합성 검사, packed 의존성 검사, 타입 검사와 문서 앱 빌드를 통과했다. 문서 탐색 단위 검사 3개도 통과했다.
-- `docs-layout.spec.ts`, `docs-layout-controls.spec.ts`, `layout-document.spec.ts`의 18개 브라우저 검사를 분할 실행해 모두 통과했다. 320·390·1280·1440px, 실제 Chromium 200% 확대, 세 플랫폼 입력 유지·열 전환·CTA 설정, 기존 앵커·뒤로 가기·플랫폼 보존 링크와 Popover 회귀를 확인했다.
-- 본문 16px/28px, 표 14px/20px, 최대 폭 720px와 왼쪽 정렬, 실제 간격 견본, 동일한 CTA 도식 높이, 다른 문서 표의 기존 표현을 검사했다. 1119/1120px의 넓게 보기 제공 경계도 확인했다.
-- 동시 작업의 빌드가 `dist`를 교체해 HTML과 자산이 어긋나는 것을 피하도록 완성된 빌드를 컨테이너의 별도 임시 디렉터리로 복사해 검증했다. 로컬 4173 서버도 이 완성본으로 재시작하고 HTML·CSS·JavaScript 12개 자산의 정상 응답과 실제 화면·예제 로딩을 확인했다.
-- 동시 빌드 부하로 제한 시간에 도달한 세 플랫폼 연속 확대·Native Popover 검사는 전체 실행 시간을 늘려 재검증했다. 확인 항목은 유지했으며 Native 실제 기기 검증이나 외부 배포는 수행하지 않았다.
-
-### 2026-09-14 검증 결과
-
-| 검사 | 결과 |
-| --- | --- |
-| 전체 `npm run build` | 통과: 타입 검사, 패키지 4개 설치, 복사 예제 636개, 비교 예제 1,166개, 문서 빌드 포함 |
-| `npm test` | 41개 통과 |
-| Foundation 브라우저 검사 | 11개 통과: 세 플랫폼 배치·CTA·Modal/Toast, 실제 200% 확대, 문서 연결 |
-| 기존 문서 회귀 검사 | 25개 통과: 스타일 12개, 플랫폼 선택 11개, 검색·모바일 탐색 2개 |
-| 화면 확인 | 문서 데스크톱·모바일, 두 열 배치, 긴 CTA, Vue Modal/Toast 확인 |
-
-Docker 바인드 마운트에서 간헐적으로 잘린 파일이 읽혀, 동일한 `kjun_ui_dev` 내부의 `/tmp/kjun-foundation-verify.AXkhFw`에 작업 복사본을 만들고 검증했다. Foundation 관련 소스·연결 파일 22개의 SHA-256이 작업 폴더와 일치함을 확인했다. 최종 빌드를 로컬 4173 포트에서 실행한 뒤 두 경로의 HTTP 200과 문서 경로·목차·검색·넓게 보기 검사를 다시 확인했다.
-
-빌드에는 번들 크기와 vinext 정적 경로 분류 안내가 남아 있다. Native 실제 기기는 검증하지 않았다.

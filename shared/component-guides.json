@@ -184,7 +184,7 @@
   "KjunProgress": {
     "slug": "progress",
     "description": "범위를 벗어난 값을 제한하여 완료 비율을 표시합니다.",
-    "interaction": "value와 양수 max를 전달해 진행률을 표시합니다. 진행 상태를 측정하지 않으며 별도 무한 진행 모드는 없습니다.",
+    "interaction": "진행률을 알면 value와 양수 max를 전달합니다. 작업 중이지만 진행률을 모르면 indeterminate를 켜세요. 데이터가 없을 때는 value에 null을 전달합니다. value를 생략하면 0으로 표시합니다.",
     "differences": "Vue는 label·subLabel 슬롯으로도 제목을 바꿀 수 있고 React·Native는 label·subLabel prop을 사용합니다. 세 플랫폼 모두 label만으로 제목을 표시하고 showLabel은 백분율 표시를 더합니다.",
     "states": "0~100%로 제한한 진행 비율을 표시합니다. max는 양수로 제공하고 showLabel로 백분율 문구를 표시합니다."
   },

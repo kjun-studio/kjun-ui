@@ -19615,7 +19615,7 @@
         "화면에 보이지 않는 진행률 이름입니다(예: \"업로드 진행률\"). 화면 낭독기가 label 대신 이 값을 이름으로 읽습니다. 보이는 제목이 필요하면 label을 씁니다.",
         "진행 표시의 보조 라벨입니다.",
         "bar는 막대, circle은 원형입니다. 원형 지름·선 굵기는 progress.circle 토큰(sm 24·md 48·lg 64)이고, label·subLabel은 원 아래 가운데에 둡니다. showLabel 퍼센트는 md 이상에서 원 가운데에만 표시합니다.",
-        "value와 양수 max를 전달해 진행률을 표시합니다. 진행 상태를 측정하지 않으며 별도 무한 진행 모드는 없습니다.",
+        "진행률을 알면 value와 양수 max를 전달합니다. 작업 중이지만 진행률을 모르면 indeterminate를 켜세요. 데이터가 없을 때는 value에 null을 전달합니다. value를 생략하면 0으로 표시합니다.",
         "0~100%로 제한한 진행 비율을 표시합니다. max는 양수로 제공하고 showLabel로 백분율 문구를 표시합니다.",
         "Vue는 label·subLabel 슬롯으로도 제목을 바꿀 수 있고 React·Native는 label·subLabel prop을 사용합니다. 세 플랫폼 모두 label만으로 제목을 표시하고 showLabel은 백분율 표시를 더합니다.",
         "Feedback",

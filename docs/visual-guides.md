@@ -1,6 +1,6 @@
 # 시각 가이드 유지보수
 
-공개 104개와 피드백 서비스의 시각 가이드는 문서 전용 데이터입니다. 패키지 API와 컴포넌트 내부 규격은 변경하지 않습니다. `/usage-guide`의 네 주제 페이지와 각 문서의 `#anatomy`, `#states`는 상단의 문서 플랫폼 선택을 따릅니다.
+공개 컴포넌트와 피드백 서비스의 시각 가이드는 문서 전용 데이터입니다. 패키지 API와 컴포넌트 내부 규격은 변경하지 않습니다. `/usage-guide`의 네 주제 페이지와 각 문서의 `#anatomy`, `#states`는 상단의 문서 플랫폼 선택을 따릅니다.
 
 사용 가이드는 `/usage-guide/forms`(폼·입력), `/usage-guide/data`(조회·목록), `/usage-guide/mobile`(모바일 배치), `/usage-guide/feedback`(피드백·문구)로 나뉩니다. 개요에는 주제와 사례 링크를 표시합니다. `shared/document-navigation.ts`가 기존 23개 섹션의 목적지를 정의하며 실행 예제의 설정·상태를 유지합니다. 코드는 `shared/implementation-examples.ts`의 15개 사례에만 별도 구현 방법으로 제공하고 단순 비교는 컴포넌트 `#usage`로 연결합니다. 예전 `/usage-guide#섹션` 링크도 해당 주제로 연결됩니다.
 
@@ -14,23 +14,13 @@
 
 ## 생성 순서
 
-모든 Node/npm 명령은 `kjun_ui_dev` 안에서 실행합니다. 정상 전체 빌드에는 아래 과정이 포함되어 있습니다.
-
-```sh
-docker exec -w /workspace kjun_ui_dev npm run docs:generate
-docker exec -w /workspace kjun_ui_dev npm run build:previews
-docker exec -w /workspace kjun_ui_dev npm run examples:verify
-docker exec -w /workspace kjun_ui_dev npm run guides:verify
-docker exec -w /workspace kjun_ui_dev npm run build:thumbnails
-docker exec -w /workspace kjun_ui_dev npm run build:guide-figures
-docker exec -w /workspace kjun_ui_dev npm --prefix apps/docs run build
-```
+[실행과 검증](maintenance.md#실행과-검증)의 전체 빌드에는 `guides:verify`와 구조 도해·디자인 비교 이미지 생성이 포함됩니다.
 
 `vinext start`는 `dist/client`에 복사된 정적 미리보기를 제공합니다. 미리보기나 이미지를 다시 생성한 뒤에는 문서 production 빌드와 서버 재시작까지 수행하고, 검증 서버의 번들이 최신 생성 파일과 일치하는지 확인하세요.
 
 선행 패키징·독립 소비 환경 준비는 `pack:local`, `verify:consumers`를 사용합니다. 캡처는 설치된 tarball의 Vue 3·React·Native Web 번들을 임시 정적 서버에서 실행하므로 문서 개발 서버에 의존하지 않습니다. 폰트와 설정 적용 완료, 실제 레이어 열림을 기다린 후 PNG·주석 좌표를 생성합니다. 메뉴·목록·도움말·대화상자 전체가 캡처 경계 안에 있는지도 검사합니다.
 
-`apps/docs/public/previews/guide-figures/manifest.json`은 패키지 기록, 번들·스타일·폰트·도해 정의·캡처 스크립트의 fingerprint, 개별 이미지 해시와 주석 좌표를 보관합니다. 변경 후 이미지를 재생성해야 하며 `guide-figures:check`는 누락·오래된 결과를 실패 처리합니다. 
+`apps/docs/public/previews/guide-figures/manifest.json`은 패키지 기록, 번들·스타일·폰트·도해 정의·캡처 스크립트의 fingerprint, 개별 이미지 해시와 주석 좌표를 보관합니다. 변경 후 이미지를 재생성해야 하며 `guide-figures:check`는 누락·오래된 결과를 실패 처리합니다.
 
 ## 검증
 
@@ -39,10 +29,6 @@ docker exec -w /workspace kjun_ui_dev npm --prefix apps/docs run build
 `tests/visual-guides.test.mjs`는 공개 커버리지, 부모 안의 하위 구성, 플랫폼별 API 차이, 잘못된 API 참조, 생성 결과와 이미지 해시·좌표, 검색 목적지를 검사합니다. `tests/browser/docs/visual-guides.spec.ts`는 비교 코드 전체 실행, 네 선택 비교, 도해 확대·포커스 복귀, 세 배치의 입력·검증·복사 재실행·필터·재시도와 모바일을 검사합니다.
 
 `tests/browser/docs/visual-zoom.spec.ts`는 전체 Chromium의 페이지 확대 설정을 200%로 적용합니다. `devicePixelRatio: 2`와 1440px 창의 `innerWidth: 720`을 확인한 뒤 세 플랫폼의 긴 배치를 검사합니다. CSS 배율이나 DPR만 변경한 화면을 페이지 확대 검증으로 간주하지 않습니다. 이는 Native 기기의 시스템 글자 크기 검증이 아닙니다.
-
-현재 빌드 절차는 [유지보수 안내](maintenance.md)를 따릅니다.
-
-현재 범위와 검증 결과는 [신규 계약](extensions.md)과 [v0.3.0 검증 기록](verification-v0.3.0.md)을 따릅니다. 문서에 남은 날짜별 수치는 당시 이력입니다.
 
 ## 디자인 판단의 전후 비교
 
