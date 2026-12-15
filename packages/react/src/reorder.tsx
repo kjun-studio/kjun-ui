@@ -14,17 +14,19 @@ export function KjunReorder(props: KjunReorderProps) {
     list, selector: "[data-reorder-index]", owner: ".kjun-reorder", confirmButtons: true,
     onOrderChange: props.onOrderChange, onReorder: props.onReorder,
   });
-  return <div className="kjun-reorder" ref={setList}>
-    <KjunStack as="ul" gap={props.gap} aria-label={props.ariaLabel}>
-      {blocks.map(({ key, value, index, name }) => {
-        const moves = <ReorderContext.Provider value={context}><ReorderControls value={value} name={name} /></ReorderContext.Provider>;
-        return <li key={key} className="kjun-reorder-item" data-reordering={context?.grabbed === value || undefined}>
-          <div className="kjun-reorder-body">{props.renderItem({ value, index, moveControls: custom ? moves : null })}</div>
-          {!custom && moves}
-        </li>;
-      })}
-    </KjunStack>
-    {note && <div className="kjun-list-footer" id={note.id}>{note.text}</div>}
-    <span className="kjun-sr-only" role="status">{said}</span>
-  </div>;
+  return <ReorderContext.Provider value={null}>
+    <div className="kjun-reorder" ref={setList}>
+      <KjunStack as="ul" gap={props.gap} aria-label={props.ariaLabel}>
+        {blocks.map(({ key, value, index, name }) => {
+          const moves = <ReorderContext.Provider value={context}><ReorderControls value={value} name={name} /></ReorderContext.Provider>;
+          return <li key={key} className="kjun-reorder-item" data-reordering={context?.grabbed === value || undefined}>
+            <div className="kjun-reorder-body">{props.renderItem({ value, index, moveControls: custom ? moves : null })}</div>
+            {!custom && moves}
+          </li>;
+        })}
+      </KjunStack>
+      {note && <div className="kjun-list-footer" id={note.id}>{note.text}</div>}
+      <span className="kjun-sr-only" role="status">{said}</span>
+    </div>
+  </ReorderContext.Provider>;
 }

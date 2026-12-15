@@ -1,4 +1,14 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { openExampleSettings } from './example-settings';
+
+async function choosePreset(page: Page, name: string) {
+  await openExampleSettings(page);
+  const preset = page.locator('.playground').getByRole('button', { name: '프리셋', exact: true });
+  await preset.click();
+  await page.getByRole('option', { name, exact: true }).click();
+  await expect(preset).toBeFocused();
+  await expect(page.locator('.playground')).toHaveAttribute('data-ready', 'true');
+}
 
 for (const platform of ['vue3', 'react', 'native']) {
   test(platform + ': disclosure and reorder examples use the public components', async ({ page }) => {
@@ -9,9 +19,32 @@ for (const platform of ['vue3', 'react', 'native']) {
     await frame.getByRole('button', { name: '상세 조건', exact: true }).click();
     await expect(text).toHaveCount(0);
     await expect(page.locator('#usage pre').first()).toContainText('KjunCollapse');
+    await choosePreset(page, '입력 상태 유지');
+    const input = frame.getByRole('textbox');
+    await input.fill('보관할 검색어');
+    const toggle = frame.getByRole('button', { name: '상세 조건', exact: true });
+    await toggle.click();
+    await expect(input).toHaveCount(0);
+    await toggle.click();
+    await expect(input).toHaveValue('보관할 검색어');
+
     await page.goto('/components/reorder?platform=' + platform);
     await frame.getByRole('button', { name: '자료 수집 아래로 이동', exact: true }).click();
     await expect(frame.getByRole('button', { name: '초안 작성 위로 이동', exact: true })).toBeDisabled();
     await expect(page.locator('#usage pre').first()).toContainText(platform === 'vue3' ? 'v-model:order' : 'onOrderChange');
+    await choosePreset(page, '중첩 편집');
+    const fields = frame.getByRole('textbox');
+    await expect(fields).toHaveCount(2);
+    await fields.first().fill('검색 결과');
+    if (platform === 'native') {
+      await frame.getByRole('button', { name: '자료 찾기 아래로 이동', exact: true }).click();
+    } else {
+      const grip = frame.getByRole('button', { name: '자료 찾기 순서 바꾸기', exact: true });
+      await grip.press('Enter');
+      await grip.press('ArrowDown');
+      await grip.press('Enter');
+    }
+    await expect(fields.nth(1)).toHaveValue('검색 결과');
+    await expect(fields.first()).toHaveValue('출처 확인');
   });
 }

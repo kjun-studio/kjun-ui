@@ -39,7 +39,7 @@ export const KjunReorder = defineComponent({
     const note = () => disabled.value && props.disabledText ? id : undefined;
     const { context, said } = useReorder({
       reorderable: () => true, order: () => props.order, disabled: () => disabled.value, controls: () => props.controls,
-      noteId: note, list: () => list.value, selector: "[data-reorder-index]", owner: ".kjun-reorder", confirmButtons: true,
+      noteId: note, list: () => list.value, selector: "[data-reorder-index]", owner: ".kjun-reorder", confirmButtons: true, isolateContent: true,
       onOrderChange: order => emit("update:order", order), onReorder: move => emit("reorder", move),
     });
     return () => {

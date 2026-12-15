@@ -13,19 +13,21 @@ export function KjunReorder(props: KjunReorderProps) {
     order: props.order, reorderable: true, disabled, note, confirmButtons: true,
     onOrderChange: props.onOrderChange, onReorder: props.onReorder,
   });
-  return <View>
-    <KjunStack role="list" accessibilityLabel={props.ariaLabel} gap={props.gap}>
-      {blocks.map(({ key, value, index, name }) => {
-        const moves = <ReorderContext.Provider value={context}><ReorderControls value={value} name={name} /></ReorderContext.Provider>;
-        return <View key={key} role="listitem" style={{ flexDirection: "row", alignItems: "flex-start", gap: tokens.space.inline.sm }}>
-          <View style={{ flex: 1, minWidth: 0 }}>{props.renderItem({ value, index, moveControls: custom ? moves : null })}</View>
-          {!custom && moves}
-        </View>;
-      })}
-    </KjunStack>
-    {note && <View nativeID={note.id} style={{ paddingTop: tokens.extensions.list.footerGap }}>
-      <KjunText variant="caption" tone="tertiary">{note.text}</KjunText>
-    </View>}
-    {status}
-  </View>;
+  return <ReorderContext.Provider value={null}>
+    <View>
+      <KjunStack role="list" accessibilityLabel={props.ariaLabel} gap={props.gap}>
+        {blocks.map(({ key, value, index, name }) => {
+          const moves = <ReorderContext.Provider value={context}><ReorderControls value={value} name={name} /></ReorderContext.Provider>;
+          return <View key={key} role="listitem" style={{ flexDirection: "row", alignItems: "flex-start", gap: tokens.space.inline.sm }}>
+            <View style={{ flex: 1, minWidth: 0 }}>{props.renderItem({ value, index, moveControls: custom ? moves : null })}</View>
+            {!custom && moves}
+          </View>;
+        })}
+      </KjunStack>
+      {note && <View nativeID={note.id} style={{ paddingTop: tokens.extensions.list.footerGap }}>
+        <KjunText variant="caption" tone="tertiary">{note.text}</KjunText>
+      </View>}
+      {status}
+    </View>
+  </ReorderContext.Provider>;
 }

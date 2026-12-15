@@ -1,6 +1,6 @@
 import { tokens } from "@kjun-ui/tokens";
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, View } from 'react-native';
+import { Animated, Platform, View } from 'react-native';
 import { useReducedMotion } from './internal';
 import { motionOut } from './motion';
 
@@ -18,6 +18,12 @@ export function Collapse({ open, id, keepMounted = false, onSettled, children }:
   const [settled, setSettled] = useState(open);
   const version = useRef(0), first = useRef(open), opened = useRef(open);
   if (open) opened.current = true;
+  const present = open || retained || (keepMounted && opened.current);
+  const root = useRef<View>(null);
+  // React Native Web filters inert from View props. Prevent keyboard focus during exit and while retained.
+  useLayoutEffect(() => {
+    if (Platform.OS === "web" && root.current) (root.current as unknown as HTMLElement).inert = !open;
+  }, [open, present]);
   useLayoutEffect(() => {
     const revision = ++version.current;
     if (open) setRetained(true);
@@ -30,9 +36,9 @@ export function Collapse({ open, id, keepMounted = false, onSettled, children }:
     first.current = false;
     return () => { version.current++; value.stopAnimation(); };
   }, [open, height, reduced, value]);
-  return open || retained || (keepMounted && opened.current) ? <Animated.View nativeID={id}
+  return present ? <Animated.View ref={root} nativeID={id}
     accessibilityElementsHidden={!open} importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
-    {...(!open ? { inert: true, 'aria-hidden': true } : {})}
+    aria-hidden={!open || undefined}
     style={{ pointerEvents: open ? 'auto' : 'none', height: settled && open ? undefined : value, overflow: 'hidden' }}>
     <View onLayout={event => setHeight(event.nativeEvent.layout.height)}>{children}</View>
   </Animated.View> : id ? <View nativeID={id} style={{ display: "none" }} /> : null;

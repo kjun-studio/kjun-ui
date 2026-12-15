@@ -55,6 +55,8 @@ export function useReorder(options: {
   selector?: string;
   /** The root selector that owns those controls, so a table nested in a row keeps its own. */
   owner?: string;
+  /** Standalone blocks render their own controls. List rows in their content belong to a different scope. */
+  isolateContent?: boolean;
   confirmButtons?: boolean;
   onOrderChange: (order: ListChoiceValue[]) => void; onReorder: (move: KjunListReorderMove) => void;
 }) {
@@ -77,6 +79,6 @@ export function useReorder(options: {
   onBeforeUnmount(() => session.dispose());
   const context = computed<ReorderScope | null>(() => options.reorderable()
     ? { order: options.order(), shown: options.shown?.(), disabled: options.disabled(), controls: options.controls(), grabbed: grabbed.value, noteId: options.noteId(), session } : null);
-  provide(kjunReorderKey, context);
+  provide(kjunReorderKey, options.isolateContent ? { value: null } : context);
   return { said, context };
 }
