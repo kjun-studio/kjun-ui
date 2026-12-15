@@ -175,10 +175,9 @@ export function renderExtensionExample(name: string, tools: ExampleTools): any {
     }
     case "KjunPressable":
       // The shape is the app's: a rounded, padded area that is neither a button nor a card.
-      return h("Stack", {}, [h("Box", { width: 280 }, h(name, { ariaLabel: "추억 지도에서 보기", disabled, pressEffect: settings.pressEffect, focusRingInset: settings.focusRingInset,
+      return h("Box", { width: 280 }, h(name, { ariaLabel: "추억 지도에서 보기", disabled, pressEffect: settings.pressEffect, focusRingInset: settings.focusRingInset,
         style: platform === "vue3" ? { borderRadius: "16px", overflow: "hidden" } : { borderRadius: 16, overflow: "hidden" }, ...action(() => set("message", "지도 열기")), onLongPress: () => set("message", "지도 미리보기") },
-        h("KjunCard", { title: "교토 3박 4일", subtitle: "사진 128장 · 7월 14일–17일", surface: "muted" }))),
-      h("Text", {}, get("message", "누르기 전"))]);
+        h("KjunCard", { title: "교토 3박 4일", subtitle: "사진 128장 · 7월 14일–17일", surface: "muted" })));
     case "KjunBottomActionBar":
       return h("KjunProvider", { safeArea: { bottom: settings.safeAreaBottom } }, h(name, { variant: settings.variant, description: settings.long ? "변경한 설정은 저장한 뒤 모든 기기에 적용됩니다. 저장이 완료될 때까지 화면을 유지해 주세요." : "저장하면 모든 기기에 적용됩니다.", keyboardVisible: settings.keyboardVisible, hideOnKeyboard: settings.hideOnKeyboard }, h("KjunFormActions", { confirmText: "변경 사항 저장", onConfirm: () => set("message", "저장 요청"), onCancel: () => set("message", "취소 요청") })));
     case "KjunCarousel": {
