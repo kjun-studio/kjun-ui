@@ -46,14 +46,14 @@ export const KjunReorder = defineComponent({
       const custom = props.controlsPlacement === "custom", scope = context.value!;
       return <div ref={list} class="kjun-reorder">
         <KjunStack as="ul" gap={props.gap} aria-label={props.ariaLabel}>
-          {() => reorderBlocks(props.order, props.itemLabel).map(({ key, value, index, name }) => {
+          {{ default: () => reorderBlocks(props.order, props.itemLabel).map(({ key, value, index, name }) => {
             const place = reorderPlace(props.order, value);
             const moves = place && renderReorderControls(scope, place, value, name, messages.value);
             return <li key={key} class="kjun-reorder-item" data-reordering={scope.grabbed === value || undefined}>
               <div class="kjun-reorder-body">{slots.item({ value, index, moveControls: custom ? moves : null })}</div>
               {!custom && moves}
             </li>;
-          })}
+          }) }}
         </KjunStack>
         {note() && <div class="kjun-list-footer" id={id}>{props.disabledText}</div>}
         <span class="kjun-sr-only" role="status">{said.value}</span>

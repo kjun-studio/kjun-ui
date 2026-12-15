@@ -16,7 +16,7 @@ const App = defineComponent(() => {
     <output data-testid="log">{log.value}</output>
     <K.KjunCollapse id="body" open={open.value} keepMounted={keep.value}
       onAfter-open={() => log.value += '+'} onAfter-close={() => log.value += '-'}>
-      {() => <div style={{ height: more.value ? '160px' : '64px' }}><input aria-label="inside" /></div>}
+      {{ default: () => <div style={{ height: more.value ? '160px' : '64px' }}><input aria-label="inside" /></div> }}
     </K.KjunCollapse>
     <button onClick={() => locked.value = !locked.value}>Lock</button>
     <div data-testid="main">
