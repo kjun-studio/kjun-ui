@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import type { KjunMessages } from "./messages";
+import type { TableGroupAction } from "./table-model";
 import { getValue, tableGroupText } from "./table-model";
 import type { TableColumn, TableCardSection, TableProps, TableSort, useTableModel } from "./table";
 import { formatSummary, summarizeColumn, type TableRowGroup } from "./table-groups";
-import { tableSpans } from "./table-columns";
+import { tableGroupOwners, tableSpans } from "./table-columns";
 
 export function tablePresentation<Row extends object>(props: TableProps<Row, unknown>, mobile: boolean) {
   const { columns, responsive = null, mobileColumns = [], cardTitle, cardSubtitle, cardSections = [], cardLayout = "stacked", cardHighlight } = props;
@@ -27,8 +29,9 @@ export function tablePresentation<Row extends object>(props: TableProps<Row, unk
   const bodyColumns = columns.filter(column => column.key !== titleKey && column !== subtitle && column !== highlight
     && column.key !== "actions" && !column.badge && !column.hideInCard && !column.inlineInCard);
   // Without authored sections, column groups become the card's sections, so a card reads like the grouped header.
+  const owners = tableGroupOwners(props.columnGroups ?? []);
   const authored: TableCardSection[] = cardSections.length ? cardSections
-    : (props.columnGroups ?? []).map((group, index) => ({ key: "group:" + index, label: group.label, columns: group.columns }));
+    : (props.columnGroups ?? []).map((group, index) => ({ key: "group:" + index, label: group.label, columns: group.columns.filter(key => owners.get(key) === index) }));
   const used = new Set(authored.flatMap(section => section.columns));
   const sections: TableCardSection[] = authored.length
     ? [...authored, { key: "remaining", columns: bodyColumns.filter(column => !used.has(column.key)).map(column => column.key) }]
@@ -40,18 +43,25 @@ export function tablePresentation<Row extends object>(props: TableProps<Row, unk
     if (!spans) rowSpans.set(row, spans = tableSpans(visible, column => props.cellSpan!(row, column)));
     return spans;
   };
+  const covered = (row: Row, column: TableColumn<Row>) => !!props.cellSpan && !tiles && spansFor(row)[visible.indexOf(column)] === 0;
   const listValue = columns.find(column => column.key !== titleKey && !column.badge && column.key !== "actions" && (column.align === "right" || column.type === "number"));
   const listMeta = listSubtitle ?? columns.find(column => column.key !== titleKey && !column.badge && column.key !== "actions" && column !== listValue && !column.hideInCard);
   return {
     card, list, listValue, listMeta, visible, title, subtitle, badges, actions, inline, sections, highlight,
     // Tiles show the title, subtitle, badges and highlight only; they neither expand nor carry row actions.
     cardLayout, tiles,
-    /** The actions column in the card's footer row (an inline one sits in the header instead). */
-    footerActions: !tiles && actions && !actions.inlineInCard ? actions : undefined,
-    /** One footer row holds the expand toggle and the row actions. */
-    cardFooter: !tiles && (!!props.expandable || !!(actions && !actions.inlineInCard)),
-    /** A reorderable card's move buttons end the title line unless a footer row already exists; then they join it. */
-    headerMover: !tiles && !!props.reorderable && !props.expandable && !(actions && !actions.inlineInCard),
+    // The grid's span also hides covered fields that would otherwise appear outside the card body.
+    cardParts(row: Row) {
+      const shown = (column: TableColumn<Row> | undefined) => column && !covered(row, column) ? column : undefined;
+      const footerActions = !tiles && !actions?.inlineInCard ? shown(actions) : undefined;
+      const cardFooter = !tiles && (!!props.expandable || !!footerActions);
+      return {
+        title: shown(title), subtitle: shown(subtitle), highlight: shown(highlight),
+        badges: props.cellSpan ? badges.filter(column => !covered(row, column)) : badges,
+        inline: props.cellSpan ? inline.filter(column => !covered(row, column)) : inline,
+        footerActions, cardFooter, headerMover: !tiles && !!props.reorderable && !cardFooter,
+      };
+    },
     /** A section's field arrangement: rows cards put every field on a label-value line. */
     cardBody(section: TableCardSection) { return cardLayout === "rows" ? "rows" : section.layout || "grid"; },
     /**
@@ -135,6 +145,15 @@ export function tableGroupName<Row extends object>(label: unknown, group: TableR
   return typeof label === "string" || typeof label === "number" ? String(label) : tableGroupText(group.value);
 }
 
+/** Counts include locked selections. The action affects only eligible rows in this group. */
+export function tableGroupControls<Row extends object>(m: KjunMessages, label: unknown, group: TableRowGroup<Row>,
+  action?: (rows: Row[]) => TableGroupAction) {
+  const name = tableGroupName(label, group), choice = action?.(group.rows);
+  const count = choice?.count ? m.groupSelectionCount(group.rows.length, choice.count) : m.groupCount(group.rows.length);
+  const text = choice?.all ? m.deselectAll : m.groupSelectAll;
+  return { name, count, button: choice && { text, ariaLabel: m.groupActionLabel(name, text), disabled: choice.disabled, toggle: choice.toggle } };
+}
+
 export interface TableGroupingProps<Row extends object> {
   groups: TableRowGroup<Row>[] | null;
   collapsed: string[];
@@ -153,7 +172,7 @@ export interface TableRowsProps<Row extends object> {
   skeletonRows: number;
   /** A loadingDelay is still running: the skeleton keeps its space but stays out of sight. */
   skeletonHidden?: boolean;
-  state: Pick<ReturnType<typeof useTableModel<Row>>, "rows" | "rowIndex" | "key" | "expanded" | "selectedRow" | "selectableRow">;
+  state: Pick<ReturnType<typeof useTableModel<Row>>, "rows" | "rowIndex" | "key" | "expanded" | "selectedRow" | "selectableRow" | "groupAction">;
   onRowClick: TableProps<Row>["onRowClick"];
   selectable: boolean;
   expandable: boolean;
@@ -210,6 +229,8 @@ export interface TableToolbarProps<Row extends object> {
   /** Every visible row is selected: the bar drops its select-all action. */
   allSelected: boolean;
   toggleAll: () => void;
+  canClear: boolean;
+  selectionSearch?: TableProps<Row>["selectionSearch"];
   clearSelection: () => void;
   renderSelectionToolbar: TableProps<Row>["renderSelectionToolbar"];
   searchable: boolean;

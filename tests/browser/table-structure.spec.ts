@@ -81,7 +81,7 @@ for (const platform of ['react', 'vue3', 'native']) {
       await openFixture(page, platform, '', 'table-structure');
       const cards = table(page, 'grouped');
       // Cards draw no section names: the group names the fields' section for screen readers.
-      if (web) await expect(cards.getByRole('group', { name: '실적' })).toHaveCount(3);
+      await expect(cards.getByRole('group', { name: '실적' })).toHaveCount(3);
       // Rows a and c show both fields of the group; row b shows only the spanning one.
       await expect(cards.getByText('영업이익', { exact: true })).toHaveCount(2);
       await expect(cards.getByText('실적 발표 전', { exact: true })).toBeVisible();

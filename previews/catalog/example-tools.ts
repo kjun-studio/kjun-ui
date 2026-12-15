@@ -145,13 +145,17 @@ export const tableExample = (settings: Record<string, any>) => {
       { key: 'updated', label: '수정일', sortable: true, width: 140 },
     ];
   } else if (design === '프로젝트') {
-    data = tableProjectRows;
+    const groupSelection = settings.selectable && settings.grouped && settings.groupSelection;
+    data = groupSelection
+      ? [...tableProjectRows, { id: 'p4', name: '모바일 주문', owner: '최지우', status: '진행 중', progress: 60, budget: 2400000, due: '2026-10-21', summary: '주문 내역 화면을 검토하고 있습니다.' }]
+      : tableProjectRows;
     tableColumns = [
-      { key: 'name', label: '프로젝트', sortable: true, width: 180 },
+      // Allow the four-project total to fit on one line without changing the width of the example.
+      { key: 'name', label: '프로젝트', sortable: true, width: groupSelection ? 164 : 180 },
       { key: 'status', label: '상태', badge: true, width: 112 },
       { key: 'owner', label: '담당자', width: 80 },
       { key: 'progress', label: '진행률', sortable: true, width: 140 },
-      { key: 'budget', label: '예산', sortable: true, align: 'right', width: 120 },
+      { key: 'budget', label: '예산', sortable: true, align: 'right', width: groupSelection ? 136 : 120 },
       { key: 'actions', label: '작업', width: 80 },
     ];
   } else if (design === '수치 비교') {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareTableValues, filterTableRows, reconcileSelection, selectRowRange, sortTableRows, tableColumnAlign, tableEmptyText, tableRowIndex, tableSelection, toggleAllRows, toggleSelectedRow } from '../shared/package-runtime/table-model.ts';
+import { compareTableValues, filterTableRows, lockedTableRows, tableGroupAction, reconcileSelection, selectRowRange, sortTableRows, tableColumnAlign, tableEmptyText, tableRowIndex, tableSelection, toggleAllRows, toggleSelectedRow } from '../shared/package-runtime/table-model.ts';
 
 const sorted = (data, key, order = 'asc', extra = {}) => sortTableRows(data, { key, order }, extra).map(r => r[key]);
 
@@ -99,4 +99,35 @@ test('a search that leaves no rows says so instead of the empty-data text', () =
   assert.equal(tableEmptyText('', '데이터가 없습니다', undefined, say), '데이터가 없습니다');
   assert.equal(tableEmptyText(' zz ', '데이터가 없습니다', undefined, say), '‘zz’ 없음');
   assert.equal(tableEmptyText('zz', '데이터가 없습니다', '찾는 종목이 없어요', say), '찾는 종목이 없어요');
+});
+
+test('clearing preserves locked rows, including an updated lock and a row on a different page', () => {
+  const selected = [{ id: 1 }, { id: 2, locked: true }, { id: 3, locked: true }];
+  const data = [{ id: 1, locked: true }, { id: 2 }];
+  assert.deepEqual(lockedTableRows(selected, data, 'id', row => !row.locked), [selected[0], selected[2]]);
+  assert.deepEqual(lockedTableRows(selected, data, 'id'), []);
+});
+
+test('a group action toggles eligible matches only and emits once, even with hidden selections', () => {
+  const [a, b, c, hidden, locked] = [1,2,3,4,5].map(id => ({ meta: { id } }));
+  const key = 'meta.id', rule = row => row !== locked;
+  const updates = [];
+  const action = (selected, group) => {
+    const { isSelected, isSelectable } = tableSelection([a,b,c,locked], selected, key, rule);
+    return tableGroupAction(selected, key, isSelected, isSelectable, rows => updates.push(rows))(group);
+  };
+  const initial = [hidden, c, a, locked], group = [a, b, locked];
+  const partial = action(initial, group);
+  assert.equal(partial.all, false);
+  assert.equal(partial.count, 2);
+  partial.toggle();
+  assert.deepEqual(updates, [[...initial, b]]);
+  const all = action(updates[0], group);
+  assert.equal(all.all, true);
+  all.toggle();
+  assert.deepEqual(updates[1], [hidden, c, locked]);
+  const blocked = action(initial, [locked]);
+  assert.equal(blocked.disabled, true);
+  blocked.toggle();
+  assert.equal(updates.length, 2);
 });

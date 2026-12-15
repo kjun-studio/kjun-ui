@@ -4,7 +4,7 @@ import { tokens } from "@kjun-ui/tokens";
 import { typeStyle } from "./typography";
 import { Fragment, useId, useState, type ReactNode } from "react";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { tableGroupName, type TableGridProps } from "../../../shared/package-runtime/table-presentation";
+import { tableGroupControls, type TableGridProps } from "../../../shared/package-runtime/table-presentation";
 import { KjunButton, KjunIcon, disclosureButton } from "./button";
 import { KjunSkeleton } from "./display";
 import { ScrollView, View, type ColorValue, type TextStyle, type ViewStyle } from "react-native";
@@ -217,15 +217,20 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
   const body = () => [
     ...(groups ? groups.flatMap((group) => {
       const open = !collapsed.includes(group.key), label = groupLabel(group);
+      const { name, count, button } = tableGroupControls(m, label, group, state.groupAction);
       return [
         <View key={"group:" + group.key} role="heading" style={{ flexDirection: "row", alignItems: "center", gap: geometry.groupGap, width: totalWidth,
           paddingVertical: geometry.groupPadding.y, ...sides(geometry.groupPadding.x, true, true), backgroundColor: colors.secondary }}>
           {/* Like Web: with sticky columns the group's name and toggle stay at the start too. */}
-          <View style={{ flexDirection: "row", alignItems: "center", gap: geometry.groupGap, ...(sticky.keys.size ? { transform: [{ translateX: shift }] } : null) }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: geometry.groupGap,
+            ...(button ? { flex: 1, flexWrap: "wrap" } : null),
+            ...(sticky.keys.size ? { transform: [{ translateX: shift }],
+              marginRight: button && scroll.viewport ? totalWidth - scroll.viewport : 0 } : null) }}>
             <KjunButton variant="ghost" size="xs" prefixIcon={open ? "chevron-down" : "chevron-right"}
-              ariaLabel={m.toggleGroup(tableGroupName(label, group), open)} accessibilityState={{ expanded: open }} {...disclosureButton} onPress={() => toggleGroup(group.key)} />
+              ariaLabel={m.toggleGroup(name, open)} accessibilityState={{ expanded: open }} {...disclosureButton} onPress={() => toggleGroup(group.key)} />
             {content(label, { ...typeStyle("control"), color: colors.text })}
-            <KText style={{ ...typeStyle("body"), color: colors.textTertiary }}>{m.groupCount(group.rows.length)}</KText>
+            <KText style={{ ...typeStyle("body"), color: colors.textTertiary }}>{count}</KText>
+            {button && <View style={{ marginLeft: "auto" }}><KjunButton size="xs" variant="ghost" ariaLabel={button.ariaLabel} disabled={button.disabled} onPress={button.toggle}>{button.text}</KjunButton></View>}
           </View>
         </View>,
         ...(open ? group.rows.map((row) => bodyRow(row, state.rowIndex(row))) : []),

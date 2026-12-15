@@ -12,7 +12,7 @@ import { provideFallbackIcons } from "./runtime/icons";
 import { css } from "./runtime/style";
 import { tableHeaderRows, tableSpans, tableStickyColumns, type TableColumnGroup } from "../../../shared/package-runtime/table-columns";
 import { tableColumnAlign } from "../../../shared/package-runtime/table-model";
-import { tableGroupName } from "../../../shared/package-runtime/table-presentation";
+import { tableGroupControls } from "../../../shared/package-runtime/table-presentation";
 
 type Row = object;
 /** A native checkbox (role, indeterminate, row click isolation) drawn like KjunCheckbox sm. */
@@ -27,7 +27,12 @@ export const TableCheck = defineComponent({
       const size = tokens.extensions.checkbox.iconSizes.sm;
       return (
         <span class="kjun-table-check">
-          <input {...attrs} type="checkbox" checked={props.checked} indeterminate={props.indeterminate} disabled={props.disabled} onChange={() => emit("change")} />
+          <input {...attrs} type="checkbox" checked={props.checked} indeterminate={props.indeterminate} disabled={props.disabled} onChange={(event: Event) => {
+            const box = event.currentTarget as HTMLInputElement;
+            box.checked = props.checked;
+            box.indeterminate = props.indeterminate;
+            emit("change");
+          }} />
           <KjunIcon name="check" size={size} class="kjun-table-check-mark" />
           <KjunIcon name="minus" size={size} class="kjun-table-check-dash" />
         </span>
@@ -60,9 +65,9 @@ export interface TableLayout {
   actions?: TableColumn<any>;
   inline: TableColumn<any>[];
   sections: TableCardSection[];
-  footerActions?: TableColumn<any>;
-  cardFooter: boolean;
-  headerMover: boolean;
+  cardParts: (row: object) => Pick<TableLayout, "title" | "subtitle" | "highlight" | "badges" | "inline"> & {
+    footerActions?: TableColumn<any>; cardFooter: boolean; headerMover: boolean;
+  };
   cardBody: (section: TableCardSection) => string;
   cardFields: (row: object, section: TableCardSection) => { column: TableColumn<any>; label: string; full: boolean }[];
 }
@@ -79,6 +84,7 @@ export interface TableRenderState {
   /** Rows on screen that can be selected; none leaves the header checkbox off. */
   selectableCount: number;
   some: boolean;
+  groupAction?: (rows: Row[]) => import("../../../shared/package-runtime/table-model").TableGroupAction;
   toggleAll: () => void;
   sort: { key: string; order: "asc" | "desc" };
   sortColumn: (column: TableColumn<any>) => void;
@@ -168,15 +174,17 @@ export function tableGrid(c: TableRowsContext & { visible: TableColumn<any>[]; c
   // Like React: each group is its own row group with a rowgroup header, its rows and (two or more rows) a subtotal.
   const groupBodies = () => c.groups!.map(group => {
     const open = !c.collapsed.includes(group.key), label = c.groupLabel(group);
+    const { name, count, button } = tableGroupControls(m, label, group, state.groupAction);
     return (
       <tbody key={"group:" + group.key}>
         <tr class="kjun-table-group">
           <th scope="rowgroup" colspan={span}>
-            <span class="kjun-table-group-label">
+            <span class="kjun-table-group-label" data-group-action={button ? "true" : undefined}>
               <KjunButton variant="ghost" size="xs" prefixIcon={open ? "chevron-down" : "chevron-right"} aria-expanded={open}
-                ariaLabel={m.toggleGroup(tableGroupName(label, group), open)} onClick={() => c.toggleGroup(group.key)} />
+                ariaLabel={m.toggleGroup(name, open)} onClick={() => c.toggleGroup(group.key)} />
               <span class="kjun-table-group-name">{label}</span>
-              <span class="kjun-table-group-count">{m.groupCount(group.rows.length)}</span>
+              <span class="kjun-table-group-count">{count}</span>
+              {button && <KjunButton size="xs" variant="ghost" ariaLabel={button.ariaLabel} disabled={button.disabled} onClick={button.toggle}>{button.text}</KjunButton>}
             </span>
           </th>
         </tr>

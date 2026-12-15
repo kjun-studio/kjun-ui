@@ -186,6 +186,9 @@ export function renderDataExample(name: string, tools: ExampleTools): any {
           onExpandedRowsChange: change("expanded"),
           renderExpand: detail,
           renderSelectionToolbar: selectionAction,
+          selectionSearch: settings.searchable && settings.selectable && settings.selectionSearch ? 'inline' : undefined,
+          groupSelection: grouped && settings.selectable && settings.groupSelection ? 'button' : undefined,
+          onRowClick: example.project && settings.cardLayout === 'tiles' ? (row: any) => message(row.name + ' · ' + row.summary) : undefined,
           groupBy: settings.grouped && example.project ? 'status' : undefined,
           expandedGroups: grouped ? get('expandedGroups', groupValues) : undefined,
           onExpandedGroupsChange: grouped ? change('expandedGroups') : undefined,
@@ -216,9 +219,12 @@ export function renderDataExample(name: string, tools: ExampleTools): any {
           onSortChange: (s: any) => message("정렬 " + s.key + " " + s.order),
         },
       );
-      return grouped ? h('Stack', {}, [
-        h('KjunButton', { size: 'sm', ...action(() => set('expandedGroups', groupValues)) }, '전체 펼치기'),
-        h('KjunButton', { size: 'sm', ...action(() => set('expandedGroups', [])) }, '전체 접기'), table,
+      return grouped ? h('KjunStack', { gap: 'sm' }, [
+        h('KjunInline', { justify: 'end', gap: 'sm' }, [
+          h('KjunButton', { size: 'sm', variant: 'ghost', ...action(() => set('expandedGroups', groupValues)) }, '전체 펼치기'),
+          h('KjunButton', { size: 'sm', variant: 'ghost', ...action(() => set('expandedGroups', [])) }, '전체 접기'),
+        ]),
+        table,
       ]) : table;
     }
     case "KjunKpiHero":

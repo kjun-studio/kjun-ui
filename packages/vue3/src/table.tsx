@@ -1,8 +1,8 @@
 import { useKjunMessageScope, useKjunMessages } from "./runtime/messages";
-import { Text, computed, getCurrentInstance, onBeforeUnmount, onMounted, onUpdated, ref, watch, type AllowedComponentProps, type ComponentCustomProps, type ExtractPublicPropTypes, type PropType, type VNodeChild, type VNodeProps, type SlotsType } from "vue";
+import { Text, computed, getCurrentInstance, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, watch, type AllowedComponentProps, type ComponentCustomProps, type ExtractPublicPropTypes, type PropType, type VNodeChild, type VNodeProps, type SlotsType } from "vue";
 import { defineComponent } from "./runtime/component";
 import { isComposingKey, nextTableSort, tokens, type TableSort } from "@kjun-ui/tokens";
-import { filterTableRows, getValue, reconcileSelection, selectRowRange, sortTableRows, stickyHeaderStuck, tableEmptyText, tableGroupText, tableRowIdentity, tableRowIndex, tableRowKey, tableRowLabel, tableSelection, tableTitleKey, toggleAllRows, toggleExpandedRow, toggleSelectedRow } from "../../../shared/package-runtime/table-model";
+import { filterTableRows, getValue, lockedTableRows, reconcileSelection, tableGroupAction, selectRowRange, sortTableRows, stickyHeaderStuck, tableEmptyText, tableGroupText, tableRowIdentity, tableRowIndex, tableRowKey, tableRowLabel, tableSelection, tableTitleKey, toggleAllRows, toggleExpandedRow, toggleSelectedRow } from "../../../shared/package-runtime/table-model";
 import { tableCellValue, tableOpenerRole, tablePresentation, tableSortFromValue, type TableCellRole, tableSortOptions, tableSortValue, tableSummaryValue, tableTotals as summaryTotals } from "../../../shared/package-runtime/table-presentation";
 import { tableGroupExpansion, groupTableRows, type TableRowGroup, type TableSummaryKind } from "../../../shared/package-runtime/table-groups";
 import { KjunButton } from "./button";
@@ -16,7 +16,7 @@ import { hasContent } from "./runtime/slots";
 import { TableCheck, tableGrid, type TableLayout, type TableRenderState, type TableTotal } from "./table-parts";
 import { tableCards, tableList } from "./table-narrow";
 import type { TableCardSection, TableColumn, TablePagination } from "./table-types";
-import { tableStickyOffsets, type TableColumnGroup } from "../../../shared/package-runtime/table-columns";
+import { tableStickyColumns, tableStickyOffsets, type TableColumnGroup } from "../../../shared/package-runtime/table-columns";
 import { reorderPlaceAmong } from "../../../shared/package-runtime/reorder";
 import { renderReorderControls, useReorder } from "./reorder-controls";
 import { useKjunId } from "./input";
@@ -100,6 +100,8 @@ const kjunTableProps = {
   expandSingle: { type: Boolean, default: false },
   rowClass: { type: [String, Function] as PropType<string | ((row: any, index: number) => string)>, default: undefined },
   selectable: { type: Boolean, default: false },
+  selectionSearch: { type: String as PropType<"inline">, default: undefined },
+  groupSelection: { type: String as PropType<"button">, default: undefined },
   /** v-model:selected; leave unset for internal selection (update:selected still reports each change). */
   selected: { type: Array as PropType<object[]>, default: undefined },
   /** Rows that can be selected: the others keep a disabled checkbox and are skipped by select all. */
@@ -157,7 +159,7 @@ const KjunTableComponent = defineComponent({
     // Like React: read the screen at once on the client, so a phone never draws the grid first.
     const narrowQuery = `(width < ${tokens.table.mobileBreakpoint}px)`;
     const mobile = ref(typeof matchMedia === "function" && matchMedia(narrowQuery).matches), stuck = ref(false), collapsed = ref<string[]>([]);
-    const internalSelected = ref<object[]>([]);
+    const internalSelected = shallowRef<object[]>([]);
     watch(() => props.groupBy, () => { collapsed.value = []; }, { flush: "sync" });
     // Like React: the app keeps the order and passes data in it; moving is off while sorted by a column or grouped.
     const root = ref<HTMLElement | null>(null), reorderNoteId = useKjunId("kjun-table-reorder-");
@@ -184,9 +186,10 @@ const KjunTableComponent = defineComponent({
     onBeforeUnmount(() => { clearTimeout(timer); media?.removeEventListener("change", updateMobile); removeEventListener("scroll", updateStuck, { capture: true }); removeEventListener("resize", updateStuck); });
     // Like React: sticky columns start where their header cell starts, measured after each render and on resize.
     const stickyOffsets = ref<Record<string, number>>({}), scrolledX = ref(false);
+    let stickyOrder = new Set<string>();
     const measureSticky = () => {
       const table = root.value?.querySelector<HTMLTableElement>("table.kjun-table");
-      const next = table ? tableStickyOffsets(table, stickyOffsets.value) : {};
+      const next = table ? tableStickyOffsets(table, stickyOffsets.value, stickyOrder) : {};
       if (next !== stickyOffsets.value && (Object.keys(next).length || Object.keys(stickyOffsets.value).length)) stickyOffsets.value = next;
     };
     let resize: ResizeObserver | undefined;
@@ -210,7 +213,11 @@ const KjunTableComponent = defineComponent({
     watch(() => shownRows.value.length, () => updateStuck(), { flush: "post" });
     // Like React: rows the data no longer holds leave an internal selection, and the rest take their latest objects.
     const reconciled = computed(() => reconcileSelection(internalSelected.value, props.data, props.rowKey, !!props.pagination));
+    watch(reconciled, rows => {
+      if (props.selected === undefined && rows !== internalSelected.value) internalSelected.value = rows;
+    });
     const selected = () => props.selected ?? reconciled.value;
+    const lockedRows = computed(() => lockedTableRows(selected(), props.data, props.rowKey, props.rowSelectable));
     // The last checkbox used: a shift+click selects from it.
     let anchor: unknown;
     const select = (next: object[]) => {
@@ -235,6 +242,8 @@ const KjunTableComponent = defineComponent({
           select(range ? selectRowRange(range, selected(), props.rowKey, anchor, row, props.rowSelectable) : toggleSelectedRow(selected(), row, props.rowKey));
           anchor = tableRowIdentity(row, props.rowKey);
         },
+        groupAction: props.selectable && props.groupSelection === "button" && props.groupBy
+          ? tableGroupAction(selected(), props.rowKey, isSelected, isSelectable, select) : undefined,
         toggleAll: () => select(toggleAllRows(rows, selected(), props.rowKey, all, props.rowSelectable)),
         toggleExpand: (row, index) => {
           const next = toggleExpandedRow(expanded, key(row, index), props.expandSingle);
@@ -252,6 +261,7 @@ const KjunTableComponent = defineComponent({
     return () => {
       const state = model(), status = query();
       const layout = tablePresentation(props as never, mobile.value) as unknown as TableLayout;
+      stickyOrder = tableStickyColumns(layout.visible, props.selectable).keys;
       // Like React: the rows on screen may be one page or a search result of the order; a move never passes a hidden row.
       const shown = props.reorderable ? new Set(state.rows.map((row, index) => state.key(row, index))) : undefined;
       const { card, visible } = layout;
@@ -336,35 +346,36 @@ const KjunTableComponent = defineComponent({
         } : undefined,
       };
       const chosen = selected();
-      const selectionToolbar = props.selectable && chosen.length > 0 ? slots.selectionToolbar?.({ selected: chosen }) : undefined;
+      const active = props.selectable && chosen.length > 0, canClear = lockedRows.value.length < chosen.length;
+      const tools = !active || !canClear;
+      const showSearch = props.searchable && (tools || props.selectionSearch === "inline"), inline = active && showSearch;
+      const selectionToolbar = active ? slots.selectionToolbar?.({ selected: chosen }) : undefined;
       const toolbar = slots.toolbar?.();
       const pagination = props.pagination;
       const paint = domainRef(!status.initialLoading && state.rows.length > 0 && props.columns.some(column => column.pill)), note = reorderNote();
       return (
         <div class="kjun-table-state" aria-busy={props.loading}
           ref={(el: unknown) => { root.value = el instanceof HTMLElement ? el : null; paint?.(el); }}>
-          {/* The selection bar takes the toolbar's place at the same height, so selecting never moves the table. */}
-          {props.selectable && chosen.length > 0 ? (
-            <div role="group" aria-label={m.value.selectionActions} class="kjun-table-selection">
-              <KjunButton size="sm" variant="ghost" prefixIcon="x" ariaLabel={m.value.deselectAll} onClick={() => select([])} />
-              <strong>{m.value.selectedItems(chosen.length)}</strong>
-              {/* Like React: a search narrows the rows, so the bar names it and select all takes only its results. */}
-              {search.value.trim() && <span class="kjun-table-selection-query">{m.value.selectionInSearch(search.value.trim())}</span>}
-              {!state.all && state.selectableCount > 0 && <KjunButton size="sm" variant="ghost" onClick={state.toggleAll}>{search.value.trim() ? m.value.selectAllResults : m.value.selectAll}</KjunButton>}
-              {selectionToolbar}
-            </div>
-          ) : (props.searchable || sortOptions.length > 0 || hasContent(toolbar)) && (
-            <div class="kjun-table-toolbar">
-              {props.searchable && (
-                <KjunInput size="sm" style={{ width: tokens.table.searchWidth + "px", maxWidth: "100%" }} modelValue={search.value} ariaLabel={m.value.searchTable}
+          {(active || props.searchable || sortOptions.length > 0 || hasContent(toolbar)) && (
+            <div class={active ? "kjun-table-selection" : "kjun-table-toolbar"} data-search-inline={inline || undefined}
+              role={active ? "group" : undefined} aria-label={active ? m.value.selectionActions : undefined}>
+              {showSearch && (
+                <KjunInput size="sm" style={{ width: inline ? "100%" : tokens.table.searchWidth + "px", maxWidth: "100%" }} modelValue={search.value} ariaLabel={m.value.searchTable}
                   {...{ placeholder: (props.searchPlaceholder ?? m.value.search) }} prefixIcon="search" clearable onUpdate:modelValue={(value: string | number) => searchChange(String(value))} />
-              )}{" "}
-              {sortOptions.length > 0 && (
+              )}
+              {active && [
+                <KjunButton size="sm" variant="ghost" prefixIcon="x" ariaLabel={m.value.deselectAll} disabled={!canClear} onClick={() => select(lockedRows.value)} />,
+                <strong>{m.value.selectedItems(chosen.length)}</strong>,
+                search.value.trim() && !inline && <span class="kjun-table-selection-query">{m.value.selectionInSearch(search.value.trim())}</span>,
+                !state.all && state.selectableCount > 0 && <KjunButton size="sm" variant="ghost" onClick={state.toggleAll}>{search.value.trim() ? m.value.selectAllResults : m.value.selectAll}</KjunButton>,
+                selectionToolbar,
+              ]}
+              {tools && sortOptions.length > 0 && (
                 <div class="kjun-table-sort">
                   <KjunSelect size="sm" ariaLabel={m.value.sortBy} options={sortOptions} modelValue={tableSortValue(state.sort)} onUpdate:modelValue={sortTo} />
                 </div>
               )}
-              {toolbar}
+              {tools && toolbar}
             </div>
           )}
           <KjunDataState queryKey={props.queryKey} resultKey={status.usesQueryState ? status.hasCurrentResult ? props.queryKey : null : undefined}

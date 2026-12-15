@@ -167,7 +167,7 @@ export function KjunTable<Row extends object = Record<string, unknown>>(
       accessibilityState={{ busy: !!props.loading }}
     >
       <TableToolbar {...{ selectable, renderSelectionToolbar, searchable, searchPlaceholder, toolbar }} selected={state.selected} allSelected={state.all || !state.selectableCount}
-        toggleAll={state.toggleAll} clearSelection={state.clearSelection}
+        toggleAll={state.toggleAll} clearSelection={state.clearSelection} canClear={state.canClear} selectionSearch={props.selectionSearch}
         search={state.search} searchChange={state.searchChange}
         sortOptions={card || layout.list ? tableSortOptions(props, m) : undefined} sortValue={tableSortValue(state.sort)} sortChange={(value) => state.sortTo(tableSortFromValue(value))} />
       <KjunDataState

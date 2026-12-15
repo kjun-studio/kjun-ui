@@ -17,6 +17,7 @@
     "selection": { "$ref": "breakpoints.medium" },
     "formColumns": { "$ref": "breakpoints.medium" },
     "table": { "$ref": "table.mobileBreakpoint" },
+    "tableSelection": { "$ref": "breakpoints.actionContent" },
     "bottomAction": { "$ref": "breakpoints.actionContent" },
     "imageFallbackText": { "$ref": "breakpoints.imageFallbackText" },
     "empty": { "$ref": "breakpoints.compact" },

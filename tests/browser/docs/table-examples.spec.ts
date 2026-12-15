@@ -58,6 +58,9 @@ for (const platform of ['vue3', 'react', 'native'] as const) {
         const id = `${scenario.id}-${mode}`;
         entries[id] = await prepareExample(platform, 'KjunTable', id, config.settings, config.values, 'default', undefined, mode);
       }
+      const metrics = presetConfig('KjunTable', 'table-metrics');
+      const totalsId = 'table-metric-totals-' + mode;
+      entries[totalsId] = await prepareExample(platform, 'KjunTable', totalsId, { ...metrics.settings, grouped: true }, metrics.values, 'default', undefined, mode);
       await compileEntries(platform, entries);
       await page.route('**/previews/export-checks/**', async route => {
         const path = new URL(route.request().url()).pathname.split('/export-checks/')[1];
@@ -69,6 +72,17 @@ for (const platform of ['vue3', 'react', 'native'] as const) {
         const text = scenario.settings?.design === '문서 목록' ? (scenario.id === 'table-sticky' ? '서비스 소개서 · 1' : '서비스 소개서')
           : scenario.settings?.design === '수치 비교' ? '온라인 스토어' : '브랜드 웹사이트';
         await expect(page.getByText(text, { exact: true })).toBeVisible();
+        if (scenario.id === 'table-groups' || scenario.id === 'table-group-selection') {
+          // The export page has 24px margins. The two actions share the trailing edge of a 760px table.
+          await page.setViewportSize({ width: 808, height: 900 });
+          await page.evaluate(() => document.fonts.ready);
+          const expand = page.getByRole('button', { name: '전체 펼치기', exact: true });
+          const close = page.getByRole('button', { name: '전체 접기', exact: true });
+          await expect.poll(async () => {
+            const a = (await expand.boundingBox())!, b = (await close.boundingBox())!;
+            return Math.abs(a.y - b.y) < 2 && a.x + a.width < b.x && Math.abs(b.x + b.width - 784) < 2;
+          }).toBe(true);
+        }
         if (scenario.id === 'table-groups') {
           await expect(page.getByText('고객센터 개편', { exact: true })).toHaveCount(0);
           await page.getByRole('button', { name: '전체 접기', exact: true }).click();
@@ -77,6 +91,21 @@ for (const platform of ['vue3', 'react', 'native'] as const) {
           await expect(page.getByText('고객센터 개편', { exact: true })).toBeVisible();
           await page.getByRole('button', { name: '진행 중 묶음 접기', exact: true }).click();
           await expect(page.getByText('브랜드 웹사이트', { exact: true })).toHaveCount(0);
+        }
+        if (scenario.id === 'table-group-selection') {
+          const total = page.getByText('12,000,000원', { exact: true });
+          await expect.poll(() => total.evaluate(node => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size;
+          })).toBe(1);
+          await expect(page.getByRole('button', { name: '완료 모두 선택', exact: true })).toBeDisabled();
+          await page.getByRole('button', { name: '진행 중 모두 선택', exact: true }).click();
+          await expect(page.getByText('2개 선택', { exact: true })).toBeVisible();
+          await page.getByRole('button', { name: '검토 대기 모두 선택', exact: true }).click();
+          await expect(page.getByText('3개 선택', { exact: true })).toBeVisible();
+          await page.getByRole('button', { name: '진행 중 선택 해제', exact: true }).click();
+          await expect(page.getByText('1개 선택', { exact: true })).toBeVisible();
         }
         if (scenario.id === 'table-projects' || scenario.id === 'table-cards') {
           await expect(page.getByText('진행 중', { exact: true })).toBeVisible();
@@ -109,7 +138,30 @@ for (const platform of ['vue3', 'react', 'native'] as const) {
           await expect(page.getByRole('checkbox', { name: '전체 선택', exact: true })).toBeChecked();
           await page.getByRole('button', { name: '선택 해제', exact: true }).click();
           // searchMode="client": the table filters by name and owner as the query is typed.
-          await page.getByRole('textbox', { name: '표 검색', exact: true }).fill('박하린');
+          const search = page.getByRole('textbox', { name: '표 검색', exact: true });
+          await search.fill('브랜드');
+          await page.getByRole('checkbox', { name: '행 선택 브랜드 웹사이트' }).click();
+          const count = page.getByText('1개 선택', { exact: true });
+          const clear = page.getByRole('button', { name: '선택 해제', exact: true });
+          const confirm = page.getByRole('button', { name: '선택 항목 확인', exact: true });
+          for (const width of [375, 320, 472]) {
+            await page.setViewportSize({ width: width + 48, height: 900 });
+            await page.evaluate(() => document.fonts.ready);
+            await expect.poll(async () => {
+              const [field, label, reset, action] = await Promise.all([search, count, clear, confirm].map(el => el.boundingBox()));
+              if (!field || !label || !reset || !action) return false;
+              const compact = width !== 472;
+              const order = compact ? label.x + label.width <= reset.x : reset.x < label.x;
+              const wrapped = action.y >= field.y + field.height;
+              const center = (box: { y: number; height: number }) => box.y + box.height / 2;
+              const aligned = Math.abs(center(reset) - center(label)) <= 2 && (wrapped || Math.abs(center(reset) - center(action)) <= 2);
+              return aligned && order && wrapped === (width === 320) && Math.abs(action.x + action.width - (width + 24 - 12)) <= 2;
+            }).toBe(true);
+          }
+          await search.fill('고객센터');
+          await page.getByRole('checkbox', { name: '행 선택 고객센터 개편' }).click();
+          await expect(page.getByText('2개 선택', { exact: true })).toBeVisible();
+          await search.fill('박하린');
           await expect(page.getByText('결제 화면 개선', { exact: true })).toBeVisible();
           await expect(page.getByText('브랜드 웹사이트', { exact: true })).toHaveCount(0);
         }
@@ -130,6 +182,8 @@ for (const platform of ['vue3', 'react', 'native'] as const) {
             await expect(page.getByRole('button', { name: '브랜드 웹사이트 보기', exact: true })).toHaveCount(0);
             const first = (await page.getByText('브랜드 웹사이트', { exact: true }).boundingBox())!, second = (await page.getByText('고객센터 개편', { exact: true }).boundingBox())!;
             expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(1);
+            await page.getByText('브랜드 웹사이트', { exact: true }).click();
+            await expect(page.getByText(/메인 화면 검토를 마쳤습니다/)).toBeVisible();
           } else {
             const progressLabels = page.getByText('진행률', { exact: true }).filter({ visible: true });
             await expect(progressLabels).toHaveCount(3);
@@ -155,6 +209,10 @@ for (const platform of ['vue3', 'react', 'native'] as const) {
           expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         }
       }
+      await page.setViewportSize({ width: 1000, height: 900 });
+      await page.goto(`${server.url}/previews/export-checks/${platform}/${totalsId}.html`);
+      await expect(page.getByText('2,882', { exact: true })).toBeVisible();
+      await expect(page.getByText('74,968,000원', { exact: true })).toBeVisible();
       expect(errors).toEqual([]);
     });
   }

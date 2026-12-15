@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { KText, content } from "./internal";
 import { useKjunStyles } from "./provider";
 import { typeStyle } from "./typography";
-import { tableGroupName, type TableCardsProps, type TableTotal } from "../../../shared/package-runtime/table-presentation";
+import { tableGroupControls, type TableCardsProps, type TableTotal } from "../../../shared/package-runtime/table-presentation";
 import type { TableRowGroup } from "../../../shared/package-runtime/table-groups";
 import { useKjunMessages } from "../../../shared/package-runtime/messages-context";
 import { KjunButton, disclosureButton } from "./button";
@@ -14,17 +14,17 @@ export function useTableGroups<Row extends object>({ groupLabel, groupTotals, st
   paddingHorizontal: number, rows: (items: { row: Row; i: number }[]) => ReactNode) {
   const m = useKjunMessages(), { colors } = useKjunStyles();
   return (list: TableRowGroup<Row>[]) => list.map((group) => {
-    const label = groupLabel?.(group), name = tableGroupName(label, group), totals = group.rows.length > 1 ? groupTotals?.(group.rows) ?? [] : [];
+    const label = groupLabel?.(group), { name, count, button } = tableGroupControls(m, label, group, state.groupAction), totals = group.rows.length > 1 ? groupTotals?.(group.rows) ?? [] : [];
     const open = !collapsed?.includes(group.key);
     const caption = { ...typeStyle("caption"), color: colors.textSecondary };
     return (
       <Fragment key={group.key}>
-        <View role="group" accessibilityLabel={name + " " + m.groupCount(group.rows.length)}
-          style={{ flexDirection: "row", alignItems: "center", gap: tokens.dimension.value4, paddingTop: tokens.dimension.value8, paddingHorizontal }}>
+        <View role="group" accessibilityLabel={name + " " + count}
+          style={{ flexDirection: "row", alignItems: "center", gap: tokens.dimension.value4, flexWrap: "wrap", paddingTop: tokens.dimension.value8, paddingHorizontal }}>
           <KjunButton variant="ghost" size="xs" prefixIcon={open ? "chevron-down" : "chevron-right"}
             ariaLabel={m.toggleGroup(name, open)} accessibilityState={{ expanded: open }} {...disclosureButton} onPress={() => toggleGroup?.(group.key)} />
           {content(label, { ...caption, fontWeight: typeStyle("control").fontWeight })}
-          <KText style={{ ...typeStyle("caption"), color: colors.textTertiary }}>{m.groupCount(group.rows.length)}</KText>
+          <KText style={{ ...typeStyle("caption"), color: colors.textTertiary }}>{count}</KText>
           {totals.length > 0 && (
             <View style={{ marginLeft: "auto", flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: tokens.dimension.value4 }}>
               {totals.map((total, n) => (
@@ -36,6 +36,7 @@ export function useTableGroups<Row extends object>({ groupLabel, groupTotals, st
               ))}
             </View>
           )}
+          {button && <View style={{ marginLeft: "auto" }}><KjunButton size="xs" variant="ghost" ariaLabel={button.ariaLabel} disabled={button.disabled} onPress={button.toggle}>{button.text}</KjunButton></View>}
         </View>
         {open && rows(group.rows.map((row) => ({ row, i: state.rowIndex(row) })))}
       </Fragment>

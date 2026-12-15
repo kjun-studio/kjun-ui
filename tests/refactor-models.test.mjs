@@ -49,8 +49,8 @@ test('Table card sections preserve subtitle data behind badges, unassigned field
   // A badge, the actions, a column hidden in cards or the subtitle itself never becomes another card part.
   for (const key of ['badge', 'actions', 'hidden', 'subtitle']) assert.equal(tablePresentation({ ...props, cardHighlight: key }, true).highlight, undefined, key);
   assert.equal(tablePresentation({ ...props, cardSubtitle: 'title' }, true).subtitle, undefined);
-  assert.equal(highlighted.footerActions, undefined);
-  assert.equal(highlighted.cardFooter, false);
+  assert.equal(highlighted.cardParts(row).footerActions, undefined);
+  assert.equal(highlighted.cardParts(row).cardFooter, false);
   assert.equal(tablePresentation({ ...props, cardLayout: 'rows' }, true).cardBody({ columns: [], layout: 'metrics' }), 'rows');
   const compact = tablePresentation({ ...props, responsive: 'compact', mobileColumns: ['zero', 'title'] }, true);
   assert.equal(compact.card, false);
@@ -84,6 +84,32 @@ test('a card leaves out the fields the grid covers and reads a merged cell under
   const plain = tablePresentation({ columns, responsive: 'card', cellSpan: (row, column) => { calls++; return column.key === 'sales' ? 3 : undefined; } }, true), row = { name: 'C' };
   assert.deepEqual(plain.cardFields(row, plain.sections[0]).map(field => [field.column.key, field.label, field.full]), [['sales', '', true], ['target', '목표가', false]]);
   plain.cardFields(row, plain.sections[0]);
+  assert.deepEqual(plain.cardParts(row).badges, []);
   // Asked once per row however often its fields are read: name, sales and target (the two covered columns are not asked).
   assert.equal(calls, 3);
+});
+
+test('covered card parts are removed per row and do not leave an empty footer', () => {
+  const columns = [{ key: 'name' }, { key: 'owner' }, { key: 'badge', badge: true }, { key: 'amount' },
+    { key: 'inline', inlineInCard: true }, { key: 'actions' }];
+  const props = { columns, responsive: 'card', cardSubtitle: 'owner', cardHighlight: 'amount',
+    cellSpan: (row, column) => row.merged && column.key === 'name' ? columns.length : 1 };
+  for (const cardLayout of ['stacked', 'rows']) {
+    const layout = tablePresentation({ ...props, cardLayout }, true);
+    const merged = layout.cardParts({ merged: true }), normal = layout.cardParts({});
+    assert.equal(merged.title.key, 'name');
+    for (const key of ['subtitle', 'highlight', 'footerActions']) {
+      assert.equal(merged[key], undefined);
+      assert.ok(normal[key]);
+    }
+    assert.equal(merged.cardFooter, false);
+    assert.equal(normal.cardFooter, true);
+    for (const key of ['inline', 'badges']) {
+      assert.deepEqual(merged[key], []);
+      assert.equal(normal[key].length, 1);
+    }
+  }
+  const tile = tablePresentation({ ...props, cardLayout: 'tiles' }, true).cardParts({ merged: true });
+  assert.equal(tile.highlight.key, 'amount');
+  assert.equal(tile.subtitle.key, 'owner');
 });

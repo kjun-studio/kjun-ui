@@ -17,6 +17,7 @@ test('responsive aliases compile media and container thresholds from one source'
   assert.match(css, /width >= 500px/);
   assert.doesNotMatch(css, /token\(/);
   assert.equal(tokens.table.mobileBreakpoint, 820);
+  assert.equal(tokens.responsive.tableSelection, 500);
   assert.throws(() => responsiveCss('@media (width < token(responsive.missing)) {}', tokens), /Invalid responsive/);
   assert.throws(() => responsiveCss('@media (width < token(motion.fast)) {}', tokens), /Invalid responsive/);
 });

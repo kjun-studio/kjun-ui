@@ -11,12 +11,12 @@ export type TableNarrowProps<Row extends object> = TableCardsProps<Row> & TableV
 export function TableCards<Row extends object>(props: TableNarrowProps<Row>) {
   const { mover, initialLoading, skeletonRows, skeletonHidden, state, onRowClick, selectable, checkbox, cell, expandable, expand, renderExpand,
     emptyContent, emptyText, layout, ariaLabel, customClass, rowKeyDown, totals, groups } = props;
-  const { title, subtitle, highlight, badges, inline, sections, cardFields, cardLayout, tiles, footerActions, cardFooter, headerMover, cardBody } = layout;
-  const badgeList = (row: Row, i: number) => badges.length ? (
+  const { sections, cardFields, cardLayout, tiles, cardBody, cardParts } = layout;
+  const badgeList = (row: Row, i: number, badges: typeof layout.badges) => badges.length ? (
     <div className="kjun-table-card-badges">{badges.map((col) => <span key={col.key}>{cell(col, row, i)}</span>)}</div>
   ) : null;
   // With onRowClick the title is also a button, so screen readers find a way to open the row; the card keeps the keyboard stop.
-  const heading = (row: Row, i: number) => {
+  const heading = (row: Row, i: number, title: typeof layout.title) => {
     const body = title && cell(title, row, i, "title");
     return (
       <span className="kjun-table-card-title">
@@ -27,6 +27,7 @@ export function TableCards<Row extends object>(props: TableNarrowProps<Row>) {
     );
   };
   const card = (row: Row, i: number) => {
+    const { title, subtitle, highlight, badges, inline, footerActions, cardFooter, headerMover } = cardParts(row);
     const open = expandable && state.expanded.includes(state.key(row, i));
     return (
       <div
@@ -44,10 +45,10 @@ export function TableCards<Row extends object>(props: TableNarrowProps<Row>) {
             {(selectable || badges.length > 0) && (
               <div className="kjun-table-card-header">
                 {selectable && checkbox(row, i)}
-                {badgeList(row, i)}
+                {badgeList(row, i, badges)}
               </div>
             )}
-            {heading(row, i)}
+            {heading(row, i, title)}
             {subtitle && <div className="kjun-table-card-subtitle">{cell(subtitle, row, i)}</div>}
             {/* The tile draws no label; screen readers still hear what the value is. */}
             {highlight && <div className="kjun-table-card-highlight"><span className="kjun-sr-only">{highlight.label} </span><span className="kjun-table-card-value">{cell(highlight, row, i)}</span></div>}
@@ -57,10 +58,10 @@ export function TableCards<Row extends object>(props: TableNarrowProps<Row>) {
             <div className="kjun-table-card-header">
               <div className="kjun-table-card-header-left">
                 {selectable && checkbox(row, i)}
-                {heading(row, i)}
+                {heading(row, i, title)}
                 {subtitle && <div className="kjun-table-card-subtitle">{cell(subtitle, row, i)}</div>}
               </div>
-              {badgeList(row, i)}
+              {badgeList(row, i, badges)}
               {(inline.length > 0 || (mover && headerMover)) && (
                 <div className="kjun-table-card-header-actions" onClick={(e) => e.stopPropagation()}>
                   {inline.map((col) => <span key={col.key}>{cell(col, row, i)}</span>)}

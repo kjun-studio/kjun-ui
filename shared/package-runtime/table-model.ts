@@ -108,6 +108,38 @@ export function toggleAllRows<Row extends object>(rows: readonly Row[], selected
   return [...selected, ...open.filter(row => !chosen.has(tableRowIdentity(row, rowKey)))];
 }
 
+/** Clearing the selection bar applies across pages. A current row's lock takes precedence over an older selected object. */
+export function lockedTableRows<Row extends object>(selected: Row[], data: Row[], rowKey: string, selectable?: TableRowSelectable<Row>): Row[] {
+  if (!selectable || !selected.length) return [];
+  const latest = new Map(data.map(row => [tableRowIdentity(row, rowKey), row]));
+  return selected.filter(row => !selectable(latest.get(tableRowIdentity(row, rowKey)) ?? row));
+}
+
+export interface TableGroupAction {
+  count: number;
+  all: boolean;
+  disabled: boolean;
+  toggle: () => void;
+}
+
+/** Use the filtered group's own rows, including a closed group. Reuse the table's selection lookup across groups. */
+export function tableGroupAction<Row extends object>(
+  selected: Row[], rowKey: string, isSelected: (row: Row) => boolean, isSelectable: (row: Row) => boolean, select: (next: Row[]) => void,
+) {
+  return (rows: Row[]): TableGroupAction => {
+    let count = 0, open = 0, picked = 0;
+    for (const row of rows) {
+      const chosen = isSelected(row);
+      if (chosen) count++;
+      if (isSelectable(row)) { open++; if (chosen) picked++; }
+    }
+    const all = open > 0 && picked === open;
+    return { count, all, disabled: !open, toggle: () => {
+      if (open) select(toggleAllRows(rows, selected, rowKey, all, isSelectable));
+    } };
+  };
+}
+
 /**
  * An internal selection against new data: without pagination every row is in data, so a selected row that left it was
  * removed and drops out; the rows that stay take their latest object. With pagination the other pages' rows stay.

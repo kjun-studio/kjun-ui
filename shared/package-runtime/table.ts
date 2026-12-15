@@ -5,7 +5,7 @@ import type { TableSummaryKind } from "./table-groups";
 import type { TableColumnGroup } from "./table-columns";
 export type { TableColumnGroup } from "./table-columns";
 export type { TableSummaryKind } from "./table-groups";
-import { filterTableRows, reconcileSelection, selectRowRange, sortTableRows, tableRowIdentity, tableRowIndex, tableRowKey, tableSelection, toggleAllRows, toggleExpandedRow, toggleSelectedRow, type TableCompare } from "./table-model";
+import { filterTableRows, lockedTableRows, reconcileSelection, tableGroupAction, selectRowRange, sortTableRows, tableRowIdentity, tableRowIndex, tableRowKey, tableSelection, toggleAllRows, toggleExpandedRow, toggleSelectedRow, type TableCompare } from "./table-model";
 import { useMemo } from "react";
 export { getValue } from "./table-model";
 
@@ -116,6 +116,10 @@ export interface TableProps<Row extends object = Record<string, unknown>, MaxHei
   expandSingle?: boolean;
   rowClass?: string | ((row: Row, index: number) => string);
   selectable?: boolean;
+  /** Keep the search input in the selection bar. */
+  selectionSearch?: "inline";
+  /** Add a select/clear button to each row group. */
+  groupSelection?: "button";
   /** The selected rows. Leave unset for internal selection; onSelectionChange still reports each change. */
   selected?: Row[];
   /** Rows that can be selected: the others keep a disabled checkbox and are skipped by select all. Row clicks and expansion stay. */
@@ -189,7 +193,10 @@ export function useTableModel<Row extends object>(props: TableProps<Row, unknown
   // Without a selected prop the table keeps the selection itself, as it does the sort and the expanded rows.
   // Rows the data no longer holds leave an internal selection, and the rest take their latest objects.
   const reconciled = useMemo(() => reconcileSelection(internalSelected, data, rowKey, !!props.pagination), [internalSelected, data, rowKey, props.pagination]);
+  // Persist removal and refreshed row objects even if the next render shows a different page.
+  if (props.selected === undefined && reconciled !== internalSelected) setInternalSelected(reconciled);
   const selected = props.selected ?? reconciled;
+  const locked = useMemo(() => lockedTableRows(selected, data, rowKey, props.rowSelectable), [selected, data, rowKey, props.rowSelectable]);
   const select = (next: Row[]) => {
     if (props.selected === undefined) setInternalSelected(next);
     onSelectionChange?.(next);
@@ -233,7 +240,10 @@ export function useTableModel<Row extends object>(props: TableProps<Row, unknown
       anchor.current = tableRowIdentity(row, rowKey);
     },
     toggleAll: () => select(toggleAllRows(rows, selected, rowKey, all, props.rowSelectable)),
-    clearSelection: () => select([]),
+    canClear: locked.length < selected.length,
+    clearSelection: () => select(locked),
+    groupAction: props.selectable && props.groupSelection === "button" && props.groupBy
+      ? tableGroupAction(selected, rowKey, selectedRow, selectableRow, select) : undefined,
     toggleExpand: (row: Row, index: number) => {
       const next = toggleExpandedRow(expanded, key(row, index), expandSingle);
       setExpanded(next);

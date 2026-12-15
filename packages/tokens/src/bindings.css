@@ -1384,6 +1384,7 @@
   --_kjun-geometry-table-sort-icon-size: 12px;
   --_kjun-geometry-table-sorted-icon-size: 14px;
   --_kjun-geometry-table-search-width: 200px;
+  --_kjun-geometry-table-search-minimum-width: 128px;
   --_kjun-geometry-table-sort-minimum-width: 120px;
   --_kjun-geometry-dimension-value2: 2px;
   --_kjun-geometry-dimension-value4: 4px;

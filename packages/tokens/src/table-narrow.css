@@ -31,6 +31,8 @@
   font-weight: var(--_kjun-type-control-weight);
 }
 .kjun-table-card-group > .kjun-button { flex-shrink: 0; margin-inline-end: var(--_kjun-geometry-dimension-value4); }
+.kjun-table-card-group[data-group-action] { flex-wrap: wrap; }
+.kjun-table-card-group[data-group-action] > .kjun-button:last-child { margin-inline-start: auto; margin-inline-end: 0; }
 .kjun-table-card-group-total { margin-inline-start: auto; color: var(--_kjun-text-secondary); font-variant-numeric: tabular-nums; text-align: end; }
 .kjun-table-card-group-total > span + span::before { content: " · "; }
 .kjun-table-card-group-count { margin-inline-start: var(--_kjun-geometry-dimension-value4); color: var(--_kjun-text-tertiary); font-weight: var(--_kjun-type-caption-weight); }

@@ -273,6 +273,17 @@
   gap: var(--_kjun-geometry-table-group-gap);
   font-weight: var(--_kjun-type-control-weight);
 }
+.kjun-table-group-label[data-group-action] { width: 100%; flex-wrap: wrap; }
+/* A pinned row group spans the visible area so both the label and the action stay in reach. */
+.kjun-table-scroll[data-sticky-columns]:has(.kjun-table-group-label[data-group-action]) { container-type: inline-size; }
+.kjun-table-scroll[data-sticky-columns] .kjun-table-group-label[data-group-action] {
+  max-width: calc(100cqi - 2 * var(--_kjun-geometry-table-group-padding-x));
+}
+.kjun-table-scroll[data-sticky-columns] .kjun-table[data-edge-inset="none"] .kjun-table-group-label[data-group-action] {
+  max-width: 100cqi;
+  left: 0;
+}
+.kjun-table-group-label[data-group-action] > .kjun-button:last-child { margin-inline-start: auto; }
 .kjun-table-group-count {
   color: var(--_kjun-color-text-tertiary);
   font-weight: var(--_kjun-type-body-weight);
@@ -343,6 +354,30 @@
   padding-inline-start: var(--_kjun-geometry-dimension-value8);
 }
 .kjun-table-selection > strong { margin-inline-end: auto; }
+.kjun-table-selection[data-search-inline] { padding-inline-start: var(--_kjun-geometry-dimension-value12); }
+.kjun-table-selection[data-search-inline] > :first-child {
+  width: var(--_kjun-geometry-table-search-width);
+  max-width: 100%;
+  margin-inline-end: auto;
+}
+.kjun-table-selection[data-search-inline] > strong { margin-inline-end: 0; }
+.kjun-table-selection[data-search-inline] > strong + [data-variant="primary"] { margin-inline-start: var(--_kjun-geometry-dimension-value8); }
+/* Measure the table itself, including when it sits in a narrow panel on a wide page. */
+.kjun-table-state:has(> .kjun-table-selection[data-search-inline]) {
+  container: kjun-table-selection / inline-size;
+}
+@container kjun-table-selection (width < token(responsive.tableSelection)) {
+  .kjun-table-selection[data-search-inline] { column-gap: var(--_kjun-geometry-dimension-value4); }
+  .kjun-table-selection[data-search-inline] > :first-child {
+    order: -2;
+    flex: 1 0 var(--_kjun-geometry-table-search-minimum-width);
+    margin-inline-end: var(--_kjun-geometry-dimension-value4);
+  }
+  /* The count separates the input's clear button from the selection's clear button. */
+  .kjun-table-selection[data-search-inline] > strong { order: -1; }
+  .kjun-table-selection[data-search-inline] > strong + [data-variant="primary"],
+  .kjun-table-selection[data-search-inline] > strong + .kjun-button + [data-variant="primary"] { margin-inline-start: auto; }
+}
 /* While a search narrows the rows, the count says which rows it counts; the gap moves after that note. */
 .kjun-table-selection > strong:has(+ .kjun-table-selection-query) { margin-inline-end: 0; }
 .kjun-table-selection-query {

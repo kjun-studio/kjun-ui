@@ -2,7 +2,7 @@ import { fromNestedControl } from "../../../shared/package-runtime/nested-contro
 import { useKjunMessages } from "../../../shared/package-runtime/messages-context";
 import { tokens } from "@kjun-ui/tokens";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { tableGroupName, type TableGridProps, type TableViewParts } from "../../../shared/package-runtime/table-presentation";
+import { tableGroupControls, type TableGridProps, type TableViewParts } from "../../../shared/package-runtime/table-presentation";
 import { KjunButton, KjunIcon } from "./button";
 import { KjunSkeleton } from "./display";
 import { TableCheck } from "./table-check";
@@ -121,15 +121,18 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
   // Each group is its own row group: a rowgroup header, its rows and (with two or more rows) a subtotal.
   const groupBodies = () => groups!.map((group) => {
     const open = !collapsed.includes(group.key), label = groupLabel(group);
+    const { name, count, button } = tableGroupControls(m, label, group, state.groupAction);
     return (
       <tbody key={"group:" + group.key}>
         <tr className="kjun-table-group">
           <th scope="rowgroup" colSpan={span}>
-            <span className="kjun-table-group-label">
+            <span className="kjun-table-group-label" data-group-action={button ? "true" : undefined}>
               <KjunButton variant="ghost" size="xs" prefixIcon={open ? "chevron-down" : "chevron-right"} aria-expanded={open}
-                ariaLabel={m.toggleGroup(tableGroupName(label, group), open)} onClick={() => toggleGroup(group.key)} />
+                ariaLabel={m.toggleGroup(name, open)} onClick={() => toggleGroup(group.key)} />
               <span className="kjun-table-group-name">{label}</span>
-              <span className="kjun-table-group-count">{m.groupCount(group.rows.length)}</span>
+              <span className="kjun-table-group-count">{count}</span>
+              {button && <KjunButton size="xs" variant="ghost" ariaLabel={button.ariaLabel}
+                disabled={button.disabled} onClick={button.toggle}>{button.text}</KjunButton>}
             </span>
           </th>
         </tr>
@@ -157,14 +160,14 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
   useLayoutEffect(() => {
     const node = table.current;
     if (!stickyKeys || !node) return void setOffsets({});
-    const measure = () => setOffsets(previous => tableStickyOffsets(node, previous));
+    const measure = () => setOffsets(previous => tableStickyOffsets(node, previous, sticky.keys));
     measure();
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : undefined;
     observer?.observe(node);
     return () => observer?.disconnect();
   }, [stickyKeys]);
   // New rows can change column widths without resizing the table, so every render checks again (no update when unchanged).
-  useLayoutEffect(() => { if (stickyKeys && table.current) setOffsets(previous => tableStickyOffsets(table.current!, previous)); });
+  useLayoutEffect(() => { if (stickyKeys && table.current) setOffsets(previous => tableStickyOffsets(table.current!, previous, sticky.keys)); });
   return (
           <div className="kjun-table-scroll" style={{ maxHeight, visibility: skeletonHidden ? "hidden" : undefined }} aria-hidden={skeletonHidden || undefined}
             data-stuck={(stickyHeader && stuck) || undefined} data-page-sticky={pageSticky || undefined}
@@ -202,7 +205,11 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
                         ref={(node) => {
                           if (node) node.indeterminate = state.some;
                         }}
-                        onChange={state.toggleAll}
+                        onChange={event => {
+                          // The browser clears mixed state before change, even when a controlled update is declined.
+                          event.currentTarget.indeterminate = state.some;
+                          state.toggleAll();
+                        }}
                       />
                     </th>
                   )}

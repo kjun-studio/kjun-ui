@@ -12,7 +12,9 @@ test("edgeInset=\"none\" clears only the outer side of the first and last cell",
   assert.match(css, /\.kjun-table\[data-edge-inset="none"\] \.kjun-table-empty \{ padding-inline: 0 !important; \}/);
   // Nothing about the inset touches the space between columns or the rows' height.
   const rules = css.split("}").filter(rule => rule.includes('data-edge-inset="none"'));
-  assert.equal(rules.length, 4);
+  assert.equal(rules.length, 5);
+  // The pinned group action uses the whole viewport when its outer padding is removed.
+  assert.match(css, /\.kjun-table\[data-edge-inset="none"\] \.kjun-table-group-label\[data-group-action\] \{\s*max-width: 100cqi;\s*left: 0;\s*\}/);
   for (const rule of rules) assert.doesNotMatch(rule.split("{")[1], /padding(-block[^:]*)?:/, rule);
 });
 

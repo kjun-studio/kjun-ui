@@ -3,7 +3,7 @@ import type { VNodeChild } from "vue";
 import { tokens } from "@kjun-ui/tokens";
 import type { TableCardSection } from "./table-types";
 import type { TableRowGroup } from "../../../shared/package-runtime/table-groups";
-import { tableGroupName } from "../../../shared/package-runtime/table-presentation";
+import { tableGroupControls } from "../../../shared/package-runtime/table-presentation";
 import { KjunSkeleton } from "./display";
 import { KjunButton } from "./button";
 import { tableTotals, type TableLayout, type TableRowsContext, type TableTotal } from "./table-parts";
@@ -22,20 +22,21 @@ export interface TableNarrowContext extends TableRowsContext {
 /** Like React: each group is a labelled group, a header line (name, count, subtotals with two or more rows) over its own list. */
 function groupSections(c: TableNarrowContext, className: string, itemsClass: string | undefined, item: (row: Row, index: number) => VNodeChild) {
   return c.groups!.map(group => {
-    const label = c.groupLabel(group), name = tableGroupName(label, group), totals = group.rows.length > 1 ? c.groupTotals(group.rows) : [];
+    const label = c.groupLabel(group), { name, count, button } = tableGroupControls(c.messages, label, group, c.state.groupAction), totals = group.rows.length > 1 ? c.groupTotals(group.rows) : [];
     const open = !c.collapsed.includes(group.key);
     return (
       <div key={group.key} role="group" aria-label={name} class={className}>
-        <div class="kjun-table-card-group">
+        <div class="kjun-table-card-group" data-group-action={button ? "true" : undefined}>
           <KjunButton variant="ghost" size="xs" prefixIcon={open ? "chevron-down" : "chevron-right"} aria-expanded={open}
             ariaLabel={c.messages.toggleGroup(name, open)} onClick={() => c.toggleGroup(group.key)} />
           <span>{label}</span>
-          <span class="kjun-table-card-group-count">{c.messages.groupCount(group.rows.length)}</span>
+          <span class="kjun-table-card-group-count">{count}</span>
           {totals.length > 0 && (
             <span class="kjun-table-card-group-total">
               {totals.map(total => <span key={total.key}>{totals.length > 1 ? [total.label, " ", total.value] : total.value}</span>)}
             </span>
           )}
+          {button && <KjunButton size="xs" variant="ghost" ariaLabel={button.ariaLabel} disabled={button.disabled} onClick={button.toggle}>{button.text}</KjunButton>}
         </div>
         {open && <div class={itemsClass} role="list">{group.rows.map(row => item(row, c.state.rowIndex(row)))}</div>}
       </div>
@@ -83,13 +84,13 @@ function cardSkeleton(layout: TableLayout, key: number) {
 }
 
 export function tableCards(c: TableNarrowContext) {
-  const { title, subtitle, highlight, badges, inline, sections, cardFields, cardLayout, tiles, footerActions, cardFooter, headerMover, cardBody } = c.layout;
+  const { sections, cardFields, cardLayout, tiles, cardBody, cardParts } = c.layout;
   const { state } = c;
   const stop = (event: MouseEvent) => event.stopPropagation();
-  const badgeList = (row: Row, i: number) => badges.length
+  const badgeList = (row: Row, i: number, badges: typeof c.layout.badges) => badges.length
     ? <div class="kjun-table-card-badges">{badges.map(col => <span key={col.key}>{c.cell(col, row, i)}</span>)}</div> : null;
   // Like React: with a row click the title is also a button for screen readers; the card keeps the keyboard stop.
-  const heading = (row: Row, i: number) => (
+  const heading = (row: Row, i: number, title: typeof c.layout.title) => (
     <span class="kjun-table-card-title">
       {c.clickable
         ? <button type="button" tabindex={-1} class="kjun-table-card-open" onClick={(event: MouseEvent) => { event.stopPropagation(); c.rowClick(row, i); }}>{title && c.cell(title, row, i, "title")}</button>
@@ -97,60 +98,63 @@ export function tableCards(c: TableNarrowContext) {
     </span>
   );
   // Like React: tiles keep the title, subtitle, badges and highlight; the other layouts add fields and one footer row.
-  const card = (row: Row, i: number) => (
-    <div key={state.key(row, i)} role="listitem" class={"kjun-table-card kjun-table-row-action " + c.customClass(row, i)} data-selectable={c.selectable || undefined}
-      data-selected={(c.selectable && state.selectedRow(row)) || undefined}
-      tabindex={c.clickable ? 0 : undefined} onKeydown={(event: KeyboardEvent) => c.rowKeyDown(event, row, i)} onClick={(event: MouseEvent) => { if (!fromNestedControl(event)) c.rowClick(row, i); }}>
-      {tiles ? [
-        (c.selectable || badges.length > 0) && <div class="kjun-table-card-header">{c.selectable && c.checkbox(row, i)}{badgeList(row, i)}</div>,
-        heading(row, i),
-        subtitle && <div class="kjun-table-card-subtitle">{c.cell(subtitle, row, i)}</div>,
-        highlight && <div class="kjun-table-card-highlight"><span class="kjun-sr-only">{highlight.label} </span><span class="kjun-table-card-value">{c.cell(highlight, row, i)}</span></div>,
-      ] : [
-        <div class="kjun-table-card-header">
-          <div class="kjun-table-card-header-left">
-            {c.selectable && c.checkbox(row, i)}
-            {heading(row, i)}
-            {subtitle && <div class="kjun-table-card-subtitle">{c.cell(subtitle, row, i)}</div>}
-          </div>
-          {badgeList(row, i)}
-          {(inline.length > 0 || (c.mover && headerMover)) && (
-            <div class="kjun-table-card-header-actions" onClick={stop}>{inline.map(col => <span key={col.key}>{c.cell(col, row, i)}</span>)}{c.mover && headerMover && c.mover(row, i)}</div>
-          )}
-        </div>,
-        highlight && (
-          <div class="kjun-table-card-highlight">
-            <span class="kjun-table-card-label">{highlight.label}</span>
-            <span class="kjun-table-card-value">{c.cell(highlight, row, i)}</span>
-          </div>
-        ),
-        ...sections.map((section: TableCardSection, index) => {
-          const fields = cardFields(row, section);
-          return fields.length ? (
-            <div key={section.key || index} class="kjun-table-card-section" role={section.label ? "group" : undefined} aria-label={section.label || undefined}>
-              <div class={"kjun-table-card-body " + (cardBody(section) === "rows" ? "kjun-table-card-body--rows" : "kjun-table-card-body--" + cardBody(section))}>
-                {fields.map(({ column: col, label, full }) => (
-                  <div key={col.key} class={"kjun-table-card-field" + (full ? " kjun-table-card-field--full" : "") +
-                    (section.labelAlign === "right" ? " kjun-table-card-field--label-right" : "")}>
-                    {label && <span class="kjun-table-card-label">{label}</span>}
-                    <span class="kjun-table-card-value">{c.cell(col, row, i)}</span>
-                  </div>
-                ))}
-              </div>
+  const card = (row: Row, i: number) => {
+    const { title, subtitle, highlight, badges, inline, footerActions, cardFooter, headerMover } = cardParts(row);
+    return (
+      <div key={state.key(row, i)} role="listitem" class={"kjun-table-card kjun-table-row-action " + c.customClass(row, i)} data-selectable={c.selectable || undefined}
+        data-selected={(c.selectable && state.selectedRow(row)) || undefined}
+        tabindex={c.clickable ? 0 : undefined} onKeydown={(event: KeyboardEvent) => c.rowKeyDown(event, row, i)} onClick={(event: MouseEvent) => { if (!fromNestedControl(event)) c.rowClick(row, i); }}>
+        {tiles ? [
+          (c.selectable || badges.length > 0) && <div class="kjun-table-card-header">{c.selectable && c.checkbox(row, i)}{badgeList(row, i, badges)}</div>,
+          heading(row, i, title),
+          subtitle && <div class="kjun-table-card-subtitle">{c.cell(subtitle, row, i)}</div>,
+          highlight && <div class="kjun-table-card-highlight"><span class="kjun-sr-only">{highlight.label} </span><span class="kjun-table-card-value">{c.cell(highlight, row, i)}</span></div>,
+        ] : [
+          <div class="kjun-table-card-header">
+            <div class="kjun-table-card-header-left">
+              {c.selectable && c.checkbox(row, i)}
+              {heading(row, i, title)}
+              {subtitle && <div class="kjun-table-card-subtitle">{c.cell(subtitle, row, i)}</div>}
             </div>
-          ) : null;
-        }),
-        cardFooter && (
-          <div class="kjun-table-card-footer">
-            {c.expandable && <div class="kjun-table-card-expand-toggle">{c.expand(row, i)}</div>}
-            {footerActions && <div class="kjun-table-card-actions" onClick={stop}>{c.cell(footerActions, row, i)}</div>}
-            {c.mover && !headerMover && <div class="kjun-table-card-actions" onClick={stop}>{c.mover(row, i)}</div>}
-          </div>
-        ),
-        c.expandable && state.expanded.includes(state.key(row, i)) && <div class="kjun-table-card-expand-content">{c.renderExpand(row, i)}</div>,
-      ]}
-    </div>
-  );
+            {badgeList(row, i, badges)}
+            {(inline.length > 0 || (c.mover && headerMover)) && (
+              <div class="kjun-table-card-header-actions" onClick={stop}>{inline.map(col => <span key={col.key}>{c.cell(col, row, i)}</span>)}{c.mover && headerMover && c.mover(row, i)}</div>
+            )}
+          </div>,
+          highlight && (
+            <div class="kjun-table-card-highlight">
+              <span class="kjun-table-card-label">{highlight.label}</span>
+              <span class="kjun-table-card-value">{c.cell(highlight, row, i)}</span>
+            </div>
+          ),
+          ...sections.map((section: TableCardSection, index) => {
+            const fields = cardFields(row, section);
+            return fields.length ? (
+              <div key={section.key || index} class="kjun-table-card-section" role={section.label ? "group" : undefined} aria-label={section.label || undefined}>
+                <div class={"kjun-table-card-body " + (cardBody(section) === "rows" ? "kjun-table-card-body--rows" : "kjun-table-card-body--" + cardBody(section))}>
+                  {fields.map(({ column: col, label, full }) => (
+                    <div key={col.key} class={"kjun-table-card-field" + (full ? " kjun-table-card-field--full" : "") +
+                      (section.labelAlign === "right" ? " kjun-table-card-field--label-right" : "")}>
+                      {label && <span class="kjun-table-card-label">{label}</span>}
+                      <span class="kjun-table-card-value">{c.cell(col, row, i)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null;
+          }),
+          cardFooter && (
+            <div class="kjun-table-card-footer">
+              {c.expandable && <div class="kjun-table-card-expand-toggle">{c.expand(row, i)}</div>}
+              {footerActions && <div class="kjun-table-card-actions" onClick={stop}>{c.cell(footerActions, row, i)}</div>}
+              {c.mover && !headerMover && <div class="kjun-table-card-actions" onClick={stop}>{c.mover(row, i)}</div>}
+            </div>
+          ),
+          c.expandable && state.expanded.includes(state.key(row, i)) && <div class="kjun-table-card-expand-content">{c.renderExpand(row, i)}</div>,
+        ]}
+      </div>
+    );
+  };
   const grouped = !!c.groups && !c.initialLoading && state.rows.length > 0, listed = !c.initialLoading && !grouped && state.rows.length > 0;
   // Like React: a list holds only its cards; the totals follow it.
   return [

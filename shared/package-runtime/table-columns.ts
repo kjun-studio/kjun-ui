@@ -11,15 +11,19 @@ export type TableHeaderCell<Column> =
   | { kind: "group"; key: string; label: string; span: number; columns: Column[] }
   | { kind: "column"; column: Column };
 
+export function tableGroupOwners(groups: readonly TableColumnGroup[]) {
+  const owner = new Map<string, number>();
+  groups.forEach((group, index) => group.columns.forEach(key => { if (!owner.has(key)) owner.set(key, index); }));
+  return owner;
+}
+
 /**
  * The header's top row when groups apply: a group over each run of its shown columns, and the other columns standing
  * alone across both rows. null when no group holds a shown column, so the header stays one row.
  */
 export function tableHeaderRows<Column extends { key: string }>(visible: readonly Column[], groups?: readonly TableColumnGroup[] | null): TableHeaderCell<Column>[] | null {
   if (!groups?.length) return null;
-  // A column listed by two groups belongs to the first.
-  const owner = new Map<string, number>();
-  groups.forEach((group, index) => group.columns.forEach(key => { if (!owner.has(key)) owner.set(key, index); }));
+  const owner = tableGroupOwners(groups);
   if (!visible.some(column => owner.has(column.key))) return null;
   const cells: TableHeaderCell<Column>[] = [];
   visible.forEach(column => {
@@ -86,15 +90,18 @@ export const tableStickyColumns = Object.assign(
   { select: selectColumn },
 );
 
-/**
- * Web: each sticky column's start, the widths of the sticky header cells before it added up (data-column marks them,
- * in the order drawn). Widths, not offsetLeft, since a stuck cell's offsetLeft includes how far it has been held.
- * Returns the same object when nothing moved.
- */
-export function tableStickyOffsets(table: HTMLTableElement, previous: Record<string, number>): Record<string, number> {
+/** Header DOM order differs from column order when a grouped column precedes a two-row header. */
+export function tableStickyOffsets(table: HTMLTableElement, previous: Record<string, number>, order: ReadonlySet<string>): Record<string, number> {
   const next: Record<string, number> = {};
+  const widths = new Map<string, number>();
+  for (const row of table.tHead?.rows ?? []) {
+    for (const cell of row.cells) if (cell.dataset.column !== undefined) widths.set(cell.dataset.column, cell.offsetWidth);
+  }
   let start = 0;
-  table.querySelectorAll<HTMLElement>("thead th[data-column]").forEach(cell => { next[cell.dataset.column!] = start; start += cell.offsetWidth; });
+  for (const key of order) {
+    next[key] = start;
+    start += widths.get(key) ?? 0;
+  }
   const keys = Object.keys(next);
   return keys.length === Object.keys(previous).length && keys.every(key => previous[key] === next[key]) ? previous : next;
 }

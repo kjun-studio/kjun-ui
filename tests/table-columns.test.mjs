@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tableHeaderRows, tableSpans } from '../shared/package-runtime/table-columns.ts';
+import { tableHeaderRows, tableSpans, tableStickyOffsets } from '../shared/package-runtime/table-columns.ts';
 
 const cols = keys => keys.map(key => ({ key }));
 const shape = rows => rows && rows.map(cell => cell.kind === 'group' ? `[${cell.label}:${cell.columns.map(c => c.key).join(',')}]` : cell.column.key);
@@ -45,4 +45,16 @@ test('only the leading run of sticky columns sticks, with the checkbox column', 
   assert.deepEqual([...run.keys], [tableStickyColumns.select, 'a', 'b']);
   assert.equal(run.edge, 'b');
   assert.equal(tableStickyColumns([{ key: 'a' }, { key: 'b', sticky: true }], true).keys.size, 0);
+});
+
+test('sticky offsets follow columns across header rows, including the selection column', () => {
+  const cell = (column, offsetWidth) => ({ dataset: { column }, offsetWidth });
+  const table = { tHead: { rows: [
+    { cells: [cell('check', 48), cell(undefined, 224), cell('c', 112)] },
+    { cells: [cell('a', 128), cell('b', 96)] },
+  ] } };
+  const order = new Set(['check','a','b','c']);
+  const positions = tableStickyOffsets(table, {}, order);
+  assert.deepEqual(positions, { check: 0, a: 48, b: 176, c: 272 });
+  assert.equal(tableStickyOffsets(table, positions, order), positions);
 });
