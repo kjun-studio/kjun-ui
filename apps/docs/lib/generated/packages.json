@@ -17,8 +17,8 @@
     "name": "@kjun-ui/vue3",
     "version": "0.26.0",
     "file": "kjun-ui-vue3-0.26.0.tgz",
-    "bytes": 909206,
-    "integrity": "sha512-pjhEY7Vfo63pORdeK7hOayoBtGWpE7+MegzCWOVF9KnAzufJE8Mpq7owQBGkIrNhLiiIsnphpYw3p3y3MclwAw=="
+    "bytes": 909211,
+    "integrity": "sha512-CmbbMVeLuhMHq5ywqmI5GGqqTttXITdeEthNY+eYG14aXm2T4l9kYG7NFOeMpMH+1m8esaoF0fB7z7IA/zzt1g=="
   },
   {
     "name": "@kjun-ui/react",
