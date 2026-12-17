@@ -6,6 +6,7 @@ import { isPlainNavigationClick } from "../../../shared/package-runtime/side-nav
 export type { NavigationIconStyle };
 import type { KjunMessages } from "../../../shared/package-runtime/messages";
 import { provide, shallowRef, watch, type ExtractPublicPropTypes, type PropType, type SlotsType, type VNodeChild } from "vue";
+import { safeLinkHref } from "../../../shared/package-runtime/external-link";
 import { trackBottomBar } from "../../../shared/package-runtime/bottom-bar";
 import { defineComponent } from "./runtime/component";
 import { tokens } from "@kjun-ui/tokens";
@@ -81,7 +82,7 @@ function destination(item: NavigationDestination, selected: boolean, m: KjunMess
   emit: { (event: "navigate", key: string, mouse: MouseEvent): void; (event: "reselect", key: string, mouse: MouseEvent): void }) {
   // A disabled destination keeps its link role and name (an <a> without href has neither) but leaves the tab order.
   return {
-    href: item.disabled ? undefined : item.href, role: item.disabled ? "link" : undefined, tabindex: item.disabled ? -1 : undefined,
+    href: item.disabled ? undefined : safeLinkHref(item.href), role: item.disabled ? "link" : undefined, tabindex: item.disabled ? -1 : undefined,
     "aria-label": navigationLabel(item.label, destinationBadge(item.badge), m.newContent, m.newCount), "aria-disabled": item.disabled || undefined, "aria-current": selected ? ("page" as const) : undefined,
     onClick: (event: MouseEvent) => {
       if (item.disabled) { event.preventDefault(); return; }

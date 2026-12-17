@@ -61,7 +61,7 @@ export function listRowChevron(kind: ListRowKind, expandable: boolean, chevron: 
 }
 
 // 처리 중에는 주소를 빼서 보조 클릭도 막고 링크 역할과 키보드 접근은 유지한다.
-export function listLinkProps(href: string, disabled: boolean, busy: boolean) {
+export function listLinkProps(href: string | undefined, disabled: boolean, busy: boolean) {
   return {
     href: disabled || busy ? undefined : href,
     role: disabled || busy ? "link" as const : undefined,

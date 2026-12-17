@@ -14,6 +14,7 @@ import { kjunListShapeKey } from "./runtime/list-context";
 import { kjunReorderKey, renderReorderControls, useReorder, type KjunListReorderControls, type KjunListReorderMove } from "./reorder-controls";
 import { reorderPlace } from "../../../shared/package-runtime/reorder";
 import { useKjunMessages } from "./runtime/messages";
+import { safeLinkHref } from "../../../shared/package-runtime/external-link";
 import { bindRadioKeyboard } from "../../../shared/package-runtime/radio-keyboard";
 export type { ListChoiceValue, ListGroupVariant, ListSectionSurface, ListSectionVariant, ListTrailingPosition } from "../../../shared/package-runtime/list-row";
 export type { ListLeadingSize } from "../../../shared/package-runtime/list-leading";
@@ -185,7 +186,7 @@ export const KjunListRow = defineComponent({
         : choiceRow
           ? <button class="kjun-list-main" type="button" role={kind} aria-checked={!!selected} {...label} aria-busy={props.busy || undefined} disabled={props.disabled} onClick={(event: MouseEvent) => onClick?.(event)}>{contents}</button>
         : props.href
-          ? <a class="kjun-list-main" {...listLinkProps(props.href, props.disabled, props.busy)} target={props.target} rel={linkRel(props.target, props.rel)} {...label} aria-current={now} aria-disabled={props.disabled || undefined} aria-busy={props.busy || undefined}
+          ? <a class="kjun-list-main" {...listLinkProps(safeLinkHref(props.href), props.disabled, props.busy)} target={props.target} rel={linkRel(props.target, props.rel)} {...label} aria-current={now} aria-disabled={props.disabled || undefined} aria-busy={props.busy || undefined}
               onClick={(event: MouseEvent) => { if (props.disabled) event.preventDefault(); else onClick?.(event); }}>{contents}</a>
         : onClick || props.onLongPress
           ? <button class="kjun-list-main" type="button" {...label} aria-current={now} aria-expanded={expandable ? !!props.expanded : undefined} aria-controls={expandable ? id + "-expanded" : undefined} aria-busy={props.busy || undefined} disabled={props.disabled} onClick={(event: MouseEvent) => onClick?.(event)}>{contents}</button>

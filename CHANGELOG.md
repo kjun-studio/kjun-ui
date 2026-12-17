@@ -8,6 +8,7 @@ KJUN UI 패키지(`@kjun-ui/icons`·`tokens`·`vue3`·`react`·`native`)는 같�
 - **KjunReorder** — 카드와 편집 폼을 세로 목록 안에서 옮깁니다. 웹은 손잡이와 이동 버튼을, Native는 이동 버튼을 제공합니다. 중첩된 목록은 따로 정렬합니다.
 - **ListRow** — 이동 행에서 `chevronPosition="title"`을 주면 화살표와 처리 중 스피너를 제목 옆에 두어 금액의 끝선을 맞춥니다. 기본 위치는 행 끝입니다.
 - **목록 동작** — 스위치가 섹션 선택값까지 바꾸지 않도록 하고, 웹에서 처리 중인 링크의 보조 클릭과 중첩 목록의 글꼴 간섭을 막았습니다. Native Web에서는 접힌 행의 접근성 연결을 유지합니다.
+- **Vue 3 링크 주소** — Card·ListRow·Breadcrumb·DropdownItem·BottomNavigation·FloatingNavigation·SideNavigation·KpiRow가 `javascript:`·`vbscript:`·`data:` 주소를 렌더링하지 않습니다. 상대 경로와 http·https·mailto·tel·앱 주소는 그대로 사용합니다. Breadcrumb `link` 슬롯에 직접 그리는 링크의 주소는 앱에서 확인하세요.
 - **목록 문서** — Vue 3 ListGroup 예제의 알림 스위치를 연결하고 비활성 범위와 선택 역할 안내를 수정했습니다. 거래 예제에서는 긴 급여 제목을 한 줄로 줄여 날짜와 잔액을 나란히 표시합니다.
 
 ## 0.26.0 — 2026-12-09

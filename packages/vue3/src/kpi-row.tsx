@@ -1,4 +1,5 @@
 import { type ExtractPublicPropTypes, type PropType, type VNodeChild, type SlotsType } from "vue";
+import { safeLinkHref } from "../../../shared/package-runtime/external-link";
 import { defineComponent } from "./runtime/component";
 import { tokens } from "@kjun-ui/tokens";
 import {
@@ -131,7 +132,7 @@ export const KjunKpiRow = defineComponent({
             const state = busy ? "loading" : present || item.valueSegments ? "ready" : "missing";
             // A link cell is a real link, so it opens in a new tab and its address can be copied; a busy link has no address.
             if (link) return (
-              <a key={i} class={className} href={busy ? undefined : item.href} data-state={state} aria-disabled={busy || undefined}
+              <a key={i} class={className} href={busy ? undefined : safeLinkHref(item.href)} data-state={state} aria-disabled={busy || undefined}
                 onClick={(event: MouseEvent) => (busy ? event.preventDefault() : emit("item-click", item, i, event))}>
                 {content}
               </a>

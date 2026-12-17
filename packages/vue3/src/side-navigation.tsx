@@ -8,6 +8,7 @@ import { checkSideNavigation, isPlainNavigationClick, isSideParent, isTitledSect
   type SideNavigationEntry, type SideNavigationHeadingLevel, type SideNavigationItem, type SideNavigationParent, type SideNavigationRail, type SideNavigationSection,
   type SideNavigationSubParent, type SideNavigationTitledSection } from "../../../shared/package-runtime/side-navigation";
 import { closeSideNavigationFlyout, sideNavigationArrowKey, sideNavigationOpensFlyout, type SideNavigationArrowOwner } from "../../../shared/package-runtime/side-navigation-keys";
+import { safeLinkHref } from "../../../shared/package-runtime/external-link";
 import { scrollSideNavigationRow, sideNavigationCurrentRow } from "../../../shared/package-runtime/side-navigation-scroll";
 import { computed, getCurrentInstance, nextTick, ref, useId, watch, type Component, type ExtractPublicPropTypes, type PropType, type SlotsType, type VNode, type VNodeChild } from "vue";
 import { defineComponent } from "./runtime/component";
@@ -198,10 +199,11 @@ export const KjunSideNavigation = defineComponent({
 
       const link = (mode: Mode, item: SideNavigationDestination, depth: 0 | 1 | 2) => {
         const selected = item.key === value, mark = navigationBadge(item.badge), elsewhere = sideNavigationOpensElsewhere(item), shown = sideNavigationShownLabel(item, mode.labelled);
-        const routed = !item.disabled && props.linkAs !== undefined;
-        // Typed as "a": the router link must render an <a> with these attributes. Disabled items always render a plain <a>.
+        const target = item.disabled ? undefined : safeLinkHref(item.href);
+        // A router link needs an address, so a disabled item or a blocked address renders a plain <a> without one.
+        const routed = target !== undefined && props.linkAs !== undefined;
+        // Typed as "a": the router link must render an <a> with these attributes.
         const Link = (routed ? props.linkAs : "a") as unknown as "a";
-        const target = item.disabled ? undefined : item.href;
         // A disabled destination keeps its link role and name (an <a> without href has neither) but leaves the tab order.
         return <Link {...{ [routed ? props.linkProp : "href"]: target }} class="kjun-side-navigation-item"
           data-child={depth ? "" : undefined} data-depth={depth === 2 ? "2" : undefined} role={item.disabled ? "link" : undefined} tabindex={item.disabled ? -1 : undefined}

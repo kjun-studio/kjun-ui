@@ -10,6 +10,7 @@ import { hasContent } from "./runtime/slots";
 import { accordionKeyTarget, openedFromValue, registerOpened, toggleOpened, trimToSingle, unregisterOpened } from "../../../shared/package-runtime/accordion-state";
 import { breadcrumbCurrent, collapseBreadcrumb, type BreadcrumbItem } from "../../../shared/package-runtime/breadcrumb";
 import { KjunDropdown, KjunDropdownItem } from "./dropdown";
+import { safeLinkHref } from "../../../shared/package-runtime/external-link";
 import { paginationItems, pageRows } from "../../../shared/package-runtime/pagination";
 
 interface AccordionContext { opened: () => ReadonlySet<string>; controlled: () => boolean; toggle: (id: string) => void; register: (id: string, defaultOpen: boolean) => () => void }
@@ -199,7 +200,7 @@ export const KjunBreadcrumb = defineComponent({
                   <li class="kjun-breadcrumb-item">
                     {position > 0 && separator()}
                     {item.to
-                      ? hasContent(link as VNode[] | undefined) ? link : <a href={item.to} aria-current={current ? "page" : undefined} onClick={(event: MouseEvent) => emit("navigate", item, event)}>{label}</a>
+                      ? hasContent(link as VNode[] | undefined) ? link : <a href={safeLinkHref(item.to)} aria-current={current ? "page" : undefined} onClick={(event: MouseEvent) => emit("navigate", item, event)}>{label}</a>
                       : <span aria-current={current ? "page" : undefined}>{label}</span>}
                   </li>
                 </Fragment>

@@ -6,6 +6,7 @@ import { defineComponent } from "./runtime/component";
 import { tokens, type CardElevation, type CardPadding, type CardRadius, type CardSurface } from "@kjun-ui/tokens";
 import { hasContent } from "./runtime/slots";
 import { kjunCardActionsKey } from "./runtime/keys";
+import { safeLinkHref } from "../../../shared/package-runtime/external-link";
 import { linkRel } from "../../../shared/package-runtime/list-row";
 import { KjunIcon } from "./button";
 
@@ -85,7 +86,7 @@ export const KjunCard = defineComponent({
       // A link card is an a element: the browser handles Enter; a disabled one keeps the link role without an href.
       // Like a native button, a pressable card presses once on Enter keydown (a held key does not repeat) and on Space release.
       const press = link ? {
-        href: props.disabled ? undefined : props.href, target: props.target, rel: linkRel(props.target, props.rel), role: props.disabled ? "link" : undefined,
+        href: props.disabled ? undefined : safeLinkHref(props.href), target: props.target, rel: linkRel(props.target, props.rel), role: props.disabled ? "link" : undefined,
         "aria-disabled": props.disabled || undefined, "aria-label": name, "data-pressable": "", onKeydown: userKeydown, onKeyup: userKeyup,
       } : props.pressable ? {
         // A caller's role (radio, checkbox, switch, as in a card picker) stays; the card still presses like a button.

@@ -11,6 +11,7 @@ import { FloatingPanel, focusReturnProp, readFocusReturn } from "./floating-pane
 import { useKjunId } from "./input";
 import { KjunTooltip } from "./popover";
 import { useFocusVisible } from "./runtime/focus-visible";
+import { safeLinkHref } from "../../../shared/package-runtime/external-link";
 import { createTypeahead } from "../../../shared/package-runtime/typeahead";
 
 // Submenus open in place: the menu shows one level at a time, with a back row at the top of a submenu.
@@ -260,7 +261,7 @@ export const KjunDropdownItem = defineComponent({
       const only = Array.isArray(label) && label.length === 1 ? label[0] : undefined;
       const text = props.textValue ?? (isVNode(only) && typeof only.children === "string" ? only.children : undefined);
       return (
-        <Tag ref={row.item} id={props.id} class="kjun-menu-item" data-variant={props.variant} href={props.disabled ? undefined : props.href} target={props.target}
+        <Tag ref={row.item} id={props.id} class="kjun-menu-item" data-variant={props.variant} href={props.disabled ? undefined : safeLinkHref(props.href)} target={props.target}
           // A boolean `selected` makes this a single-choice item and `checked` a toggle, like Native's radio and checkbox.
           role={selected !== null ? "menuitemradio" : props.checked !== null ? "menuitemcheckbox" : "menuitem"} aria-checked={state === null ? undefined : state}
           aria-keyshortcuts={props.shortcut} data-kjun-selected={selected === true || undefined} data-text-value={text} {...row.attrs()}>
