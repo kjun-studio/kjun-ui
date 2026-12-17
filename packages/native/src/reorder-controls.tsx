@@ -3,6 +3,7 @@ import { AccessibilityInfo, Platform, View } from "react-native";
 import { tokens } from "@kjun-ui/tokens";
 import { useKjunMessages } from "../../../shared/package-runtime/messages-context";
 import { createReorderMoves, reorderPlaceAmong, reorderWarning, type ReorderMove, type ReorderPlace } from "../../../shared/package-runtime/reorder";
+import { revealMoved } from "../../../shared/package-runtime/reorder-scroll";
 import type { ListChoiceValue } from "../../../shared/package-runtime/list-row";
 import { KjunButton, KjunIcon } from "./button";
 import { KjunText } from "./layout-primitives";
@@ -68,8 +69,15 @@ export function useReorder({ reorderable, order, shown, disabled, fixed, note, c
     const warning = reorderable ? reorderWarning(order, "onOrderChange") : null;
     if (warning) console.warn(warning);
   }, [reorderable, order]);
+  const pressed = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const done = moves.confirm(order);
+    if (Platform.OS === "web" && done) {
+      // Like Web: keep the moved row in view unless focus went elsewhere. Device apps scroll their own ScrollView.
+      const control = pressed.current, active = document.activeElement;
+      if (control?.isConnected && (active === control || active === document.body)) revealMoved(control);
+      pressed.current = null;
+    }
     if (confirmButtons && done && order && done.focus !== "handle")
       latest.current.onReorder?.({ value: done.value, from: done.to - done.focus, to: done.to, order: order.slice() });
   }, [order, confirmButtons, moves]);
@@ -77,6 +85,7 @@ export function useReorder({ reorderable, order, shown, disabled, fixed, note, c
   const context = useMemo<ReorderScope | null>(() => reorderable ? {
     order, shown, disabled, note,
     move: (value, step, name) => {
+      if (Platform.OS === "web") pressed.current = document.activeElement as HTMLElement | null;
       const result = moves.step(value, step, name);
       if (result && !confirmButtons) latest.current.onReorder?.(result);
     },

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { reorderBlocks, createReorderMoves, reorderPlaceAmong, reorderWarning, reorderConfirmed, reorderDragStep, reorderDuplicates, reorderFocus, reorderKeyAction, reorderMove, reorderPlace, reorderStep } from '../shared/package-runtime/reorder.ts';
+import { edgeScrollSpeed } from '../shared/package-runtime/reorder-scroll.ts';
 
 const order = ['a', 'b', 'c', 'd'];
 
@@ -86,6 +87,18 @@ test('a dragged row steps when the pointer passes the middle of its neighbour', 
   assert.equal(reorderDragStep(257, [{ top: 100, height: 56 }, { top: 156, height: 200 }], 0), 1);
   assert.equal(reorderDragStep(180, rows, 7), 0);
   assert.equal(reorderDragStep(Number.NaN, rows, 1), 0);
+});
+
+test('a drag scrolls only near an edge, faster toward it, and never in both directions in a small area', () => {
+  assert.equal(edgeScrollSpeed(300, 0, 600), 0);
+  assert.equal(edgeScrollSpeed(48, 0, 600), 0);
+  assert.equal(edgeScrollSpeed(24, 0, 600), -360);
+  assert.equal(edgeScrollSpeed(576, 0, 600), 360);
+  // Past the edge the speed stays at its limit.
+  assert.equal(edgeScrollSpeed(-200, 0, 600), -720);
+  assert.equal(edgeScrollSpeed(900, 0, 600), 720);
+  assert.equal(edgeScrollSpeed(30, 0, 60), 0);
+  assert.equal(edgeScrollSpeed(10, 40, 40), 0);
 });
 
 test('the handle grabs with Enter or Space, moves with the arrows, drops with Enter and cancels with Escape', () => {

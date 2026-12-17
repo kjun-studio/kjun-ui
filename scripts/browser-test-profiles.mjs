@@ -26,7 +26,7 @@ const componentGroups = {
   form: [...files('form-actions', 'form-group-fieldset', 'root-class', 'layout-primitives', 'input-design', 'interaction-states', 'feedback-input', 'quantity', 'number-input', 'bottom-action-bar-design'), ...fields, ...contracts],
   tabs: [...files('tabs-contract', 'tabs-design', 'accessibility-tabs', 'controlled-state', 'live-updates', 'component-motion', 'expanded', 'react-tabs-actions', 'press-title'), ...visuals],
   collapse: files('collapse', 'accordion-design', 'component-motion', 'list-expand', 'side-navigation', 'side-navigation-features'),
-  reorder: files('reorder', 'list-reorder', 'table-reorder', 'list-section'),
+  reorder: files('reorder', 'reorder-scroll', 'list-reorder', 'table-reorder', 'list-section'),
   accordion: [...files('accordion-design', 'controlled-state', 'component-motion', 'expanded', 'accessibility-components'), ...visuals],
   navigation: [...files('top-navigation-design', 'trail', 'bottom-navigation-design', 'bottom-bar-sticky', 'floating-navigation-design', 'bottom-action-bar-design', 'accessibility-components'), ...visuals],
   feedback: [...files('feedback-dialog', 'feedback-features', 'feedback-input', 'feedback-motion', 'copy-button-feedback', 'chip-toast-tokens', 'toast-stack', 'toast-features', 'component-motion', 'native-layout'), ...layers, ...contracts],

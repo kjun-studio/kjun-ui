@@ -3,6 +3,7 @@
 // The app owns the order, so every move is a request; announcing and focusing wait for the order that confirms it.
 import { tokens } from "@kjun-ui/tokens";
 import { createReorderMoves, reorderDragStep, reorderFocus, reorderKeyAction, reorderMove, reorderPlace, sameOrder, type ReorderKey, type ReorderMove } from "./reorder";
+import { createEdgeScroll, revealMoved } from "./reorder-scroll";
 
 export interface ReorderHost {
   order: () => readonly ReorderKey[] | undefined;
@@ -70,10 +71,12 @@ export function createReorderSession(host: ReorderHost) {
     const group = marks().find(mark => Number(mark.dataset.reorderIndex) === place.index);
     if (!group) return true;
     const previous = wanted === "handle" ? "handle" : wanted < 0 ? "up" : "down";
+    // A move by keyboard or button can take the row out of view. Someone working elsewhere is not scrolled away.
+    if (!active || active === doc.body || group.contains(active) || active.closest("[role=menu]")) revealMoved(group);
     if (active && active !== doc.body && active !== group.querySelector(`[data-reorder="${previous}"]`)) return true;
     const which = wanted === "handle" ? "handle" : reorderFocus(order, value, wanted, host.fixed?.());
     const control = which ? group.querySelector<HTMLElement>(`[data-reorder="${which}"]`) : null;
-    control?.focus();
+    control?.focus({ preventScroll: true });
     return !control || doc.activeElement === control;
   };
   const release = () => {
@@ -197,7 +200,7 @@ export function createReorderSession(host: ReorderHost) {
     },
     /** A pointer pressing a row's handle starts a drag; the row steps as the pointer passes its neighbours. */
     pointerDown(event: PressEvent, value: ReorderKey, name: string, menu = false) {
-      const doc = host.list()?.ownerDocument;
+      const list = host.list(), doc = list?.ownerDocument;
       tapped = null;
       if (host.disabled() || event.button !== 0 || !doc || session?.pointer != null || !hold(value, name, event.pointerId)) return;
       // No text selection while dragging.
@@ -205,6 +208,7 @@ export function createReorderSession(host: ReorderHost) {
       const { clientX, clientY } = event;
       pointerY = clientY;
       let tap = menu;
+      const edge = createEdgeScroll(list, clientY, tokens.extensions.calendar.longPressSlop);
       const withinTap = (p: PointerEvent) => Math.hypot(p.clientX - clientX, p.clientY - clientY) <= tokens.extensions.calendar.longPressSlop;
       // Document listeners rather than pointer capture: the row's elements are moved in the DOM as it steps.
       const mine = (pointer: PointerEvent) => pointer.pointerId === session?.pointer;
@@ -214,7 +218,10 @@ export function createReorderSession(host: ReorderHost) {
           tap = false;
           pointerY = pointer.clientY;
           advance();
+          edge.move(pointerY);
         },
+        // The rows pass under a still pointer, whoever scrolls.
+        scroll: () => { if (!tap) advance(); },
         pointerup: (pointer: PointerEvent) => {
           if (!mine(pointer)) return;
           if (tap && withinTap(pointer)) {
@@ -225,6 +232,8 @@ export function createReorderSession(host: ReorderHost) {
         pointercancel: (pointer: PointerEvent) => { if (mine(pointer)) end("cancel"); },
         keydown: (key: KeyboardEvent) => { if (key.key === "Escape") { key.preventDefault(); end("cancel"); } },
       });
+      const off = unbind;
+      unbind = () => { off?.(); edge.stop(); };
     },
     /** A browser may send a click even after dragging back to the same handle. */
     menuClick(event: { detail: number; stopPropagation: () => void }, value: ReorderKey) {
