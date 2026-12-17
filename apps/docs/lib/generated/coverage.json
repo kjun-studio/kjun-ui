@@ -2330,7 +2330,7 @@
       "title": "Reorder",
       "docs": "/components/reorder",
       "category": "layout",
-      "differences": "Vue는 v-model:order와 item 슬롯, React와 Native는 order·onOrderChange와 renderItem을 사용합니다. controlsPlacement=\"custom\"이면 moveControls를 카드 헤더 등 버튼 바깥에 한 번 넣습니다. Native는 controls와 관계없이 위·아래 버튼을 제공합니다.",
+      "differences": "Vue는 v-model:order와 item 슬롯, React와 Native는 order·onOrderChange와 renderItem을 사용합니다. controlsPlacement=\"custom\"이면 moveControls를 카드 헤더 등 버튼 바깥에 한 번 넣습니다. Native는 controls와 관계없이 위·아래 버튼을 제공합니다. 기기에서는 앱의 ScrollView가 옮긴 항목 위치로 스크롤하도록 onReorder에서 처리하세요.",
       "platforms": {
         "vue3": {
           "status": "implemented",
