@@ -111,4 +111,50 @@ for (const platform of ['react', 'vue3', 'native']) {
     expect(removed).toBe(true);
     await expect(log).toHaveText('+-');
   });
+
+  test(platform + ': 본문의 위아래 여백까지 한 번에 펼친다', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await openFixture(page, platform, '', 'blocks-long');
+    const body = page.locator('#margin');
+    await expect.poll(async () => (await body.boundingBox())?.height).toBe(72);
+    await page.getByText('Margin', { exact: true }).click();
+    await expect(body).toBeHidden();
+    const largestStep = await page.getByText('Margin', { exact: true }).evaluate(async button => {
+      button.click();
+      const start = performance.now();
+      let previous = 0, last = 0;
+      // 전환 끝부분의 변화만 본다. 여백이 빠지면 마지막에 32px이 한꺼번에 늘어난다.
+      while (performance.now() - start < 600) {
+        await new Promise(requestAnimationFrame);
+        const height = document.querySelector('#margin')!.getBoundingClientRect().height;
+        if (previous > 36) last = Math.max(last, height - previous);
+        previous = height;
+      }
+      return { last, height: previous };
+    });
+    expect(largestStep.height).toBe(72);
+    expect(largestStep.last).toBeLessThan(28);
+  });
+
+  test(platform + ': 안쪽 본문을 펼치고 접는 동안 바깥 높이가 내용을 따른다', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await openFixture(page, platform, '', 'blocks-long');
+    const outer = page.locator('#outer');
+    await expect.poll(async () => (await outer.boundingBox())?.height).toBe(40);
+    for (const end of [240, 40]) {
+      const cut = await page.getByText('Inner', { exact: true }).evaluate(async button => {
+        button.click();
+        const start = performance.now();
+        let most = 0;
+        while (performance.now() - start < 500) {
+          await new Promise(requestAnimationFrame);
+          const box = document.querySelector('#outer')!, content = box.firstElementChild!;
+          most = Math.max(most, Math.abs(content.getBoundingClientRect().height - box.getBoundingClientRect().height));
+        }
+        return most;
+      });
+      expect(cut).toBeLessThan(1);
+      expect((await outer.boundingBox())!.height).toBe(end);
+    }
+  });
 }

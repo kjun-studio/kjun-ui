@@ -25,11 +25,16 @@ for (const platform of ['vue3', 'react', 'native']) {
     const panel = frame.locator('#detail-conditions');
     const saved = await input.elementHandle();
     const toggle = frame.getByRole('button', { name: '상세 조건', exact: true });
-    await toggle.click();
+    // 고정된 상단 바에 가린 채 스크롤하는 동안 누르면 클릭이 버튼에 닿지 않는다.
+    const press = async () => {
+      await toggle.evaluate(button => button.scrollIntoView({ behavior: 'instant', block: 'center' }));
+      await toggle.click();
+    };
+    await press();
     await expect(input).toHaveCount(0);
     await expect(panel).toHaveCSS('display', 'none');
     await expect(panel.locator('input')).toHaveCount(1);
-    await toggle.click();
+    await press();
     await expect(input).toHaveValue('보관할 검색어');
     expect(await input.evaluate((el, previous) => el === previous, saved)).toBe(true);
 
@@ -40,9 +45,9 @@ for (const platform of ['vue3', 'react', 'native']) {
     await expect(page.locator('.playground')).toHaveAttribute('data-ready', 'true');
     await input.fill('닫으면 지울 검색어');
     await expect(panel).toHaveCSS('overflow', 'visible');
-    await toggle.click();
+    await press();
     await expect(panel.locator('input')).toHaveCount(0);
-    await toggle.click();
+    await press();
     await expect(input).toHaveValue('');
   });
 
