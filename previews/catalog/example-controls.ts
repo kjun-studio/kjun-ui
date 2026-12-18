@@ -401,6 +401,7 @@ export function renderControlExample(name: string, tools: ExampleTools): any {
         button("시트 열기", () => set("open", true)),
         h("KjunSheet", {
           open: get("open", false), onOpenChange: change("open"), title: settings.title || "필터", detents, closable: !!settings.closable,
+          ...(settings.dimFull ? { dimFrom: "full" } : {}),
           onDetentChange: (detent: string) => message("높이: " + detent),
         },
           h("KjunRadioGroup", { value: get("sort", rows[0]), onValueChange: change("sort"), ariaLabel: "정렬", options: rows.map(label => ({ value: label, label })) }),

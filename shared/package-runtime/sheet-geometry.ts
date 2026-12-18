@@ -27,11 +27,11 @@ export function sheetFrame({ windowHeight, safeAreaTop, safeAreaBottom, gap, key
 }
 
 /** Web overlay variables read by the sheet CSS (tokens sheet.css). */
-export function sheetOverlayVars({ safeArea = true, maxHeight }: { safeArea?: boolean; maxHeight?: number }) {
+export function sheetOverlayVars({ safeArea = true, maxHeight }: { safeArea?: boolean | undefined; maxHeight?: number | undefined }) {
   return {
     // The scope's safe area (see safe-area.ts), or none where the app already reserved it.
     "--_kjun-sheet-safe-top": safeArea ? "var(--_kjun-safe-area-top)" : "0px",
     "--_kjun-sheet-safe-bottom": safeArea ? "var(--_kjun-safe-area-bottom)" : "0px",
-    ...(maxHeight === undefined ? {} : { "--_kjun-sheet-max-height": `min(${maxHeight}px, 100dvh)` }),
+    ...(maxHeight === undefined ? {} : { "--_kjun-sheet-max-height": `min(${maxHeight}px, var(--_kjun-sheet-visible, 100dvh))` }),
   } as Record<string, string>;
 }

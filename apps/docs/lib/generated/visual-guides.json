@@ -8485,7 +8485,7 @@
         ],
         "sizes": [],
         "sizeDefault": "—",
-        "note": "매번 defaultDetent(없으면 첫 높이)로 열립니다. 손잡이나 헤더를 끌면 높이가 따라 바뀌고, 놓으면 가장 가까운 높이에 멈춥니다. 빠르게 튕기면 그 방향의 다음 높이로 갑니다. 가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫힙니다(closeOnDrag={false}로 끔). 터치로 본문을 맨 위에서 끌어내리면 시트가 함께 내려가고, 더 높은 단계가 남아 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠이나 지도처럼 자체 세로 동작이 있으면 bodyDrag={false}로 끕니다. 위쪽 모서리는 16px로 둥글고, 640px보다 넓은 화면에서는 최대 640px 폭으로 가운데에 놓입니다. 640px 이하에서는 바닥글 버튼이 폭을 나눠 채웁니다. 안전 영역은 KjunProvider의 safeArea를 따르며 Native는 화면 키보드 위로 올라갑니다(avoidKeyboard). 접근성 이름은 ariaLabel, 제목·header 영역, 기본 이름(패널) 순서로 정합니다."
+        "note": "매번 defaultDetent(없으면 첫 높이)로 열립니다. 손잡이나 헤더를 끌면 높이가 따라 바뀌고, 놓으면 가장 가까운 높이에 멈춥니다. 빠르게 튕기면 그 방향의 다음 높이로 갑니다. 가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫힙니다(closeOnDrag={false}로 끔). 터치로 본문을 맨 위에서 끌어내리면 시트가 함께 내려가고, 더 높은 단계가 남아 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠이나 지도처럼 자체 세로 동작이 있으면 bodyDrag={false}로 끕니다. 위쪽 모서리는 16px로 둥글고, 640px보다 넓은 화면에서는 최대 640px 폭으로 가운데에 놓입니다. 640px 이하에서는 바닥글 버튼이 폭을 나눠 채웁니다. 안전 영역은 KjunProvider의 safeArea를 따르며 화면 키보드가 나오면 키보드 위로 올라갑니다(avoidKeyboard, 웹은 visualViewport). dimFrom보다 낮게 멈춘 동안은 배경을 흐리지 않고 뒤 화면을 누를 수 있으며 포커스를 가두지 않습니다. 높이가 여러 개면 손잡이가 현재 높이(내용 높이·절반·전체)를 화면 낭독기에 알립니다. 접근성 이름은 ariaLabel, 제목·header 영역, 기본 이름(패널) 순서로 정합니다."
       },
       "react": {
         "figures": [
@@ -8531,7 +8531,7 @@
         ],
         "sizes": [],
         "sizeDefault": "—",
-        "note": "매번 defaultDetent(없으면 첫 높이)로 열립니다. 손잡이나 헤더를 끌면 높이가 따라 바뀌고, 놓으면 가장 가까운 높이에 멈춥니다. 빠르게 튕기면 그 방향의 다음 높이로 갑니다. 가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫힙니다(closeOnDrag={false}로 끔). 터치로 본문을 맨 위에서 끌어내리면 시트가 함께 내려가고, 더 높은 단계가 남아 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠이나 지도처럼 자체 세로 동작이 있으면 bodyDrag={false}로 끕니다. 위쪽 모서리는 16px로 둥글고, 640px보다 넓은 화면에서는 최대 640px 폭으로 가운데에 놓입니다. 640px 이하에서는 바닥글 버튼이 폭을 나눠 채웁니다. 안전 영역은 KjunProvider의 safeArea를 따르며 Native는 화면 키보드 위로 올라갑니다(avoidKeyboard). 접근성 이름은 ariaLabel, 제목·header 영역, 기본 이름(패널) 순서로 정합니다."
+        "note": "매번 defaultDetent(없으면 첫 높이)로 열립니다. 손잡이나 헤더를 끌면 높이가 따라 바뀌고, 놓으면 가장 가까운 높이에 멈춥니다. 빠르게 튕기면 그 방향의 다음 높이로 갑니다. 가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫힙니다(closeOnDrag={false}로 끔). 터치로 본문을 맨 위에서 끌어내리면 시트가 함께 내려가고, 더 높은 단계가 남아 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠이나 지도처럼 자체 세로 동작이 있으면 bodyDrag={false}로 끕니다. 위쪽 모서리는 16px로 둥글고, 640px보다 넓은 화면에서는 최대 640px 폭으로 가운데에 놓입니다. 640px 이하에서는 바닥글 버튼이 폭을 나눠 채웁니다. 안전 영역은 KjunProvider의 safeArea를 따르며 화면 키보드가 나오면 키보드 위로 올라갑니다(avoidKeyboard, 웹은 visualViewport). dimFrom보다 낮게 멈춘 동안은 배경을 흐리지 않고 뒤 화면을 누를 수 있으며 포커스를 가두지 않습니다. 높이가 여러 개면 손잡이가 현재 높이(내용 높이·절반·전체)를 화면 낭독기에 알립니다. 접근성 이름은 ariaLabel, 제목·header 영역, 기본 이름(패널) 순서로 정합니다."
       },
       "native": {
         "figures": [
@@ -8577,7 +8577,7 @@
         ],
         "sizes": [],
         "sizeDefault": "—",
-        "note": "매번 defaultDetent(없으면 첫 높이)로 열립니다. 손잡이나 헤더를 끌면 높이가 따라 바뀌고, 놓으면 가장 가까운 높이에 멈춥니다. 빠르게 튕기면 그 방향의 다음 높이로 갑니다. 가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫힙니다(closeOnDrag={false}로 끔). 터치로 본문을 맨 위에서 끌어내리면 시트가 함께 내려가고, 더 높은 단계가 남아 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠이나 지도처럼 자체 세로 동작이 있으면 bodyDrag={false}로 끕니다. 위쪽 모서리는 16px로 둥글고, 640px보다 넓은 화면에서는 최대 640px 폭으로 가운데에 놓입니다. 640px 이하에서는 바닥글 버튼이 폭을 나눠 채웁니다. 안전 영역은 KjunProvider의 safeArea를 따르며 Native는 화면 키보드 위로 올라갑니다(avoidKeyboard). 접근성 이름은 ariaLabel, 제목·header 영역, 기본 이름(패널) 순서로 정합니다."
+        "note": "매번 defaultDetent(없으면 첫 높이)로 열립니다. 손잡이나 헤더를 끌면 높이가 따라 바뀌고, 놓으면 가장 가까운 높이에 멈춥니다. 빠르게 튕기면 그 방향의 다음 높이로 갑니다. 가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫힙니다(closeOnDrag={false}로 끔). 터치로 본문을 맨 위에서 끌어내리면 시트가 함께 내려가고, 더 높은 단계가 남아 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠이나 지도처럼 자체 세로 동작이 있으면 bodyDrag={false}로 끕니다. 위쪽 모서리는 16px로 둥글고, 640px보다 넓은 화면에서는 최대 640px 폭으로 가운데에 놓입니다. 640px 이하에서는 바닥글 버튼이 폭을 나눠 채웁니다. 안전 영역은 KjunProvider의 safeArea를 따르며 화면 키보드가 나오면 키보드 위로 올라갑니다(avoidKeyboard, 웹은 visualViewport). dimFrom보다 낮게 멈춘 동안은 배경을 흐리지 않고 뒤 화면을 누를 수 있으며 포커스를 가두지 않습니다. 높이가 여러 개면 손잡이가 현재 높이(내용 높이·절반·전체)를 화면 낭독기에 알립니다. 접근성 이름은 ariaLabel, 제목·header 영역, 기본 이름(패널) 순서로 정합니다."
       }
     }
   },
@@ -9436,6 +9436,15 @@
         ],
         "sizes": [
           {
+            "id": "size-full",
+            "label": "full",
+            "description": "공개 size 속성의 비교 설정입니다.",
+            "settings": {
+              "visual": "{\"KjunModal\":{\"props\":{\"size\":\"full\"}}}"
+            },
+            "action": "모달 열기"
+          },
+          {
             "id": "size-sm",
             "label": "sm",
             "description": "공개 size 속성의 비교 설정입니다.",
@@ -9468,15 +9477,6 @@
             "description": "공개 size 속성의 비교 설정입니다.",
             "settings": {
               "visual": "{\"KjunModal\":{\"props\":{\"size\":\"xl\"}}}"
-            },
-            "action": "모달 열기"
-          },
-          {
-            "id": "size-full",
-            "label": "full",
-            "description": "공개 size 속성의 비교 설정입니다.",
-            "settings": {
-              "visual": "{\"KjunModal\":{\"props\":{\"size\":\"full\"}}}"
             },
             "action": "모달 열기"
           }
@@ -9550,6 +9550,15 @@
         ],
         "sizes": [
           {
+            "id": "size-full",
+            "label": "full",
+            "description": "공개 size 속성의 비교 설정입니다.",
+            "settings": {
+              "visual": "{\"KjunModal\":{\"props\":{\"size\":\"full\"}}}"
+            },
+            "action": "모달 열기"
+          },
+          {
             "id": "size-sm",
             "label": "sm",
             "description": "공개 size 속성의 비교 설정입니다.",
@@ -9582,15 +9591,6 @@
             "description": "공개 size 속성의 비교 설정입니다.",
             "settings": {
               "visual": "{\"KjunModal\":{\"props\":{\"size\":\"xl\"}}}"
-            },
-            "action": "모달 열기"
-          },
-          {
-            "id": "size-full",
-            "label": "full",
-            "description": "공개 size 속성의 비교 설정입니다.",
-            "settings": {
-              "visual": "{\"KjunModal\":{\"props\":{\"size\":\"full\"}}}"
             },
             "action": "모달 열기"
           }
@@ -9664,6 +9664,15 @@
         ],
         "sizes": [
           {
+            "id": "size-full",
+            "label": "full",
+            "description": "공개 size 속성의 비교 설정입니다.",
+            "settings": {
+              "visual": "{\"KjunModal\":{\"props\":{\"size\":\"full\"}}}"
+            },
+            "action": "모달 열기"
+          },
+          {
             "id": "size-sm",
             "label": "sm",
             "description": "공개 size 속성의 비교 설정입니다.",
@@ -9696,15 +9705,6 @@
             "description": "공개 size 속성의 비교 설정입니다.",
             "settings": {
               "visual": "{\"KjunModal\":{\"props\":{\"size\":\"xl\"}}}"
-            },
-            "action": "모달 열기"
-          },
-          {
-            "id": "size-full",
-            "label": "full",
-            "description": "공개 size 속성의 비교 설정입니다.",
-            "settings": {
-              "visual": "{\"KjunModal\":{\"props\":{\"size\":\"full\"}}}"
             },
             "action": "모달 열기"
           }

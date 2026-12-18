@@ -6,9 +6,16 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  /* The sheet stops short of the top: the top safe area plus the top gap, or the app's maxHeight. */
-  --_kjun-sheet-limit: var(--_kjun-sheet-max-height, calc(100dvh - var(--_kjun-sheet-safe-top) - var(--_kjun-extension-sheet-top-gap)));
+  /* The sheet stops short of the top: the top safe area plus the top gap, or the app's maxHeight. While the on-screen
+     keyboard shows, --_kjun-sheet-visible is the height above it and --_kjun-sheet-keyboard lifts the sheet clear of it
+     (sheet-keyboard.ts). */
+  --_kjun-sheet-limit: var(--_kjun-sheet-max-height, calc(var(--_kjun-sheet-visible, 100dvh) - var(--_kjun-sheet-safe-top) - var(--_kjun-extension-sheet-top-gap)));
+  padding-bottom: var(--_kjun-sheet-keyboard, 0px);
 }
+/* Below dimFrom the backdrop stays clear and presses reach the screen behind; only the panel takes them. */
+.kjun-sheet-overlay[data-undimmed] { pointer-events: none; }
+.kjun-sheet-overlay[data-undimmed] > .kjun-sheet { pointer-events: auto; }
+.kjun-scope.kjun-sheet-overlay[data-motion][data-motion-open][data-undimmed]::before { opacity: 0; }
 /* The scrim fades on its own layer so the panel stays opaque while it travels. */
 .kjun-sheet-overlay::before {
   content: "";
@@ -27,7 +34,7 @@
   border-top-left-radius: var(--_kjun-extension-sheet-radius);
   border-top-right-radius: var(--_kjun-extension-sheet-radius);
 }
-.kjun-sheet[data-detent="half"] { height: calc(100dvh * var(--_kjun-extension-sheet-half-ratio)); }
+.kjun-sheet[data-detent="half"] { height: calc(var(--_kjun-sheet-visible, 100dvh) * var(--_kjun-extension-sheet-half-ratio)); }
 .kjun-sheet[data-detent="full"] { height: var(--_kjun-sheet-limit); }
 .kjun-sheet-dialog {
   height: 100%;
@@ -38,6 +45,8 @@
   /* The panel surface extends under the bottom safe area; its content stays above it. */
   padding-bottom: var(--_kjun-sheet-safe-bottom);
 }
+/* The keyboard covers the bottom safe area while it shows. */
+.kjun-sheet-overlay[data-keyboard] .kjun-sheet-dialog { padding-bottom: 0; }
 /* The grab handle is a button: it closes the sheet, or steps through the detents when there are several. */
 .kjun-sheet-handle {
   display: flex;

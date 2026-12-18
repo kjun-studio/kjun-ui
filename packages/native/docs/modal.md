@@ -88,7 +88,7 @@ export default function Example() {
 - `onCancel` · `(() => void) | undefined` — 취소 행동이 실행되면 호출합니다.
 - `onConfirm` · `(() => void) | undefined` — 확인 행동이 실행되면 호출합니다. 저장 처리는 소비자가 담당합니다.
 - `title` · `string | undefined` · 기본값 `""` — 헤더·알림·패널의 제목입니다.
-- `size` · `"sm" | "md" | "lg" | "xl" | "full" | undefined` · 기본값 `"md"` — 이 컴포넌트의 크기 규격을 선택합니다.
+- `size` · `"full" | "sm" | "md" | "lg" | "xl" | undefined` · 기본값 `"md"` — 이 컴포넌트의 크기 규격을 선택합니다.
 - `closable` · `boolean | undefined` · 기본값 `true` — 닫기 버튼을 표시합니다.
 - `closeOnOverlay` · `boolean | undefined` · 기본값 `true` — 배경 오버레이 클릭·누름으로 닫기를 허용합니다.
 - `closeOnEsc` · `boolean | undefined` · 기본값 `true` — 웹 Escape 또는 지원 플랫폼의 뒤로 가기로 닫기를 허용합니다.

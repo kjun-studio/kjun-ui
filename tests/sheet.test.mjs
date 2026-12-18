@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sheetDetentList, sheetInitialDetent, sheetStops, sheetStopHeight, sheetRelease, sheetDragHeight, sheetDragFade, sheetNextDetent }
+import { sheetDetentList, sheetInitialDetent, sheetStops, sheetStopHeight, sheetRelease, sheetDragHeight, sheetDragFade, sheetNextDetent, sheetDimmed }
   from '../shared/package-runtime/sheet-detents.ts';
 import { sheetFrame, sheetOverlayVars } from '../shared/package-runtime/sheet-geometry.ts';
+import { sheetKeyboardInset } from '../shared/package-runtime/sheet-keyboard.ts';
 
 const sizes = { content: 300, window: 800, full: 712, halfRatio: 0.5 };
 
@@ -69,5 +70,28 @@ test('the sheet frame clears the top safe area plus the gap and makes room for t
   assert.equal(sheetFrame({ ...base, maxHeight: 2000 }).maxHeight, 800);
   assert.deepEqual(sheetFrame({ ...base, keyboard: 300 }), { maxHeight: 412, paddingBottom: 0, lift: 300 });
   assert.deepEqual(sheetOverlayVars({ safeArea: false, maxHeight: 400 }), {
-    '--_kjun-sheet-safe-top': '0px', '--_kjun-sheet-safe-bottom': '0px', '--_kjun-sheet-max-height': 'min(400px, 100dvh)' });
+    '--_kjun-sheet-safe-top': '0px', '--_kjun-sheet-safe-bottom': '0px', '--_kjun-sheet-max-height': 'min(400px, var(--_kjun-sheet-visible, 100dvh))' });
+});
+
+test('dimFrom dims and isolates only at or above its height', () => {
+  // Without dimFrom every detent dims.
+  assert.equal(sheetDimmed('auto', undefined, sizes), true);
+  assert.equal(sheetDimmed('auto', 'half', sizes), false);
+  assert.equal(sheetDimmed('half', 'half', sizes), true);
+  assert.equal(sheetDimmed('full', 'half', sizes), true);
+  // Content taller than half: auto rests above half, so it dims too.
+  assert.equal(sheetDimmed('auto', 'half', { ...sizes, content: 500 }), true);
+  // dimFrom need not be listed: full dims while half stays clear.
+  assert.equal(sheetDimmed('half', 'full', sizes), false);
+  assert.equal(sheetDimmed('half', 'nope', sizes), true);
+});
+
+test('the web keyboard inset is what the visual viewport leaves uncovered, ignoring browser chrome and zoom', () => {
+  assert.deepEqual(sheetKeyboardInset({ innerHeight: 800, height: 800, offsetTop: 0, scale: 1 }), { keyboard: 0, visible: 800 });
+  // A collapsing address bar is not a keyboard.
+  assert.deepEqual(sheetKeyboardInset({ innerHeight: 800, height: 744, offsetTop: 0, scale: 1 }), { keyboard: 0, visible: 800 });
+  assert.deepEqual(sheetKeyboardInset({ innerHeight: 800, height: 460, offsetTop: 0, scale: 1 }), { keyboard: 340, visible: 460 });
+  // iOS scrolls the visual viewport down as it focuses a field: the keyboard covers what lies below it.
+  assert.deepEqual(sheetKeyboardInset({ innerHeight: 800, height: 460, offsetTop: 120, scale: 1 }), { keyboard: 220, visible: 460 });
+  assert.deepEqual(sheetKeyboardInset({ innerHeight: 800, height: 400, offsetTop: 0, scale: 2 }), { keyboard: 0, visible: 800 });
 });

@@ -290,6 +290,8 @@ export const kjunPropValues = Object.freeze({
   }),
   KjunSheet: Object.freeze({
     defaultDetent: Object.freeze(["auto","full","half"] as const),
+    detent: Object.freeze(["auto","full","half"] as const),
+    dimFrom: Object.freeze(["auto","full","half"] as const),
   }),
   KjunSideNavigation: Object.freeze({
     collapsedParent: Object.freeze(["flyout","widen"] as const),

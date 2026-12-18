@@ -28,6 +28,9 @@ Vue 3는 `<KjunDrawer position="bottom" v-model:open="open">`를 `<KjunSheet v-m
 ### 추가 및 개선
 
 - **KjunSheet** — 화면 아래에서 올라오는 시트입니다. 손잡이를 누르거나 손잡이·헤더를 끌어내려 닫고, 뒤 화면 누르기와 Escape(Native는 뒤로 가기)로도 닫습니다. `detents`로 멈출 높이를 `auto`(내용 높이)·`half`(화면 절반)·`full`(위쪽 48px을 남긴 높이) 중에서 고르면, 끌어서 높이를 바꾸고 손잡이로 다음 높이에 갈 수 있습니다(`defaultDetent`, `onDetentChange`, Vue 3는 `detent-change`). 터치로 본문을 맨 위에서 끌어내리면 시트가 함께 내려가고, 더 높은 단계가 남아 있으면 위로 끌 때 시트가 먼저 커집니다(`bodyDrag={false}`로 끔). 640px보다 넓은 화면에서는 최대 640px 폭으로 가운데에 놓이고, 좁은 화면에서는 바닥글 버튼이 폭을 나눠 채웁니다(Vue 3·React·Native).
+- **Sheet 높이 제어·배경 흐림 범위** — `detent`(Vue 3는 `v-model:detent`)로 앱이 시트 높이를 옮길 수 있습니다. 열린 동안 값이 바뀌면 그 높이로 움직이고, 끌기·손잡이로 바뀐 높이는 계속 `onDetentChange`로 알립니다. `dimFrom`을 주면 그 높이보다 낮게 멈춘 동안 배경을 흐리지 않고 뒤 화면을 누르거나 스크롤할 수 있습니다(지도·목록 위 시트). 이때 포커스를 가두지 않고, Escape는 포커스가 시트 안에 있을 때만 닫습니다. Native는 `dimFrom`을 주면 Modal 창 대신 렌더링한 위치에 겹쳐 그리므로 화면의 최상위 View에 두세요(Vue 3·React·Native).
+- **Sheet 웹 화면 키보드** — 웹에서도 화면 키보드가 시트를 가리지 않게 키보드 위로 올리고, 높이 상한과 `half` 높이를 키보드 위 영역에 맞춥니다(`avoidKeyboard`, 기본 켜짐). 높이가 여러 개면 손잡이가 현재 높이를 화면 낭독기에 알립니다.
+- **Sheet 수정** — Native에서 끌어서 닫기를 앱이 막으면 시트가 제자리로 돌아오고, footer를 없애면 내용 높이를 다시 계산합니다. Native Web은 title 없이 header만 줄 때 header 영역으로 시트 이름을 정합니다. `@kjun-ui/react`는 `react-aria-components`가 쓰는 것과 같은 버전의 `react-aria`를 직접 의존합니다.
 - **TimePicker** — 휴대폰에서 여는 하단 선택 창을 Sheet로 바꿨습니다. 손잡이를 누르거나 끌어내려 닫을 수 있고, 시간 휠을 돌릴 때는 시트가 따라 움직이지 않습니다.
 
 ## 0.27.0 — 2026-12-18

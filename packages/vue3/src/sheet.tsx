@@ -1,10 +1,11 @@
 import { useKjunMessages } from "./runtime/messages";
-import { Teleport, ref, watch, onBeforeUnmount, type ExtractPublicPropTypes, type PropType, type SlotsType, type VNodeChild } from "vue";
+import { Teleport, ref, watch, watchEffect, onBeforeUnmount, type ExtractPublicPropTypes, type PropType, type SlotsType, type VNodeChild } from "vue";
 import { defineComponent } from "./runtime/component";
 import { tokens } from "@kjun-ui/tokens";
 import { sheetCloseStyle, sheetOverlayVars } from "../../../shared/package-runtime/sheet-geometry";
-import { sheetDetentList, sheetInitialDetent, sheetNextDetent, sheetStopHeight, type SheetDetent } from "../../../shared/package-runtime/sheet-detents";
-import { measureSheetStops, sheetAnimateHeight, sheetBodyGesture, sheetDragStart, type SheetGestureTarget } from "../../../shared/package-runtime/sheet-drag";
+import { sheetDetentList, sheetDimmed, sheetInitialDetent, sheetNextDetent, sheetStopHeight, type SheetDetent } from "../../../shared/package-runtime/sheet-detents";
+import { measureSheetSizes, measureSheetStops, sheetAnimateHeight, sheetBodyGesture, sheetDragStart, type SheetGestureTarget } from "../../../shared/package-runtime/sheet-drag";
+import { watchSheetKeyboard } from "../../../shared/package-runtime/sheet-keyboard";
 import { KjunButton, KjunIcon } from "./button";
 import { focusReturnProp, readFocusReturn, usePortalTarget } from "./floating-panel";
 import { useKjunId } from "./input";
@@ -22,6 +23,10 @@ const kjunSheetProps = {
   detents: { type: Array as PropType<readonly KjunSheetDetent[]>, default: undefined },
   /** The detent the sheet opens at each time; the first listed by default. */
   defaultDetent: { type: String as PropType<KjunSheetDetent>, default: undefined },
+  /** v-model:detent. The detent the app moves the sheet to; a change while open animates there. Drags and the handle emit update:detent and detent-change. */
+  detent: { type: String as PropType<KjunSheetDetent>, default: undefined },
+  /** The lowest detent that dims the screen behind and makes the sheet modal; below it the screen behind keeps working. Default: always. */
+  dimFrom: { type: String as PropType<KjunSheetDetent>, default: undefined },
   /** The grab handle above the header. A drag on it or the header moves the sheet; pressing it closes the sheet, or steps through the detents. */
   handle: { type: Boolean, default: true },
   /** A close button at the end of the title row (off: the handle, a drag, the backdrop and Escape close the sheet). */
@@ -42,14 +47,17 @@ const kjunSheetProps = {
   safeArea: { type: Boolean, default: true },
   /** Height limit in px; by default the sheet stops the top gap short of the top safe area. */
   maxHeight: { type: Number, default: undefined },
+  /** Keeps the sheet above the on-screen keyboard. */
+  avoidKeyboard: { type: Boolean, default: true },
 } as const;
 export type KjunSheetProps = ExtractPublicPropTypes<typeof kjunSheetProps>;
-/** v-model:open. Slots: default (body), header (replaces the title), headerActions (before the close button), footer.
+/** v-model:open, v-model:detent. Slots: default (body), header (replaces the title), headerActions (before the close button), footer.
  * Events: close, after-close, detent-change. */
 export const KjunSheet = defineComponent({
   name: "KjunSheet",
   props: kjunSheetProps,
-  emits: { "update:open": (_open: boolean) => true, close: () => true, "after-close": () => true, "detent-change": (_detent: KjunSheetDetent) => true },
+  emits: { "update:open": (_open: boolean) => true, close: () => true, "after-close": () => true, "detent-change": (_detent: KjunSheetDetent) => true,
+    "update:detent": (_detent: KjunSheetDetent) => true },
   slots: Object as SlotsType<{
     default?: () => VNodeChild;
     header?: () => VNodeChild;
@@ -59,26 +67,47 @@ export const KjunSheet = defineComponent({
   setup(props, { slots, emit }) {
     const m = useKjunMessages();
     const target = usePortalTarget();
+    const halfRatio = tokens.extensions.sheet.halfRatio;
     const list = () => sheetDetentList(props.detents);
-    const detent = ref<SheetDetent>(sheetInitialDetent(list(), props.defaultDetent));
-    // Every opening starts at the default detent.
-    watch(() => props.open, open => { if (open) detent.value = sheetInitialDetent(list(), props.defaultDetent); });
+    const requested = () => props.detent !== undefined && list().includes(props.detent) ? props.detent : undefined;
+    const initial = () => sheetInitialDetent(list(), requested() ?? props.defaultDetent);
+    const detent = ref<SheetDetent>(initial());
+    const dimmed = ref(!props.dimFrom);
+    // Every opening starts at the requested or default detent.
+    watch(() => props.open, open => { if (open) detent.value = initial(); });
     const close = () => { if (!props.open) return; emit("update:open", false); emit("close"); };
     const settle = (next: SheetDetent) => {
-      if (next !== detent.value) emit("detent-change", next);
+      if (next !== detent.value) { emit("update:detent", next); emit("detent-change", next); }
       detent.value = next;
     };
-    const { motion, layer } = useWindowLayer(() => props.open, close, () => props.closeOnEsc, tokens.motion.layerExit, () => emit("after-close"),
-      () => readFocusReturn(props.returnFocus));
-    const titleId = useKjunId("kjun-");
+    // Below dimFrom Escape closes the sheet only while focus is in it: the screen behind may be using the key.
+    const focused = () => !!panel.value?.contains(panel.value.ownerDocument.activeElement);
+    const { motion, layer } = useWindowLayer(() => props.open, close, () => props.closeOnEsc && (dimmed.value || focused()), tokens.motion.layerExit,
+      () => emit("after-close"), () => readFocusReturn(props.returnFocus));
+    const titleId = useKjunId("kjun-"), detentId = titleId + "-detent";
     const overlay = ref<HTMLElement | null>(null), panel = ref<HTMLElement | null>(null), dialog = ref<HTMLElement | null>(null);
-    // Keep the page isolated until the exit finishes; only the panel content becomes inert on close.
-    useModalOverlay(overlay, dialog, () => motion.present() && layer.active.value);
-    const press = useOutsidePress(() => panel.value, () => props.closeOnOverlay && props.open && layer.active.value, close);
+    // Keep the page isolated until the exit finishes; only the panel content becomes inert on close. Below dimFrom the
+    // page stays usable: no isolation and no closing on an outside press.
+    useModalOverlay(overlay, dialog, () => motion.present() && layer.active.value && dimmed.value);
+    const press = useOutsidePress(() => panel.value, () => props.closeOnOverlay && props.open && layer.active.value && dimmed.value, close);
+    // Whether this detent dims and isolates, measured once the panel has laid out (before paint, flush post).
+    watch([detent, () => props.dimFrom, panel], () => {
+      if (!props.dimFrom) dimmed.value = true;
+      else if (panel.value) dimmed.value = sheetDimmed(detent.value, props.dimFrom, measureSheetSizes(panel.value, halfRatio));
+    }, { flush: "post", immediate: true });
+    // Undimmed there is no isolation to move focus, so the opening moves it into the dialog, as react-aria's Dialog does.
+    watch(() => props.open && dialog.value, scope => {
+      if (scope && !dimmed.value && !scope.contains(scope.ownerDocument.activeElement)) scope.focus({ preventScroll: true });
+    }, { flush: "post" });
+    watchEffect(onCleanup => {
+      const node = overlay.value;
+      if (!props.open || !props.avoidKeyboard || !node) return;
+      onCleanup(watchSheetKeyboard(node));
+    }, { flush: "post" });
     const rootRef = bindWindowRoot(layer);
     const gesture: SheetGestureTarget = {
       overlay: () => overlay.value, panel: () => panel.value, detents: list,
-      halfRatio: tokens.extensions.sheet.halfRatio, distance: tokens.extensions.sheet.dismissDistance,
+      halfRatio, distance: tokens.extensions.sheet.dismissDistance,
       enabled: () => props.open && layer.active.value, dismissible: () => props.closeOnDrag, onSettle: settle, onDismiss: close,
     };
     const drag = sheetDragStart(gesture);
@@ -90,14 +119,20 @@ export const KjunSheet = defineComponent({
       bodyCleanup = body ? sheetBodyGesture(body, { ...gesture, enabled: () => props.bodyDrag && gesture.enabled() }) : null;
     };
     onBeforeUnmount(() => bodyCleanup?.());
+    // Moves to a detent from where the panel is now; notify reports it as the user's choice.
+    const moveTo = (next: SheetDetent, notify: boolean) => {
+      if (panel.value && next !== detent.value) {
+        const stops = measureSheetStops(panel.value, list(), halfRatio);
+        sheetAnimateHeight(panel.value, panel.value.getBoundingClientRect().height, sheetStopHeight(stops, next));
+      }
+      if (notify) settle(next); else detent.value = next;
+    };
+    watch(requested, next => { if (props.open && next && next !== detent.value) moveTo(next, false); });
     const pressHandle = () => {
       const steps = list().length > 1;
       if (!steps) { close(); return; }
       if (!panel.value) return;
-      const stops = measureSheetStops(panel.value, list(), tokens.extensions.sheet.halfRatio);
-      const next = sheetNextDetent(stops, detent.value);
-      sheetAnimateHeight(panel.value, panel.value.getBoundingClientRect().height, sheetStopHeight(stops, next));
-      settle(next);
+      moveTo(sheetNextDetent(measureSheetStops(panel.value, list(), halfRatio), detent.value), true);
     };
     return () => {
       const to = target();
@@ -113,6 +148,7 @@ export const KjunSheet = defineComponent({
       return (
         <Teleport to={to}>
           <div ref={overlay} class="kjun-scope kjun-sheet-overlay" data-motion="sheet" data-motion-open={String(motion.active())}
+            data-undimmed={dimmed.value ? undefined : ""}
             inert={!layer.active.value} style={{ zIndex: layer.zIndex.value, ...sheetOverlayVars(props) }} {...press}>
             <div ref={panel} class="kjun-sheet" inert={!props.open} data-detent={detent.value === "auto" ? undefined : detent.value}
               style={css({ zIndex: layer.state.zIndex(layer.id, "content") })}>
@@ -121,7 +157,10 @@ export const KjunSheet = defineComponent({
                 aria-label={explicitLabel || (titled ? undefined : m.value.panel)} aria-labelledby={explicitLabel || !titled ? undefined : titleId}
                 aria-describedby={props.ariaDescribedBy}>
                 {props.handle && (pressable
-                  ? <button type="button" class="kjun-sheet-handle" aria-label={steps ? m.value.resizeSheet : m.value.close} onClick={pressHandle} {...dragProps}><span /></button>
+                  ? <button type="button" class="kjun-sheet-handle" aria-label={steps ? m.value.resizeSheet : m.value.close}
+                    aria-describedby={steps ? detentId : undefined} onClick={pressHandle} {...dragProps}>
+                    <span />{steps && <span id={detentId} class="kjun-sr-only">{m.value.sheetDetent(detent.value)}</span>}
+                  </button>
                   : <div class="kjun-sheet-handle" aria-hidden="true" {...dragProps}><span /></div>)}
                 {(titled || props.closable || actions) && (
                   <div class="kjun-sheet-header" data-bare={titled ? undefined : ""} {...dragProps}>

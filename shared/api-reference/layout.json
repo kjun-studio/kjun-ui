@@ -248,6 +248,8 @@
       "title",
       "detents",
       "defaultDetent",
+      "detent",
+      "dimFrom",
       "handle",
       "closable",
       "closeOnOverlay",
@@ -259,7 +261,8 @@
       "ariaDescribedBy",
       "returnFocus",
       "safeArea",
-      "maxHeight"
+      "maxHeight",
+      "avoidKeyboard"
     ],
     "react": [
       "open",
@@ -271,7 +274,9 @@
       "children",
       "detents",
       "defaultDetent",
+      "detent",
       "onDetentChange",
+      "dimFrom",
       "handle",
       "closable",
       "closeOnOverlay",
@@ -285,7 +290,8 @@
       "ariaDescribedBy",
       "returnFocus",
       "safeArea",
-      "maxHeight"
+      "maxHeight",
+      "avoidKeyboard"
     ],
     "native": [
       "open",
@@ -297,7 +303,9 @@
       "children",
       "detents",
       "defaultDetent",
+      "detent",
       "onDetentChange",
+      "dimFrom",
       "handle",
       "closable",
       "closeOnOverlay",

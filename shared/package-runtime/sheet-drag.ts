@@ -1,6 +1,7 @@
 // Sheet gestures on the web. The decisions live in sheet-detents.ts and are shared with Native (PanResponder); this file
 // is framework-free DOM, so React and Vue 3 bind the same handlers.
-import { sheetDragFade, sheetDragHeight, sheetRelease, sheetStopHeight, sheetStops, type SheetDetent, type SheetStop } from "./sheet-detents";
+import { tokens } from "@kjun-ui/tokens";
+import { sheetDragFade, sheetDragHeight, sheetRelease, sheetStopHeight, sheetStops, type SheetDetent, type SheetDetentSizes, type SheetStop } from "./sheet-detents";
 
 // Presses on controls inside the handle or header (the close button, header actions) stay presses.
 const interactive = "button, a, input, select, textarea, [role='button'], [contenteditable='true']";
@@ -28,10 +29,14 @@ function reducedMotion() {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Each detent's height for this panel: its height limit, the window, and what the content needs. */
-export function measureSheetStops(panel: HTMLElement, detents: readonly SheetDetent[], halfRatio: number): SheetStop[] {
+/** What this panel's detents are measured from: its height limit, the visible window, and what the content needs. */
+export function measureSheetSizes(panel: HTMLElement, halfRatio: number): SheetDetentSizes {
   const view = panel.ownerDocument.defaultView ?? window;
-  const full = parseFloat(view.getComputedStyle(panel).maxHeight) || view.innerHeight;
+  // While the on-screen keyboard shows, the overlay carries the height left above it (sheet-keyboard.ts).
+  const overlay = panel.closest<HTMLElement>(".kjun-sheet-overlay");
+  const visible = overlay ? parseFloat(overlay.style.getPropertyValue("--_kjun-sheet-visible")) : NaN;
+  const windowHeight = Number.isFinite(visible) && visible > 0 ? visible : view.innerHeight;
+  const full = parseFloat(view.getComputedStyle(panel).maxHeight) || windowHeight;
   const dialog = panel.querySelector<HTMLElement>(".kjun-sheet-dialog");
   let content = 0;
   if (dialog) {
@@ -43,7 +48,12 @@ export function measureSheetStops(panel: HTMLElement, detents: readonly SheetDet
       content += child.classList.contains("kjun-sheet-body") ? child.scrollHeight : child.getBoundingClientRect().height;
     }
   }
-  return sheetStops(detents, { content, window: view.innerHeight, full, halfRatio });
+  return { content, window: windowHeight, full, halfRatio };
+}
+
+/** Each detent's height for this panel. */
+export function measureSheetStops(panel: HTMLElement, detents: readonly SheetDetent[], halfRatio: number): SheetStop[] {
+  return sheetStops(detents, measureSheetSizes(panel, halfRatio));
 }
 
 /** Moves the panel's height from one value to another, then hands the height back to the detent's own style. */
@@ -59,8 +69,8 @@ export function sheetAnimateHeight(panel: HTMLElement, from: number, to: number,
   const finish = () => { if (finished) return; finished = true; panel.removeEventListener("transitionend", onEnd); clear(); };
   const onEnd = (event: TransitionEvent) => { if (event.target === panel && event.propertyName === "height") finish(); };
   panel.addEventListener("transitionend", onEnd);
-  // transitionend never fires when the panel leaves or the transition is interrupted.
-  setTimeout(finish, 400);
+  // transitionend never fires when the panel leaves or the transition is interrupted; allow the motion and a margin.
+  setTimeout(finish, tokens.motion.layerEnter + 100);
 }
 
 /** One drag from start to release, shared by the pointer (handle and header) and touch (body) paths. */

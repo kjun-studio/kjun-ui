@@ -4,10 +4,10 @@ import { hasContent } from "../../../shared/package-runtime/content-presence";
 import { LayerScope, useLayer } from "../../../shared/package-runtime/use-layer";
 import { directionalShadow } from "../../../shared/package-runtime/elevation";
 import { sheetFrame } from "../../../shared/package-runtime/sheet-geometry";
-import { sheetDetentList, sheetDragHeight, sheetInitialDetent, sheetNextDetent, sheetRelease, sheetStopHeight, sheetStops,
+import { sheetDetentList, sheetDimmed, sheetDragHeight, sheetInitialDetent, sheetNextDetent, sheetRelease, sheetStopHeight, sheetStops,
   type SheetDetent, type SheetStop } from "../../../shared/package-runtime/sheet-detents";
 import { tokens } from "@kjun-ui/tokens";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Animated, PanResponder, Platform, Pressable, ScrollView, View, useWindowDimensions,
   type PanResponderGestureState, type ScrollViewProps, type ViewStyle } from "react-native";
 import { LayerBackdrop, screenCover } from "./layer-backdrop";
@@ -18,6 +18,7 @@ import { KjunButton, KjunIcon } from "./button";
 import { layerFooterItems } from "./modal";
 import { KText, content } from "./internal";
 import { ScopedNativeModal } from "./overlay-host";
+import { InPlaceSheetWindow, inPlaceRootStyle } from "./sheet-host";
 import { useKjunSafeArea, useKjunStyles } from "./provider";
 
 export type KjunSheetDetent = SheetDetent;
@@ -35,8 +36,13 @@ export interface KjunSheetProps {
   detents?: readonly KjunSheetDetent[];
   /** The detent the sheet opens at each time; the first listed by default. */
   defaultDetent?: KjunSheetDetent;
+  /** The detent the app moves the sheet to; a change while open animates there. Drags and the handle still report through onDetentChange. */
+  detent?: KjunSheetDetent;
   /** Called when a drag or the handle moves the sheet to another detent. */
   onDetentChange?: (detent: KjunSheetDetent) => void;
+  /** The lowest detent that dims the screen behind and makes the sheet modal; below it the screen behind keeps working. Default: always.
+   * With dimFrom the sheet is drawn in place over the view it is rendered in instead of a native window: render it at the screen's root. */
+  dimFrom?: KjunSheetDetent;
   /** The grab handle above the header (default true). A drag on it or the header moves the sheet; pressing it closes the sheet, or steps through the detents. */
   handle?: boolean;
   /** A close button at the end of the title row (default false: the handle, a drag, the backdrop and the back button close the sheet). */
@@ -77,7 +83,9 @@ export function KjunSheet({
   children,
   detents,
   defaultDetent,
+  detent: requestedDetent,
   onDetentChange,
+  dimFrom,
   handle = true,
   closable = false,
   closeOnOverlay = true,
@@ -101,9 +109,11 @@ export function KjunSheet({
   const panelWidth = compact ? window.width : Math.min(window.width, geometry.maxWidth);
   // Without a title or header only the actions remain: no title band, no empty text.
   const titled = !!title || hasContent(header), hasActions = hasContent(headerActions);
-  const list = sheetDetentList(detents), initial = sheetInitialDetent(list, defaultDetent);
+  const list = sheetDetentList(detents);
+  const requested = requestedDetent !== undefined && list.includes(requestedDetent) ? requestedDetent : undefined;
+  const initial = sheetInitialDetent(list, requested ?? defaultDetent);
   const [detent, setDetent] = useState<SheetDetent>(initial);
-  // Every opening starts at the default detent.
+  // Every opening starts at the requested or default detent.
   useEffect(() => { if (open) setDetent(initial); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   // The modal root's own height: a resizing Android window shrinks it for the keyboard; elsewhere it equals the window.
   const [rootHeight, setRootHeight] = useState(0);
@@ -116,7 +126,10 @@ export function KjunSheet({
   const part = (key: keyof typeof parts, value: number) => setParts(old => Math.abs(old[key] - value) < 0.5 ? old : { ...old, [key]: value });
   const contentHeight = parts.body > 0 ? parts.top + parts.body + parts.footer + frame.paddingBottom : parts.natural;
   const sized = contentHeight > 0;
-  const stops = sheetStops(list, { content: contentHeight, window: windowHeight - keyboard, full: frame.maxHeight, halfRatio: geometry.halfRatio });
+  const sizes = { content: contentHeight, window: windowHeight - keyboard, full: frame.maxHeight, halfRatio: geometry.halfRatio };
+  const stops = sheetStops(list, sizes);
+  // Below dimFrom the backdrop stays clear and the screen behind keeps its touches (the sheet is drawn in place).
+  const inPlace = dimFrom !== undefined, dimmed = sheetDimmed(detent, dimFrom, sizes);
   const rest = sheetStopHeight(stops, detent);
   const motion = useNativePresence(open, tokens.motion.layerEnter, tokens.motion.layerExit, sized, 0, { enterEasing: motionEmphasized });
   // The backdrop waits with the panel, so a sheet still being measured never shows a dimmed screen alone.
@@ -130,7 +143,13 @@ export function KjunSheet({
     setDetent(next);
     if (next !== latest.current.detent) onDetentChange?.(next);
   };
-  const layer = useLayer(open, motion.present, "window", () => { if (closeOnEsc) close(); });
+  // Below dimFrom Escape (Native Web) closes the sheet only while focus is in it: the screen behind may be using the key.
+  const panelNode = useRef<unknown>(null);
+  const focused = () => {
+    const node = panelNode.current as { contains?: (other: unknown) => boolean } | null;
+    return Platform.OS !== "web" || typeof document === "undefined" || !!node?.contains?.(document.activeElement);
+  };
+  const layer = useLayer(open, motion.present, "window", () => { if (closeOnEsc && (latest.current.dimmed || focused())) close(); });
   // The panel's height follows drags and detent changes (layout, so the JS driver); below the lowest stop it sinks instead
   // (a transform, on the native driver), and the backdrop thins with it.
   const height = useRef(new Animated.Value(0)).current, sink = useRef(new Animated.Value(0)).current;
@@ -165,8 +184,8 @@ export function KjunSheet({
     if (!now.enabled || !now.bodyDrag || Math.abs(dy) <= Math.abs(dx) || Math.abs(dy) < touchSlop) return false;
     return dy > 0 ? scrollY.current <= 0 : now.stops.some(stop => stop.height > shown.current + 1);
   };
-  const latest = useRef({ stops, rest, detent, close, settle, enabled: false, closeOnDrag, bodyDrag, capture });
-  latest.current = { stops, rest, detent, close, settle, enabled: open && layer.active, closeOnDrag, bodyDrag, capture };
+  const latest = useRef({ open, stops, rest, detent, dimmed, close, settle, enabled: false, closeOnDrag, bodyDrag, capture });
+  latest.current = { open, stops, rest, detent, dimmed, close, settle, enabled: open && layer.active, closeOnDrag, bodyDrag, capture };
   const animateTo = (target: number, done?: () => void) => {
     moving.current = true;
     Animated.parallel([
@@ -194,8 +213,13 @@ export function KjunSheet({
         const current = latest.current.stops;
         const result = sheetRelease({ stops: current, height: visible(g, current), velocity: g.vy, distance: geometry.dismissDistance,
           dismissible: latest.current.closeOnDrag });
-        // Closing keeps the dropped position: the exit continues from there.
-        if (result === "dismiss") { moving.current = false; latest.current.close(); return; }
+        // Closing keeps the dropped position: the exit continues from there. If the app keeps the sheet open, it returns to rest.
+        if (result === "dismiss") {
+          moving.current = false;
+          latest.current.close();
+          requestAnimationFrame(() => requestAnimationFrame(() => { if (latest.current.open) animateTo(latest.current.rest); }));
+          return;
+        }
         animateTo(sheetStopHeight(current, result));
         latest.current.settle(result);
       },
@@ -218,6 +242,24 @@ export function KjunSheet({
         onMoveShouldSetPanResponderCapture: (_event, g) => latest.current.capture(g.dx, g.dy) }),
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!open || !requested || requested === latest.current.detent) return;
+    animateTo(sheetStopHeight(latest.current.stops, requested));
+    setDetent(requested);
+  }, [requested]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A footer that goes away lays out no more: drop its height from what the content needs.
+  const hasFooter = hasContent(footer);
+  useEffect(() => { if (!hasFooter) part("footer", 0); }, [hasFooter]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The backdrop fades in and out as the sheet crosses dimFrom.
+  const dimLevel = useRef(new Animated.Value(dimmed ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(dimLevel, { toValue: dimmed ? 1 : 0, duration: dimmed ? tokens.motion.backdrop : tokens.motion.backdropExit,
+      useNativeDriver: nativeDriver }).start();
+  }, [dimmed, dimLevel]);
+  const titleId = "kjun-" + useId();
+  // A header without a title has no text to read out: Native Web names the sheet by that area, as the web packages do.
+  // Devices fall back to the default name (the docs ask for ariaLabel there).
+  const labelledByTitle = Platform.OS === "web" && !ariaLabel && !title && hasContent(header);
   const steps = list.length > 1;
   // A lone detent's handle closes the sheet, so it only acts while a drag may close it too.
   const pressable = steps || closeOnDrag;
@@ -232,7 +274,7 @@ export function KjunSheet({
   const lowest = stops[0]?.height ?? 0;
   const dragFade = sink.interpolate({ inputRange: [0, Math.max(lowest, 1)], outputRange: [1, 0], extrapolate: "clamp" });
   // iOS keeps dismissing the native window after visible turns false; report once it is gone so the next sheet can open.
-  const iosDismiss = Platform.OS === "ios";
+  const iosDismiss = Platform.OS === "ios" && !inPlace;
   useAfterClose(motion.present, onAfterClose, !iosDismiss);
   // What the body's scroller gets, whether it is the sheet's own ScrollView or the app's (renderScrollView).
   const scroller: ScrollViewProps = {
@@ -252,102 +294,116 @@ export function KjunSheet({
   const handleBar = <View style={{ width: geometry.handleWidth, height: geometry.handleHeight, borderRadius: geometry.handleRadius,
     backgroundColor: dragging ? colors.textTertiary : colors.borderStrong }} />;
   const handleStyle: ViewStyle = { alignItems: "center", minHeight: geometry.handlePress, paddingTop: geometry.handleSpace };
-  return (
-    <LayerScope.Provider value={layer.id}>
-    <ScopedNativeModal
-      visible={motion.present}
-      onDismiss={iosDismiss ? () => { if (!open) onAfterClose?.(); } : undefined}
-      transparent
-      onRequestClose={() => {
-        if (closeOnEsc) close();
-      }}
-      animationType="none"
-      // Like KjunModal: the window starts at the screen top, so keyboard overlap and safeAreaTop measure from y=0.
-      statusBarTranslucent
-    >
-      <View onLayout={event => setRootHeight(event.nativeEvent.layout.height)} style={{ flex: 1, justifyContent: "flex-end", alignItems: "center" }}>
-        <Animated.View style={{ pointerEvents: open ? "auto" : "none", ...screenCover(), opacity: Animated.multiply(backdrop.opacity, dragFade) }}>
-          <LayerBackdrop onPress={() => { if (closeOnOverlay) close(); }} style={{ position: "absolute", inset: 0, backgroundColor: colors.overlay }} />
-        </Animated.View>
+  const requestClose = () => { if (closeOnEsc) close(); };
+  const sheetView = (
+    <View onLayout={event => setRootHeight(event.nativeEvent.layout.height)}
+      style={inPlace ? inPlaceRootStyle : { flex: 1, justifyContent: "flex-end", alignItems: "center" }}>
+      <Animated.View style={{ pointerEvents: open && dimmed ? "auto" : "none", ...screenCover(),
+        opacity: Animated.multiply(Animated.multiply(backdrop.opacity, dragFade), dimLevel) }}>
+        {/* RN Web does not pass the wrapper's pointerEvents down: the backdrop itself must let presses through. */}
+        <LayerBackdrop onPress={() => { if (closeOnOverlay) close(); }}
+          style={{ position: "absolute", inset: 0, backgroundColor: colors.overlay, pointerEvents: open && dimmed ? "auto" : "none" }} />
+      </Animated.View>
+      <Animated.View
+        accessibilityElementsHidden={!open}
+        importantForAccessibility={open ? "auto" : "no-hide-descendants"}
+        {...(!open ? { inert: true } : {})}
+        ref={node => { panelNode.current = node; const entry = layer.state.entries.get(layer.id); if (entry && node && typeof node === "object" && "focus" in node) entry.root = node; }}
+        accessibilityViewIsModal={dimmed}
+        accessibilityLabel={labelledByTitle ? undefined : ariaLabel || title || m.panel}
+        onAccessibilityEscape={closeOnEsc ? close : undefined}
+        {...(Platform.OS === "web"
+          ? { role: "dialog", "aria-modal": dimmed, ...(labelledByTitle ? { "aria-labelledby": titleId } : {}),
+            ...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {}) }
+          : {})}
+        style={{ pointerEvents: open ? "auto" : "none",
+          opacity: sized ? 1 : 0,
+          transform: [{ translateY: Animated.add(motion.progress.interpolate({ inputRange: [0, 1], outputRange: [rest || windowHeight, 0] }), sink) }],
+          width: panelWidth,
+          marginBottom: frame.lift,
+          borderTopLeftRadius: geometry.radius,
+          borderTopRightRadius: geometry.radius,
+          boxShadow: directionalShadow(tokens.extensions.sheet.elevation, "bottom").map(({ colorRole, ...layer }) => ({ ...layer, color: colors[colorRole] })),
+          backgroundColor: colors.surface,
+        }}
+      >
         <Animated.View
-          accessibilityElementsHidden={!open}
-          importantForAccessibility={open ? "auto" : "no-hide-descendants"}
-          {...(!open ? { inert: true } : {})}
-          ref={node => { const entry = layer.state.entries.get(layer.id); if (entry && node && typeof node === "object" && "focus" in node) entry.root = node; }}
-          accessibilityViewIsModal
-          accessibilityLabel={ariaLabel || title || m.panel}
-          onAccessibilityEscape={closeOnEsc ? close : undefined}
-          {...(Platform.OS === "web"
-            ? { role: "dialog", "aria-modal": true, ...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {}) }
-            : {})}
-          style={{ pointerEvents: open ? "auto" : "none",
-            opacity: sized ? 1 : 0,
-            transform: [{ translateY: Animated.add(motion.progress.interpolate({ inputRange: [0, 1], outputRange: [rest || windowHeight, 0] }), sink) }],
-            width: panelWidth,
-            marginBottom: frame.lift,
-            borderTopLeftRadius: geometry.radius,
-            borderTopRightRadius: geometry.radius,
-            boxShadow: directionalShadow(tokens.extensions.sheet.elevation, "bottom").map(({ colorRole, ...layer }) => ({ ...layer, color: colors[colorRole] })),
-            backgroundColor: colors.surface,
-          }}
+          onLayout={event => { if (!sized || parts.body === 0) part("natural", event.nativeEvent.layout.height); }}
+          style={{ height: sized ? height : undefined, maxHeight: frame.maxHeight, paddingBottom: frame.paddingBottom, overflow: "hidden" }}
         >
-          <Animated.View
-            onLayout={event => { if (!sized || parts.body === 0) part("natural", event.nativeEvent.layout.height); }}
-            style={{ height: sized ? height : undefined, maxHeight: frame.maxHeight, paddingBottom: frame.paddingBottom, overflow: "hidden" }}
-          >
-            <View {...pan.top.panHandlers} onLayout={event => part("top", event.nativeEvent.layout.height)} style={dragSurface}>
-              {handle && (pressable
-                ? <Pressable accessibilityRole="button" accessibilityLabel={steps ? m.resizeSheet : m.close} onPress={pressHandle} style={handleStyle}>{handleBar}</Pressable>
-                : <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={handleStyle}>{handleBar}</View>)}
-              {(titled || closable || hasActions) && (
-                <View style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: titled ? "space-between" : "flex-end",
-                  paddingTop: handle ? geometry.handleSpace : geometry.paddingY,
-                  paddingBottom: titled ? geometry.paddingY : 0,
-                  paddingHorizontal: geometry.paddingX,
-                }}>
-                  {titled && (
-                    <View style={{ flex: 1, paddingRight: geometry.titleActionGap }}>
-                      {hasContent(header) ? content(header) : <KText accessibilityRole="header" style={typeStyle("sectionTitle")}>{title}</KText>}
-                    </View>
-                  )}
-                  {(hasActions || closable) && (
-                    // The last glyph sits on the content edge; its button inset hangs into the header padding.
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: geometry.headerActionGap, marginRight: (geometry.closeIconSize - geometry.closeSize) / 2 }}>
-                      {hasActions && content(headerActions)}
-                      {closable && (
-                        <KjunButton size="sm" variant="ghost" ariaLabel={m.close} onPress={close}
-                          style={{ borderRadius: geometry.closeRadius, width: geometry.closeSize, height: geometry.closeSize, minWidth: 0, paddingHorizontal: 0, paddingVertical: 0 }}
-                        ><KjunIcon name="x" size={geometry.closeIconSize} /></KjunButton>
-                      )}
-                    </View>
-                  )}
-                </View>
-              )}
-            </View>
-            <View ref={bodyArea} {...pan.body.panHandlers} style={{ flexGrow: sized ? 1 : 0, flexShrink: 1, minHeight: 0 }}>
-              {renderScrollView ? renderScrollView(scroller) : <ScrollView {...scroller} />}
-            </View>
-            {hasContent(footer) && (
-              <View onLayout={event => part("footer", event.nativeEvent.layout.height)} style={{
+          <View {...pan.top.panHandlers} onLayout={event => part("top", event.nativeEvent.layout.height)} style={dragSurface}>
+            {handle && (pressable
+              ? <Pressable accessibilityRole="button" accessibilityLabel={steps ? m.resizeSheet : m.close}
+                // Devices read the current height as the button's value; React Native Web drops it, so the web describes it as the web packages do.
+                accessibilityValue={steps ? { text: m.sheetDetent(detent) } : undefined}
+                {...(steps && Platform.OS === "web" ? { "aria-describedby": titleId + "-detent" } : {})}
+                onPress={pressHandle} style={handleStyle}>
+                {handleBar}
+                {steps && Platform.OS === "web" && <KText nativeID={titleId + "-detent"} style={{ display: "none" }}>{m.sheetDetent(detent)}</KText>}
+              </Pressable>
+              : <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={handleStyle}>{handleBar}</View>)}
+            {(titled || closable || hasActions) && (
+              <View style={{
                 flexDirection: "row",
-                flexWrap: "wrap",
-                justifyContent: "flex-end",
-                gap: geometry.footerGap,
-                // The body's bottom padding is the gap above the footer, as on the web.
-                paddingTop: noPadding ? geometry.paddingY : 0,
-                paddingBottom: geometry.paddingY,
+                alignItems: "center",
+                justifyContent: titled ? "space-between" : "flex-end",
+                paddingTop: handle ? geometry.handleSpace : geometry.paddingY,
+                paddingBottom: titled ? geometry.paddingY : 0,
                 paddingHorizontal: geometry.paddingX,
               }}>
-                {layerFooterItems(footer, compact)}
+                {titled && (
+                  <View nativeID={titleId} style={{ flex: 1, paddingRight: geometry.titleActionGap }}>
+                    {hasContent(header) ? content(header) : <KText accessibilityRole="header" style={typeStyle("sectionTitle")}>{title}</KText>}
+                  </View>
+                )}
+                {(hasActions || closable) && (
+                  // The last glyph sits on the content edge; its button inset hangs into the header padding.
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: geometry.headerActionGap, marginRight: (geometry.closeIconSize - geometry.closeSize) / 2 }}>
+                    {hasActions && content(headerActions)}
+                    {closable && (
+                      <KjunButton size="sm" variant="ghost" ariaLabel={m.close} onPress={close}
+                        style={{ borderRadius: geometry.closeRadius, width: geometry.closeSize, height: geometry.closeSize, minWidth: 0, paddingHorizontal: 0, paddingVertical: 0 }}
+                      ><KjunIcon name="x" size={geometry.closeIconSize} /></KjunButton>
+                    )}
+                  </View>
+                )}
               </View>
             )}
-          </Animated.View>
+          </View>
+          <View ref={bodyArea} {...pan.body.panHandlers} style={{ flexGrow: sized ? 1 : 0, flexShrink: 1, minHeight: 0 }}>
+            {renderScrollView ? renderScrollView(scroller) : <ScrollView {...scroller} />}
+          </View>
+          {hasContent(footer) && (
+            <View onLayout={event => part("footer", event.nativeEvent.layout.height)} style={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              justifyContent: "flex-end",
+              gap: geometry.footerGap,
+              // The body's bottom padding is the gap above the footer, as on the web.
+              paddingTop: noPadding ? geometry.paddingY : 0,
+              paddingBottom: geometry.paddingY,
+              paddingHorizontal: geometry.paddingX,
+            }}>
+              {layerFooterItems(footer, compact)}
+            </View>
+          )}
         </Animated.View>
-      </View>
-    </ScopedNativeModal>
+      </Animated.View>
+    </View>
+  );
+  return (
+    <LayerScope.Provider value={layer.id}>
+    {inPlace
+      ? <InPlaceSheetWindow visible={motion.present} zIndex={layer.zIndex} onRequestClose={requestClose}>{sheetView}</InPlaceSheetWindow>
+      : <ScopedNativeModal
+        visible={motion.present}
+        onDismiss={iosDismiss ? () => { if (!open) onAfterClose?.(); } : undefined}
+        transparent
+        onRequestClose={requestClose}
+        animationType="none"
+        // Like KjunModal: the window starts at the screen top, so keyboard overlap and safeAreaTop measure from y=0.
+        statusBarTranslucent
+      >{sheetView}</ScopedNativeModal>}
     </LayerScope.Provider>
   );
 }

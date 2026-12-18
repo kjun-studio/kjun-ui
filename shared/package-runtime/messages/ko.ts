@@ -24,6 +24,8 @@ export const kjunMessagesKo = {
   panel: "패널",
   // The sheet's grab handle when it has several heights: each press moves to the next one.
   resizeSheet: "크기 변경",
+  // The current height the sheet handle reports to screen readers.
+  sheetDetent: (detent: "auto" | "half" | "full") => "현재 높이: " + ({ auto: "내용 높이", half: "절반", full: "전체" })[detent],
   details: "상세 정보",
   // A hidden button that closes a layer for screen reader users who cannot press Escape.
   // Matches react-aria's Korean label, so it never shares a name with a visible close button.

@@ -104,6 +104,43 @@ for (const platform of platforms) {
     await touchDrag(page, body, 420);
     await expect(page.getByTestId('state')).toHaveText('closed');
   });
+
+  test(`${platform}: detent moves the sheet where the app asks without reporting it back`, async ({ page }) => {
+    await openFixture(page, platform, '?control', 'sheet-handle');
+    const dialog = await open(page);
+    expect(Math.abs(await height(dialog) - 360)).toBeLessThan(2);
+    await dialog.getByRole('button', { name: '전체로' }).click();
+    await page.waitForTimeout(450);
+    expect(Math.abs(await height(dialog) - 672)).toBeLessThan(2);
+    await expect(page.getByTestId('detent')).toHaveText('');
+  });
+
+  test(`${platform}: below dimFrom the screen behind stays usable; from it the sheet dims and an outside press closes`, async ({ page }) => {
+    await openFixture(page, platform, '?dim', 'sheet-handle');
+    const dialog = await open(page);
+    expect(await height(dialog)).toBeLessThan(340);
+    await page.getByRole('button', { name: '배경' }).click();
+    await expect(page.getByTestId('taps')).toHaveText('1');
+    await expect(page.getByTestId('state')).toHaveText('open');
+    await dialog.getByRole('button', { name: '크기 변경' }).click();
+    await expect(page.getByTestId('detent')).toHaveText('half');
+    await page.waitForTimeout(450);
+    // Dimmed: the backdrop takes the press, so the button behind is not reached and the sheet closes.
+    await page.mouse.click(40, 210);
+    await expect(page.getByTestId('state')).toHaveText('closed');
+    await expect(page.getByTestId('taps')).toHaveText('1');
+  });
+
+  test(`${platform}: a drag the app refuses to close returns the sheet to rest`, async ({ page }) => {
+    await openFixture(page, platform, '?veto', 'sheet-handle');
+    const dialog = await open(page);
+    const title = dialog.getByText('필터', { exact: true });
+    const rest = (await title.boundingBox())!.y;
+    await drag(page, title, 160);
+    await page.waitForTimeout(600);
+    await expect(page.getByTestId('state')).toHaveText('open');
+    expect(Math.abs((await title.boundingBox())!.y - rest)).toBeLessThan(1);
+  });
 }
 
 for (const platform of ['react', 'vue3'] as const) {
@@ -122,6 +159,15 @@ for (const platform of ['react', 'vue3'] as const) {
     expect([Math.round(close.width), Math.round(close.height)]).toEqual([32, 32]);
   });
 
+  test(`${platform}: the resize handle tells the current height`, async ({ page }) => {
+    await openFixture(page, platform, '?steps', 'sheet-handle');
+    const dialog = await open(page);
+    const handle = dialog.getByRole('button', { name: '크기 변경' });
+    await expect(handle).toHaveAccessibleDescription('현재 높이: 절반');
+    await handle.click();
+    await expect(handle).toHaveAccessibleDescription('현재 높이: 전체');
+  });
+
   test(`${platform}: a scroller inside the body keeps its own drags`, async ({ page }) => {
     await openFixture(page, platform, '?steps', 'sheet-handle');
     const dialog = await open(page);
@@ -132,3 +178,12 @@ for (const platform of ['react', 'vue3'] as const) {
     await expect(page.getByTestId('state')).toHaveText('open');
   });
 }
+
+test('native: the resize handle describes the current height', async ({ page }) => {
+  await openFixture(page, 'native', '?steps', 'sheet-handle');
+  const dialog = await open(page);
+  const handle = dialog.getByRole('button', { name: '크기 변경' });
+  await expect(handle).toHaveAccessibleDescription('현재 높이: 절반');
+  await handle.click();
+  await expect(handle).toHaveAccessibleDescription('현재 높이: 전체');
+});

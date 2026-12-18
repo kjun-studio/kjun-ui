@@ -24,6 +24,8 @@ export const kjunMessagesEn: KjunMessages = {
   panel: "Panel",
   // The sheet's grab handle when it has several heights: each press moves to the next one.
   resizeSheet: "Resize",
+  // The current height the sheet handle reports to screen readers.
+  sheetDetent: (detent: "auto" | "half" | "full") => "Current height: " + ({ auto: "fit content", half: "half", full: "full" })[detent],
   // A hidden button that closes a layer for screen reader users who cannot press Escape.
   dismiss: "Dismiss",
   details: "Details",

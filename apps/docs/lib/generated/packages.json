@@ -3,35 +3,35 @@
     "name": "@kjun-ui/icons",
     "version": "0.27.0",
     "file": "kjun-ui-icons-0.27.0.tgz",
-    "bytes": 1541527,
-    "integrity": "sha512-SrGzG/2UwuS/kGFs00AOAUo2+owf/TFdLHB8QIVkeCH4eihXNwHMmTI9qtpGw/q0MIZpeTRal9HvRn9ljCC7Lg=="
+    "bytes": 1541892,
+    "integrity": "sha512-ydo0Nrvi7E94v9d6176v6Lnejuiaq0Dap35z3pxzYiijvsB/5fd6M+KP5GRcwy9UqZ1R2xFH70rYBIDoiR+OmA=="
   },
   {
     "name": "@kjun-ui/tokens",
     "version": "0.27.0",
     "file": "kjun-ui-tokens-0.27.0.tgz",
-    "bytes": 262478,
-    "integrity": "sha512-D6vGoRsoLG5Kggp+JTaYquEGigYtgkJtGBgLz1Eel96KkEUijwfTAg3sLxGIJ12G1DIFCvNbGSPwydCupavcog=="
+    "bytes": 263100,
+    "integrity": "sha512-LkZKmtgpN1Lviyq/mqcO2cr8Pc35wj5BSzpql/BKarTKBuj+kQ1FBZ0vioWY+RbvM/PbmznBLWDVllSyuGOr6A=="
   },
   {
     "name": "@kjun-ui/vue3",
     "version": "0.27.0",
     "file": "kjun-ui-vue3-0.27.0.tgz",
-    "bytes": 1169547,
-    "integrity": "sha512-hcMZ7sLndXvNzqhuprdvAMqV2VzaDsBMfAvFK6EI4ygNVHGojHx+NaAR4tz0NKoqH9C5DF4XUwIgzCQb7pzXbA=="
+    "bytes": 1176389,
+    "integrity": "sha512-NAwDRp0ZpZHSeeJjVrWsB6j1KXBxbHqov/8sfNjLLbOuz56DyFJYq3sIoADXCQsxuTNO/vfZ2BndJJvSPp3eMQ=="
   },
   {
     "name": "@kjun-ui/react",
     "version": "0.27.0",
     "file": "kjun-ui-react-0.27.0.tgz",
-    "bytes": 1043435,
-    "integrity": "sha512-Dibmu+axIschcH7lrHqeTFRtuRNlJjfDDA7V3i6423zCcwSYF3eh7WyluH0uE3VBG+vbhRzpse9i/YlfLMdydw=="
+    "bytes": 1050461,
+    "integrity": "sha512-2xc5JgcXWgxr3h7nvjpFr/cmBzcsD5FVjuOpjAu172HhTBXDdoA+RCzIDRsnlJgP+yrM5SukE/2Ni6yzHKRHuQ=="
   },
   {
     "name": "@kjun-ui/native",
     "version": "0.27.0",
     "file": "kjun-ui-native-0.27.0.tgz",
-    "bytes": 1677542,
-    "integrity": "sha512-7UL/YnbRtFT1hesVrB6nFT3CEZoQUXZrqAWbftqWV6b6e9PxvSpUQ/hYK3AFEmFU4vyWwTRJ1GF9PLRivVks5g=="
+    "bytes": 1686831,
+    "integrity": "sha512-Odz5uXKVeF36Pf8eBhGolWbWrgPLkhpf1X5jUYrjbC4BMi5tSEnusqyoCaWXKwpjBgQo11sOEmjDc3Bw44MTvw=="
   }
 ]

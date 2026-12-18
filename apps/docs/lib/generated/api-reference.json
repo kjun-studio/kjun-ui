@@ -25848,6 +25848,24 @@
             "source": "packages/vue3/src/sheet.tsx"
           },
           {
+            "name": "detent",
+            "type": "\"auto\" | \"half\" | \"full\"",
+            "required": false,
+            "default": "—",
+            "description": "v-model:detent. The detent the app moves the sheet to; a change while open animates there. Drags and the handle emit update:detent and detent-change.",
+            "summary": "v-model:detent로 연결하는 높이입니다. 열 때는 이 높이로 열고, 열린 동안 값이 바뀌면 그 높이로 움직입니다. 끌기·손잡이로 바뀐 높이는 update:detent와 detent-change로 알립니다. detents에 없는 값은 무시합니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "dimFrom",
+            "type": "\"auto\" | \"half\" | \"full\"",
+            "required": false,
+            "default": "없음(항상 흐림)",
+            "description": "The lowest detent that dims the screen behind and makes the sheet modal; below it the screen behind keeps working. Default: always.",
+            "summary": "뒤 화면을 흐리고 시트를 모달로 바꾸는 가장 낮은 높이입니다. 이보다 낮게 멈춘 동안은 배경을 흐리지 않고, 뒤 화면을 누르거나 스크롤할 수 있으며, 포커스를 가두지 않습니다. 뒤 화면을 눌러도 닫히지 않고 Escape는 포커스가 시트 안에 있을 때만 닫습니다. 지도·목록 위에 시트를 띄워 둘 때 씁니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
             "name": "handle",
             "type": "boolean",
             "required": false,
@@ -25898,7 +25916,7 @@
             "required": false,
             "default": "true",
             "description": "Whether a drag on the body moves the sheet from the top of its scroll. Turn it off when the body holds its own vertical gesture, such as a wheel or a map.",
-            "summary": "터치로 본문을 맨 위에서 끌어내리면 시트가 따라 내려가고, 더 높은 단계가 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠·지도처럼 자체 세로 동작이 있으면 false로 끕니다. 웹은 안쪽의 다른 세로 스크롤 영역에서 시작한 드래그를 그 영역에 맡깁니다.",
+            "summary": "터치로 본문을 맨 위에서 끌어내리면 시트가 따라 내려가고, 더 높은 단계가 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠·지도처럼 자체 세로 동작이 있으면 false로 끕니다. 웹은 안쪽의 다른 세로 스크롤 영역에서 시작한 드래그를 그 영역에 맡깁니다. Native는 본문 자체의 스크롤 위치만 보므로, 본문 안에 세로 스크롤 목록을 따로 두면 false로 끄세요.",
             "source": "packages/vue3/src/sheet.tsx"
           },
           {
@@ -25916,7 +25934,7 @@
             "required": false,
             "default": "—",
             "description": "",
-            "summary": "시트의 접근성 이름입니다. 생략하면 제목이나 header 영역을 이름으로 연결하고, 둘 다 없으면 \"패널\"로 읽습니다.",
+            "summary": "시트의 접근성 이름입니다. 생략하면 제목이나 header 영역을 이름으로 연결하고, 둘 다 없으면 \"패널\"로 읽습니다. Native 기기는 header 영역을 이름으로 연결하지 못하므로 title 없이 header만 쓸 때는 ariaLabel을 주세요.",
             "source": "packages/vue3/src/sheet.tsx"
           },
           {
@@ -25954,6 +25972,15 @@
             "description": "Height limit in px; by default the sheet stops the top gap short of the top safe area.",
             "summary": "시트의 높이 상한(px)입니다. full 높이도 이 값을 넘지 않습니다. 넘치면 본문만 스크롤하고 머리글·footer는 고정합니다.",
             "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "avoidKeyboard",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Keeps the sheet above the on-screen keyboard.",
+            "summary": "화면 키보드가 시트를 가리지 않게 키보드 위로 올리고 높이 상한과 half 높이를 키보드 위 영역에 맞춥니다. 웹은 visualViewport로 키보드 높이를 읽습니다.",
+            "source": "packages/vue3/src/sheet.tsx"
           }
         ],
         "events": [
@@ -25980,6 +26007,12 @@
             "source": "packages/vue3/src/sheet.tsx",
             "type": "이벤트",
             "summary": "detent-change 이벤트를 통지합니다."
+          },
+          {
+            "name": "update:detent",
+            "source": "packages/vue3/src/sheet.tsx",
+            "type": "이벤트",
+            "summary": "update:detent 이벤트를 통지합니다."
           }
         ],
         "slots": [
@@ -26099,12 +26132,30 @@
             "source": "packages/react/src/sheet.tsx"
           },
           {
+            "name": "detent",
+            "type": "\"auto\" | \"half\" | \"full\"",
+            "required": false,
+            "default": "—",
+            "description": "The detent the app moves the sheet to; a change while open animates there. Drags and the handle still report through onDetentChange.",
+            "summary": "앱이 시트를 옮길 높이입니다. 열 때는 이 높이로 열고, 열린 동안 값이 바뀌면 그 높이로 움직입니다(검색칸에 들어가면 full로 올리기 등). 끌기·손잡이로 바뀐 높이는 onDetentChange로 알리므로 값에 반영하세요. detents에 없는 값은 무시합니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
             "name": "onDetentChange",
             "type": "((detent: KjunSheetDetent) => void) | undefined",
             "required": false,
             "default": "—",
             "description": "Called when a drag or the handle moves the sheet to another detent.",
             "summary": "끌기나 손잡이로 다른 높이에 멈췄을 때 그 높이(auto·half·full)를 알립니다. Vue는 detent-change 이벤트입니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "dimFrom",
+            "type": "\"auto\" | \"half\" | \"full\"",
+            "required": false,
+            "default": "없음(항상 흐림)",
+            "description": "The lowest detent that dims the screen behind and makes the sheet modal; below it the screen behind keeps working. Default: always.",
+            "summary": "뒤 화면을 흐리고 시트를 모달로 바꾸는 가장 낮은 높이입니다. 이보다 낮게 멈춘 동안은 배경을 흐리지 않고, 뒤 화면을 누르거나 스크롤할 수 있으며, 포커스를 가두지 않습니다. 뒤 화면을 눌러도 닫히지 않고 Escape는 포커스가 시트 안에 있을 때만 닫습니다. 지도·목록 위에 시트를 띄워 둘 때 씁니다.",
             "source": "packages/react/src/sheet.tsx"
           },
           {
@@ -26158,7 +26209,7 @@
             "required": false,
             "default": "true",
             "description": "Whether a drag on the body moves the sheet from the top of its scroll (default true). Turn it off when the body holds its own vertical gesture, such as a wheel or a map.",
-            "summary": "터치로 본문을 맨 위에서 끌어내리면 시트가 따라 내려가고, 더 높은 단계가 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠·지도처럼 자체 세로 동작이 있으면 false로 끕니다. 웹은 안쪽의 다른 세로 스크롤 영역에서 시작한 드래그를 그 영역에 맡깁니다.",
+            "summary": "터치로 본문을 맨 위에서 끌어내리면 시트가 따라 내려가고, 더 높은 단계가 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠·지도처럼 자체 세로 동작이 있으면 false로 끕니다. 웹은 안쪽의 다른 세로 스크롤 영역에서 시작한 드래그를 그 영역에 맡깁니다. Native는 본문 자체의 스크롤 위치만 보므로, 본문 안에 세로 스크롤 목록을 따로 두면 false로 끄세요.",
             "source": "packages/react/src/sheet.tsx"
           },
           {
@@ -26194,7 +26245,7 @@
             "required": false,
             "default": "—",
             "description": "",
-            "summary": "시트의 접근성 이름입니다. 생략하면 제목이나 header 영역을 이름으로 연결하고, 둘 다 없으면 \"패널\"로 읽습니다.",
+            "summary": "시트의 접근성 이름입니다. 생략하면 제목이나 header 영역을 이름으로 연결하고, 둘 다 없으면 \"패널\"로 읽습니다. Native 기기는 header 영역을 이름으로 연결하지 못하므로 title 없이 header만 쓸 때는 ariaLabel을 주세요.",
             "source": "packages/react/src/sheet.tsx"
           },
           {
@@ -26231,6 +26282,15 @@
             "default": "화면 높이 − 위쪽 안전 영역 − 48px",
             "description": "Height limit in px; by default the sheet stops the top gap short of the top safe area.",
             "summary": "시트의 높이 상한(px)입니다. full 높이도 이 값을 넘지 않습니다. 넘치면 본문만 스크롤하고 머리글·footer는 고정합니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "avoidKeyboard",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "Keeps the sheet above the on-screen keyboard (default true).",
+            "summary": "화면 키보드가 시트를 가리지 않게 키보드 위로 올리고 높이 상한과 half 높이를 키보드 위 영역에 맞춥니다. 웹은 visualViewport로 키보드 높이를 읽습니다.",
             "source": "packages/react/src/sheet.tsx"
           }
         ],
@@ -26323,12 +26383,30 @@
             "source": "packages/native/src/sheet.tsx"
           },
           {
+            "name": "detent",
+            "type": "\"auto\" | \"half\" | \"full\"",
+            "required": false,
+            "default": "—",
+            "description": "The detent the app moves the sheet to; a change while open animates there. Drags and the handle still report through onDetentChange.",
+            "summary": "앱이 시트를 옮길 높이입니다. 열 때는 이 높이로 열고, 열린 동안 값이 바뀌면 그 높이로 움직입니다(검색칸에 들어가면 full로 올리기 등). 끌기·손잡이로 바뀐 높이는 onDetentChange로 알리므로 값에 반영하세요. detents에 없는 값은 무시합니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
             "name": "onDetentChange",
             "type": "((detent: KjunSheetDetent) => void) | undefined",
             "required": false,
             "default": "—",
             "description": "Called when a drag or the handle moves the sheet to another detent.",
             "summary": "끌기나 손잡이로 다른 높이에 멈췄을 때 그 높이(auto·half·full)를 알립니다. Vue는 detent-change 이벤트입니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "dimFrom",
+            "type": "\"auto\" | \"half\" | \"full\"",
+            "required": false,
+            "default": "없음(항상 흐림)",
+            "description": "The lowest detent that dims the screen behind and makes the sheet modal; below it the screen behind keeps working. Default: always.\nWith dimFrom the sheet is drawn in place over the view it is rendered in instead of a native window: render it at the screen's root.",
+            "summary": "뒤 화면을 흐리고 시트를 모달로 바꾸는 가장 낮은 높이입니다. 이보다 낮게 멈춘 동안은 배경을 흐리지 않고 뒤 화면이 터치를 받습니다. dimFrom을 주면 Modal 창 대신 시트를 렌더링한 위치에 겹쳐 그리므로 화면의 최상위 View(전체 화면 컨테이너)의 마지막 자식으로 두세요. Android 뒤로 가기는 계속 시트를 닫습니다.",
             "source": "packages/native/src/sheet.tsx"
           },
           {
@@ -26382,7 +26460,7 @@
             "required": false,
             "default": "true",
             "description": "Whether a drag on the body moves the sheet from the top of its scroll (default true). Turn it off when the body holds its own vertical gesture, such as a wheel or a map.",
-            "summary": "터치로 본문을 맨 위에서 끌어내리면 시트가 따라 내려가고, 더 높은 단계가 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠·지도처럼 자체 세로 동작이 있으면 false로 끕니다. 웹은 안쪽의 다른 세로 스크롤 영역에서 시작한 드래그를 그 영역에 맡깁니다.",
+            "summary": "터치로 본문을 맨 위에서 끌어내리면 시트가 따라 내려가고, 더 높은 단계가 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠·지도처럼 자체 세로 동작이 있으면 false로 끕니다. 웹은 안쪽의 다른 세로 스크롤 영역에서 시작한 드래그를 그 영역에 맡깁니다. Native는 본문 자체의 스크롤 위치만 보므로, 본문 안에 세로 스크롤 목록을 따로 두면 false로 끄세요.",
             "source": "packages/native/src/sheet.tsx"
           },
           {
@@ -26427,7 +26505,7 @@
             "required": false,
             "default": "—",
             "description": "",
-            "summary": "시트의 접근성 이름입니다. 생략하면 제목이나 header 영역을 이름으로 연결하고, 둘 다 없으면 \"패널\"로 읽습니다.",
+            "summary": "시트의 접근성 이름입니다. 생략하면 제목이나 header 영역을 이름으로 연결하고, 둘 다 없으면 \"패널\"로 읽습니다. Native 기기는 header 영역을 이름으로 연결하지 못하므로 title 없이 header만 쓸 때는 ariaLabel을 주세요.",
             "source": "packages/native/src/sheet.tsx"
           },
           {
@@ -27675,7 +27753,7 @@
           },
           {
             "name": "size",
-            "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
+            "type": "\"full\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
             "required": false,
             "default": "\"md\"",
             "description": "",
@@ -27988,7 +28066,7 @@
           },
           {
             "name": "size",
-            "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\" | undefined",
+            "type": "\"full\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | undefined",
             "required": false,
             "default": "\"md\"",
             "description": "",
@@ -28275,7 +28353,7 @@
           },
           {
             "name": "size",
-            "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\" | undefined",
+            "type": "\"full\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | undefined",
             "required": false,
             "default": "\"md\"",
             "description": "",

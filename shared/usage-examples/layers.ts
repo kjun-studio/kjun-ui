@@ -114,7 +114,7 @@ export function generate(input: UsageInput) {
       content = b.group([
         b.button('시트 열기', b.handler('openSheet', '', b.set('open', 'true'))),
         b.node(name, { open: b.state('open', false), onOpenChange: b.update('open'), title: s.title ?? '필터',
-          ...(detents ? { detents: b.data('detents', detents) } : {}), ...(s.closable ? { closable: true } : {}) },
+          ...(detents ? { detents: b.data('detents', detents) } : {}), ...(s.closable ? { closable: true } : {}), ...(s.dimFull ? { dimFrom: 'full' } : {}) },
           b.node('KjunRadioGroup', { value: b.state('sort', rows[0]), onValueChange: b.update('sort'), ariaLabel: '정렬', options: b.data('options', rows.map(label => ({ value: label, label }))) }),
           {
             ...(s.footer === false ? {} : { footer: b.node('KjunFormActions', { confirmText: '적용', onCancel: b.handler('cancel', '', b.set('open', 'false')),

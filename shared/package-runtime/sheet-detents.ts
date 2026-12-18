@@ -87,8 +87,19 @@ export function sheetDragFade(height: number, lowest: number) {
   return lowest > 0 ? Math.max(0, Math.min(1, height / lowest)) : 1;
 }
 
-/** The detent a step up or down from the current one lands on (the handle button cycles through them). */
+/** The next stop up from the current one, wrapping from the highest to the lowest (the handle button cycles through them). */
 export function sheetNextDetent(stops: readonly SheetStop[], current: SheetDetent): SheetDetent {
   const index = stops.findIndex(stop => stop.detent === current);
   return stops[(index + 1) % stops.length]?.detent ?? current;
+}
+
+/**
+ * Whether the sheet dims what is behind it and acts as a modal window at this detent: always without dimFrom, otherwise
+ * once it rests at least as high as dimFrom would (dimFrom need not be listed in detents). Below that the backdrop stays
+ * clear and the screen behind keeps working.
+ */
+export function sheetDimmed(detent: SheetDetent, dimFrom: SheetDetent | undefined, sizes: SheetDetentSizes) {
+  if (!dimFrom || !sheetDetentNames.includes(dimFrom)) return true;
+  const height = (name: SheetDetent) => sheetStops([name], sizes)[0]?.height ?? 0;
+  return height(detent) >= height(dimFrom) - 1;
 }

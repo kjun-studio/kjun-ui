@@ -574,8 +574,11 @@ set("Sheet", {
   handle: { default: "true", summary: "위쪽에 36×4px 손잡이를 둡니다. 손잡이나 헤더를 끌면 시트가 따라오고, 누르면 높이가 하나일 때는 닫고 여러 개일 때는 다음 높이로 바꿉니다. 꺼도 헤더는 끌 수 있습니다." },
   closable: { default: "false", summary: "제목 줄 끝에 닫기 버튼을 둡니다. 기본은 손잡이·끌어내리기·뒤 화면·Escape(Native는 뒤로 가기)로 닫습니다." },
   closeOnDrag: { default: "true", summary: "가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫습니다. false면 가장 낮은 높이로 돌아가고, 높이가 하나뿐이면 손잡이를 눌러도 닫지 않습니다." },
-  bodyDrag: { default: "true", summary: "터치로 본문을 맨 위에서 끌어내리면 시트가 따라 내려가고, 더 높은 단계가 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠·지도처럼 자체 세로 동작이 있으면 false로 끕니다. 웹은 안쪽의 다른 세로 스크롤 영역에서 시작한 드래그를 그 영역에 맡깁니다." },
-  ariaLabel: "시트의 접근성 이름입니다. 생략하면 제목이나 header 영역을 이름으로 연결하고, 둘 다 없으면 \"패널\"로 읽습니다.",
+  bodyDrag: { default: "true", summary: "터치로 본문을 맨 위에서 끌어내리면 시트가 따라 내려가고, 더 높은 단계가 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠·지도처럼 자체 세로 동작이 있으면 false로 끕니다. 웹은 안쪽의 다른 세로 스크롤 영역에서 시작한 드래그를 그 영역에 맡깁니다. Native는 본문 자체의 스크롤 위치만 보므로, 본문 안에 세로 스크롤 목록을 따로 두면 false로 끄세요." },
+  detent: { type: '"auto" | "half" | "full"', summary: "앱이 시트를 옮길 높이입니다. 열 때는 이 높이로 열고, 열린 동안 값이 바뀌면 그 높이로 움직입니다(검색칸에 들어가면 full로 올리기 등). 끌기·손잡이로 바뀐 높이는 onDetentChange로 알리므로 값에 반영하세요. detents에 없는 값은 무시합니다." },
+  dimFrom: { type: '"auto" | "half" | "full"', default: "없음(항상 흐림)", summary: "뒤 화면을 흐리고 시트를 모달로 바꾸는 가장 낮은 높이입니다. 이보다 낮게 멈춘 동안은 배경을 흐리지 않고, 뒤 화면을 누르거나 스크롤할 수 있으며, 포커스를 가두지 않습니다. 뒤 화면을 눌러도 닫히지 않고 Escape는 포커스가 시트 안에 있을 때만 닫습니다. 지도·목록 위에 시트를 띄워 둘 때 씁니다." },
+  avoidKeyboard: { default:"true", summary:"화면 키보드가 시트를 가리지 않게 키보드 위로 올리고 높이 상한과 half 높이를 키보드 위 영역에 맞춥니다. 웹은 visualViewport로 키보드 높이를 읽습니다." },
+  ariaLabel: "시트의 접근성 이름입니다. 생략하면 제목이나 header 영역을 이름으로 연결하고, 둘 다 없으면 \"패널\"로 읽습니다. Native 기기는 header 영역을 이름으로 연결하지 못하므로 title 없이 header만 쓸 때는 ariaLabel을 주세요.",
   ariaDescribedBy: "시트를 설명하는 요소 id입니다. 이름 다음에 읽습니다. Native는 React Native Web에서만 연결합니다.",
 });
 for (const platform of ["react", "native"]) set("Sheet", {
@@ -587,7 +590,11 @@ set("Modal", { header: "제목 자리를 대신하는 내용입니다. 제목 �
 set("Modal", { ariaDescribedBy: "대화상자를 설명하는 요소의 id입니다(React Native Web의 aria-describedby). 기기에서는 ariaDescription을 쓰세요." }, "native");
 set("Modal", { role: { type: '"dialog" | "alertdialog"', default: '"dialog"', summary: '창의 역할입니다. 사용자에게 확인이나 답을 요구하는 창(삭제 확인·경고)은 "alertdialog"로 두어 화면 낭독기가 바로 알리게 합니다. Native는 React Native Web에서만 역할을 바꾸고, 기기에서는 대화상자로 읽습니다.' } });
 set("Drawer", { avoidKeyboard: { default:"true", summary:"화면 키보드가 패널을 가리지 않게 패널 높이를 줄입니다. 기기에서만 동작합니다." } }, "native");
-set("Sheet", { avoidKeyboard: { default:"true", summary:"화면 키보드가 시트를 가리지 않게 키보드 위로 올리고 높이 상한을 줄입니다. 기기에서만 동작합니다." } }, "native");
+set("Sheet", {
+  avoidKeyboard: { default:"true", summary:"화면 키보드가 시트를 가리지 않게 키보드 위로 올리고 높이 상한을 줄입니다. 기기에서만 동작합니다." },
+  dimFrom: { type: '"auto" | "half" | "full"', default: "없음(항상 흐림)", summary: "뒤 화면을 흐리고 시트를 모달로 바꾸는 가장 낮은 높이입니다. 이보다 낮게 멈춘 동안은 배경을 흐리지 않고 뒤 화면이 터치를 받습니다. dimFrom을 주면 Modal 창 대신 시트를 렌더링한 위치에 겹쳐 그리므로 화면의 최상위 View(전체 화면 컨테이너)의 마지막 자식으로 두세요. Android 뒤로 가기는 계속 시트를 닫습니다." },
+}, "native");
+set("Sheet", { detent: { type: '"auto" | "half" | "full"', summary: "v-model:detent로 연결하는 높이입니다. 열 때는 이 높이로 열고, 열린 동안 값이 바뀌면 그 높이로 움직입니다. 끌기·손잡이로 바뀐 높이는 update:detent와 detent-change로 알립니다. detents에 없는 값은 무시합니다." } }, "vue3");
 // 0.13.0 additions.
 set("Button RefreshButton", { shape: { default:'"default"', summary:'"circle"이면 버튼을 원형으로 그립니다. 폭은 크기별 높이와 같고 모서리는 완전히 둥급니다. 아이콘 하나만 있거나 날짜·개수처럼 한두 글자 라벨만 있을 때 씁니다. 라벨에 아이콘이 함께 있으면 폭을 유지합니다. "pill"은 글자가 있는 버튼의 모서리를 완전히 둥글게 하고 폭은 그대로 둡니다(둥근 작업 바 안의 버튼).' } });
 for (const platform of ["vue3", "react", "native"]) set("FormActions", { fill: "버튼이 줄 폭을 나눠 채웁니다. true는 두 버튼을 같은 폭으로, \"primary\"는 확인 버튼을 취소 버튼의 두 배 폭으로 둡니다. 두 버튼이 한 줄에 들어가지 않아 세로로 쌓이면 어느 쪽이든 각 버튼이 줄 전체를 채웁니다." }, platform);
