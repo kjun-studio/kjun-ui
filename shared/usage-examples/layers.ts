@@ -97,7 +97,7 @@ export function generate(input: UsageInput) {
             ...(s.confirmVariant && s.confirmVariant !== 'primary' ? { confirmVariant: s.confirmVariant } : {}), ...(s.showHeader === false ? { showHeader: false } : {}),
             ...(s.closeOnOverlay === false ? { closeOnOverlay: false } : {}), ...(s.noPadding ? { noPadding: true } : {}),
             onConfirm: b.handler('confirm', '', b.set('open', 'false') + '\n' + b.result('"저장했습니다"')) }
-            : { ...(s.position && s.position !== 'right' ? { position: s.position } : {}), ...(s.position === 'bottom' && s.handle ? { handle: true } : {}) }),
+            : { ...(s.position && s.position !== 'right' ? { position: s.position } : {}) }),
         }, [b.node('KjunInput', { value: b.state('input', ''), onValueChange: b.update('input'), ariaLabel: '입력 예제', clearable: true }),
           b.button('알림 표시', b.handler('showToast', '', `feedback.toast.info("열린 레이어의 영역 알림", { duration: 0 });`))].join('\n'),
           name === 'KjunDrawer' ? {
@@ -105,6 +105,22 @@ export function generate(input: UsageInput) {
               onConfirm: b.handler('apply', '', b.set('open', 'false') + '\n' + b.result('"적용했습니다"')) }) }),
             ...(s.headerActions ? { headerActions: b.button('초기화', b.handler('reset', '', b.result('"초기화했습니다"')), { variant: 'ghost', size: 'sm' }) } : {}),
           } : undefined),
+      ]); break;
+    }
+    case 'KjunSheet': {
+      b.feedback = true;
+      const detents = s.detents === 'half·full' ? ['half', 'full'] : s.detents === 'auto·full' ? ['auto', 'full'] : undefined;
+      const rows = s.content ? Array.from({ length: 24 }, (_, i) => '항목 ' + (i + 1)) : ['최신순', '인기순', '가격 낮은순'];
+      content = b.group([
+        b.button('시트 열기', b.handler('openSheet', '', b.set('open', 'true'))),
+        b.node(name, { open: b.state('open', false), onOpenChange: b.update('open'), title: s.title ?? '필터',
+          ...(detents ? { detents: b.data('detents', detents) } : {}), ...(s.closable ? { closable: true } : {}) },
+          b.node('KjunRadioGroup', { value: b.state('sort', rows[0]), onValueChange: b.update('sort'), ariaLabel: '정렬', options: b.data('options', rows.map(label => ({ value: label, label }))) }),
+          {
+            ...(s.footer === false ? {} : { footer: b.node('KjunFormActions', { confirmText: '적용', onCancel: b.handler('cancel', '', b.set('open', 'false')),
+              onConfirm: b.handler('apply', '', b.set('open', 'false') + '\n' + b.result('"적용했습니다"')) }) }),
+            ...(s.headerActions ? { headerActions: b.button('초기화', b.handler('reset', '', b.result('"초기화했습니다"')), { variant: 'ghost', size: 'sm' }) } : {}),
+          }),
       ]); break;
     }
     case 'KjunTooltip': content = b.node(name, { content: '이 버튼의 도움말', delay: 100 }, b.button('도움말')); break;

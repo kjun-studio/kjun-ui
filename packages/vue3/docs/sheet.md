@@ -1,0 +1,118 @@
+# KjunSheet
+
+화면 아래에서 올라오는 시트로 옵션 선택·필터·짧은 입력을 엽니다.
+
+- 분류: Layout (화면과 영역 구성)
+- 문서: https://ui.kjun.dev/components/sheet?platform=vue3
+- 다른 이름: 시트, 하단 시트, 하단 패널, BottomSheet, 바텀시트
+- 쓰임: 하단 시트 레시피, 모바일 옵션·필터
+
+## 동작과 책임
+
+열림 값을 연결하고, 닫기 통지를 외부 값에 반영합니다. 손잡이 누르기·끌어내리기, 뒤 화면 누르기, Escape·뒤로 가기로 닫히므로 닫기 버튼은 기본으로 두지 않습니다(closable로 켬). detents로 멈출 높이를 auto(내용 높이)·half(화면 절반)·full(위쪽 48px을 남긴 높이) 중에서 고르고, 여러 개면 손잡이가 다음 높이로 바꾸는 버튼이 됩니다. 넓은 화면의 측면 작업 영역은 KjunDrawer를 사용하세요.
+
+## 상태·크기
+
+매번 defaultDetent(없으면 첫 높이)로 열립니다. 손잡이나 헤더를 끌면 높이가 따라 바뀌고, 놓으면 가장 가까운 높이에 멈춥니다. 빠르게 튕기면 그 방향의 다음 높이로 갑니다. 가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫힙니다(closeOnDrag={false}로 끔). 터치로 본문을 맨 위에서 끌어내리면 시트가 함께 내려가고, 더 높은 단계가 남아 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠이나 지도처럼 자체 세로 동작이 있으면 bodyDrag={false}로 끕니다. 위쪽 모서리는 16px로 둥글고, 640px보다 넓은 화면에서는 최대 640px 폭으로 가운데에 놓입니다. 640px 이하에서는 바닥글 버튼이 폭을 나눠 채웁니다. 안전 영역은 KjunProvider의 safeArea를 따르며 Native는 화면 키보드 위로 올라갑니다(avoidKeyboard). 접근성 이름은 ariaLabel, 제목·header 영역, 기본 이름(패널) 순서로 정합니다.
+
+## 플랫폼 차이
+
+Vue는 v-model:open과 detent-change 이벤트, header·headerActions·footer 슬롯을 사용합니다. React·Native는 open·onOpenChange·onDetentChange와 해당 prop을 사용합니다. 웹은 레이어 포커스·스크롤과 returnFocus를, Native는 Modal과 뒤로 가기, 화면 낭독기의 닫기 제스처를 처리합니다. Native는 renderScrollView로 본문 스크롤을 앱의 목록으로 바꿀 수 있습니다.
+
+## 기본 사용법
+
+```vue
+<template>
+  <div>
+    <div>
+      <KjunButton @click="openSheet">
+        시트 열기
+      </KjunButton>
+      <KjunSheet v-model:open="state.open" title="필터">
+        <KjunRadioGroup v-model="state.sort" aria-label="정렬" :options="options" />
+        <template #footer>
+          <KjunFormActions confirm-text="적용" @cancel="cancel" @confirm="apply" />
+        </template>
+      </KjunSheet>
+    </div>
+    <output>
+      {{ state.result }}
+    </output>
+  </div>
+</template>
+
+<script setup>
+import { reactive } from "vue";
+import { KjunButton, KjunRadioGroup, KjunFormActions, KjunSheet, useKjunFeedback } from "@kjun-ui/vue3";
+
+const options = [
+  {
+    "value": "최신순",
+    "label": "최신순"
+  },
+  {
+    "value": "인기순",
+    "label": "인기순"
+  },
+  {
+    "value": "가격 낮은순",
+    "label": "가격 낮은순"
+  }
+];
+
+const state = reactive({
+  "open": false,
+  "sort": "최신순",
+  "result": ""
+});
+const feedback = useKjunFeedback();
+
+function openSheet() {
+  state.open = true;
+}
+
+function cancel() {
+  state.open = false;
+}
+
+function apply() {
+  state.open = false;
+  state.result = "적용했습니다";
+}
+</script>
+```
+
+공통 설정(`KjunProvider`, `styles.css`, 색상·서체 연결)은 README.md를 따릅니다. 이 예제는 `KjunFeedbackProvider`로 감싼 영역(docs/feedback.md)도 필요합니다.
+
+## Props
+
+- `open` · `boolean` · 필수 — 현재 열림 여부입니다. 생략 시 내부 상태를 사용하는지는 개별 계약을 따릅니다.
+- `title` · `string` — 헤더·알림·패널의 제목입니다.
+- `detents` · `("auto" | "half" | "full")[]` · 기본값 `["auto"]` — 시트가 멈출 수 있는 높이입니다. auto는 내용 높이, half는 화면의 절반, full은 높이 상한입니다. 같은 높이가 되는 단계는 하나로 합칩니다. 여러 개면 끌어서 높이를 바꾸고, 손잡이를 누르면 다음 높이로 갑니다.
+- `defaultDetent` · `"auto" | "half" | "full"` · 기본값 `detents의 첫 값` — 열 때마다 처음 보일 높이입니다. detents에 없는 값이면 첫 값을 씁니다.
+- `handle` · `boolean` · 기본값 `true` — 위쪽에 36×4px 손잡이를 둡니다. 손잡이나 헤더를 끌면 시트가 따라오고, 누르면 높이가 하나일 때는 닫고 여러 개일 때는 다음 높이로 바꿉니다. 꺼도 헤더는 끌 수 있습니다.
+- `closable` · `boolean` · 기본값 `false` — 제목 줄 끝에 닫기 버튼을 둡니다. 기본은 손잡이·끌어내리기·뒤 화면·Escape(Native는 뒤로 가기)로 닫습니다.
+- `closeOnOverlay` · `boolean` · 기본값 `true` — 배경 오버레이 클릭·누름으로 닫기를 허용합니다.
+- `closeOnEsc` · `boolean` · 기본값 `true` — 웹 Escape 또는 지원 플랫폼의 뒤로 가기로 닫기를 허용합니다.
+- `closeOnDrag` · `boolean` · 기본값 `true` — 가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫습니다. false면 가장 낮은 높이로 돌아가고, 높이가 하나뿐이면 손잡이를 눌러도 닫지 않습니다.
+- `bodyDrag` · `boolean` · 기본값 `true` — 터치로 본문을 맨 위에서 끌어내리면 시트가 따라 내려가고, 더 높은 단계가 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠·지도처럼 자체 세로 동작이 있으면 false로 끕니다. 웹은 안쪽의 다른 세로 스크롤 영역에서 시작한 드래그를 그 영역에 맡깁니다.
+- `noPadding` · `boolean` · 기본값 `false` — 컨테이너 본문의 기본 안쪽 여백을 제거합니다.
+- `ariaLabel` · `string` — 시트의 접근성 이름입니다. 생략하면 제목이나 header 영역을 이름으로 연결하고, 둘 다 없으면 "패널"로 읽습니다.
+- `ariaDescribedBy` · `string` — 시트를 설명하는 요소 id입니다. 이름 다음에 읽습니다. Native는 React Native Web에서만 연결합니다.
+- `returnFocus` · `FocusReturn` — 닫힘 애니메이션이 끝난 뒤 초점을 보낼 요소입니다. 요소·ref·요소를 돌려주는 함수를 받으며 닫힐 때 최신 값을 읽습니다. 대상이 없거나 제거되면 원래 열기 버튼, 남아 있는 상위 창 순서로 복귀합니다. React·Vue 웹 전용입니다.
+- `safeArea` · `boolean` · 기본값 `true` — KjunProvider의 안전 영역을 반영합니다. 아래쪽 안전 영역은 시트 안쪽 여백으로 넣고, 위쪽 안전 영역은 높이 상한에서 비워 둡니다. false면 모두 0입니다.
+- `maxHeight` · `number` · 기본값 `화면 높이 − 위쪽 안전 영역 − 48px` — 시트의 높이 상한(px)입니다. full 높이도 이 값을 넘지 않습니다. 넘치면 본문만 스크롤하고 머리글·footer는 고정합니다.
+
+## Events
+
+- `update:open` — update:open 이벤트를 통지합니다.
+- `close` — close 이벤트를 통지합니다.
+- `after-close` — after-close 이벤트를 통지합니다.
+- `detent-change` — detent-change 이벤트를 통지합니다.
+
+## Slots
+
+- `default` · `제공 데이터 없음` — default 영역의 기본 내용을 교체합니다.
+- `header` · `제공 데이터 없음` — header 영역의 기본 내용을 교체합니다.
+- `headerActions` · `제공 데이터 없음` — headerActions 영역의 기본 내용을 교체합니다.
+- `footer` · `제공 데이터 없음` — footer 영역의 기본 내용을 교체합니다.

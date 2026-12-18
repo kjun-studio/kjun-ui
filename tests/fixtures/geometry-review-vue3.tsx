@@ -36,7 +36,7 @@ const Cases = defineComponent(() => {
       {box('table', <api.KjunTable data={[{ id: 1, name: text, amount: 123 }]} columns={[{ key: 'name', label: '이름' }, { key: 'amount', label: '값' }]}
         responsive="card" cardTitle="name" onRowClick={event} />, true)}
       {button('패널 열기', () => { state.drawer = true; })}{button('대화상자 열기', () => { state.modal = true; })}
-      <api.KjunDrawer open={state.drawer} onUpdate:open={(open: boolean) => { state.drawer = open; }} position="bottom" title="검사 패널">{{ default: () => text, footer: () => text }}</api.KjunDrawer>
+      <api.KjunSheet open={state.drawer} onUpdate:open={(open: boolean) => { state.drawer = open; }} title="검사 패널">{{ default: () => text, footer: () => text }}</api.KjunSheet>
       <api.KjunModal open={state.modal} onUpdate:open={(open: boolean) => { state.modal = open; }} title="검사 대화상자" showFooter>{text}</api.KjunModal>
       <output data-testid="events">{state.events}</output>
     </div>;

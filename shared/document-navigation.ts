@@ -28,9 +28,9 @@ export const guideTopics: GuideTopic[] = [
     id: 'usage-mobile', path: '/usage-guide/mobile', title: '모바일 배치',
     description: '좁은 화면에서 본문·하단 행동·키보드와 패널의 공간을 나눕니다.',
     aliases: ['모바일 화면', '하단 배치', '안전 영역', '키보드 배치', 'BottomSheet'],
-    useCases: ['하단 CTA', '모바일 스크롤', '하단 Drawer'],
+    useCases: ['하단 CTA', '모바일 스크롤', '하단 시트'],
     sections: [['app-screen', '모바일 화면 구성'], ['bottom-cta-layout', '하단 CTA와 본문'],
-      ['keyboard-layout', '키보드 표시 시 배치'], ['bottom-sheet', '하단 Drawer']],
+      ['keyboard-layout', '키보드 표시 시 배치'], ['bottom-sheet', '하단 시트']],
   },
   {
     id: 'usage-feedback', path: '/usage-guide/feedback', title: '피드백·문구',

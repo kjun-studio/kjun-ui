@@ -48,7 +48,7 @@ const labelBehavior = {
 };
 const focusBehavior = {
   menu: '열린 메뉴로 이동하고 닫힌 뒤 트리거로 복귀하는 경로를 검사합니다. Native는 Modal 경로이며 DOM 방향키나 초기 포커스 지원을 추정하지 않습니다.',
-  dialog: 'Modal·Drawer는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.',
+  dialog: 'Modal·Drawer·Sheet는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.',
   tooltip: '설명은 트리거를 보조하며 자체 입력 대상은 없습니다. 표시·닫기 동안 트리거에 포커스가 남는지 검사합니다.',
   feedback: 'Toast는 알림을 표시하고 Confirm·Prompt는 Modal을 사용합니다. 알림의 포커스 유지와 두 요청의 초기 포커스·복귀를 따로 검사합니다.',
 };

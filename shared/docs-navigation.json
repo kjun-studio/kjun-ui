@@ -454,12 +454,26 @@
       "aliases": [
         "드로어",
         "사이드 패널",
+        "측면 패널",
+        "상세 패널"
+      ],
+      "useCases": [
+        "목록 옆 상세·편집"
+      ]
+    },
+    {
+      "name": "KjunSheet",
+      "category": "layout",
+      "aliases": [
+        "시트",
+        "하단 시트",
         "하단 패널",
         "BottomSheet",
         "바텀시트"
       ],
       "useCases": [
-        "하단 Drawer 레시피"
+        "하단 시트 레시피",
+        "모바일 옵션·필터"
       ]
     },
     {

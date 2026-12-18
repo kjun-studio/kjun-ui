@@ -193,7 +193,16 @@
     },
     "drawer": {
       "width": 400,
-      "sheetMaxWidth": 640,
+      "closeSize": {
+        "$ref": "modal.closeSize"
+      },
+      "closeIconSize": {
+        "$ref": "modal.closeIconSize"
+      }
+    },
+    "sheet": {
+      "maxWidth": 640,
+      "halfRatio": 0.5,
       "closeSize": {
         "$ref": "modal.closeSize"
       },

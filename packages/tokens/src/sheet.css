@@ -1,0 +1,146 @@
+/* KjunSheet: a bottom sheet with a grab handle, detents and drag to dismiss. Gestures set the panel's height and
+   transform inline while dragging (sheet-drag.ts); at rest the detent below decides the height. */
+.kjun-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* The sheet stops short of the top: the top safe area plus the top gap, or the app's maxHeight. */
+  --_kjun-sheet-limit: var(--_kjun-sheet-max-height, calc(100dvh - var(--_kjun-sheet-safe-top) - var(--_kjun-extension-sheet-top-gap)));
+}
+/* The scrim fades on its own layer so the panel stays opaque while it travels. */
+.kjun-sheet-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--_kjun-color-overlay);
+}
+.kjun-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  max-height: var(--_kjun-sheet-limit);
+  background: var(--_kjun-color-surface);
+  color: var(--_kjun-color-text);
+  box-shadow: var(--_kjun-sheet-elevation-bottom);
+  border-top-left-radius: var(--_kjun-extension-sheet-radius);
+  border-top-right-radius: var(--_kjun-extension-sheet-radius);
+}
+.kjun-sheet[data-detent="half"] { height: calc(100dvh * var(--_kjun-extension-sheet-half-ratio)); }
+.kjun-sheet[data-detent="full"] { height: var(--_kjun-sheet-limit); }
+.kjun-sheet-dialog {
+  height: 100%;
+  max-height: var(--_kjun-sheet-limit);
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  /* The panel surface extends under the bottom safe area; its content stays above it. */
+  padding-bottom: var(--_kjun-sheet-safe-bottom);
+}
+/* The grab handle is a button: it closes the sheet, or steps through the detents when there are several. */
+.kjun-sheet-handle {
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 100%;
+  min-height: var(--_kjun-extension-sheet-handle-press);
+  margin: 0;
+  padding: var(--_kjun-extension-sheet-handle-space) 0 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  outline: none;
+}
+.kjun-sheet-handle > span {
+  width: var(--_kjun-extension-sheet-handle-width);
+  height: var(--_kjun-extension-sheet-handle-height);
+  border-radius: var(--_kjun-extension-sheet-handle-radius);
+  background: var(--_kjun-color-border-strong);
+}
+.kjun-sheet-handle:focus-visible > span {
+  outline: var(--_kjun-state-focus-width) solid var(--_kjun-color-focus-ring);
+  outline-offset: var(--_kjun-state-focus-offset);
+}
+.kjun-sheet-handle + .kjun-sheet-header { padding-top: var(--_kjun-extension-sheet-handle-space); }
+.kjun-sheet-dialog > [data-drag] { touch-action: none; }
+.kjun-sheet-overlay[data-dragging] { user-select: none; cursor: grabbing; }
+.kjun-sheet-overlay[data-dragging] .kjun-sheet-handle > span { background: var(--_kjun-color-text-tertiary); }
+/* While dragged below its lowest stop the backdrop thins with the distance (--_kjun-sheet-drag, 1 at rest). */
+.kjun-scope.kjun-sheet-overlay[data-dragging][data-motion-open="true"]::before { opacity: var(--_kjun-sheet-drag, 1); transition: none; }
+.kjun-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--_kjun-extension-sheet-padding-y) var(--_kjun-extension-sheet-padding-x);
+  flex-shrink: 0;
+}
+/* No dividers: spacing alone separates the header, body and footer. */
+.kjun-sheet-header:not([data-bare]) + .kjun-sheet-body:not([data-no-padding]) { padding-top: 0; }
+.kjun-sheet-body:not([data-no-padding]) + .kjun-sheet-footer { padding-top: 0; }
+/* Like the Modal title: long titles wrap and stay clear of the header actions. */
+.kjun-sheet-title {
+  flex: 1;
+  min-width: 0;
+  padding-right: var(--_kjun-extension-sheet-title-action-gap);
+  overflow-wrap: anywhere;
+}
+.kjun-sheet-title h2 {
+  margin: 0;
+  font-size: var(--_kjun-type-section-title-size);
+  line-height: var(--_kjun-type-section-title-line);
+  font-weight: var(--_kjun-type-section-title-weight);
+  letter-spacing: var(--_kjun-type-section-title-tracking);
+}
+/* Actions only: no title band, the body follows closely. */
+.kjun-sheet-header[data-bare] {
+  justify-content: flex-end;
+  padding-bottom: 0;
+}
+.kjun-sheet-header[data-bare] + .kjun-sheet-body:not([data-no-padding]) {
+  padding-top: var(--_kjun-extension-sheet-bare-body-padding-top);
+}
+/* The last glyph sits on the content edge; its button inset hangs into the header padding. */
+.kjun-sheet-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--_kjun-extension-sheet-header-action-gap);
+  flex-shrink: 0;
+  margin-right: calc((var(--_kjun-extension-sheet-close-icon-size) - var(--_kjun-extension-sheet-close-size)) / 2);
+}
+@media (pointer: coarse) {
+  .kjun-sheet-actions > .kjun-sheet-close::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--_kjun-extension-sheet-close-size) - var(--_kjun-geometry-native-minimum-touch-target)) / 2);
+  }
+}
+.kjun-sheet-body {
+  min-height: 0;
+  overflow: auto;
+  /* A drag past the top of the body moves the sheet, never the page behind it. */
+  overscroll-behavior: contain;
+  flex: 1;
+  padding: var(--_kjun-extension-sheet-body-padding);
+}
+.kjun-sheet-body[data-no-padding] { padding: 0; }
+.kjun-sheet-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--_kjun-extension-sheet-footer-gap);
+  flex-shrink: 0;
+  padding: var(--_kjun-extension-sheet-padding-y) var(--_kjun-extension-sheet-padding-x);
+}
+/* A single wrapper (the app's own action layout) keeps the full row. */
+.kjun-sheet-footer > :only-child:not(.kjun-button) { flex: 1; min-width: 0; }
+/* Phones: the footer's buttons share the width. */
+@media (width <= token(responsive.sheet)) {
+  .kjun-sheet-footer > .kjun-button { flex: 1; }
+  /* Form actions share the width the same way unless the app chose fill="primary". */
+  .kjun-sheet-footer > .kjun-form-actions:not([data-fill="primary"], [data-stacked]) > .kjun-button { flex: 1 1 0; min-width: 0; }
+}
+/* Wider screens: the sheet stops at a readable width, centered. */
+@media (width > token(responsive.sheet)) {
+  .kjun-sheet { max-width: var(--_kjun-extension-sheet-max-width); }
+}

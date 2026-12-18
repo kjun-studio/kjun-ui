@@ -9,7 +9,7 @@ import { createTimeDomain, tokens, type TimePrecision, type InputSize } from "@k
 import { FieldClear, fieldClearRight } from "./field-clear";
 import { FieldPressable, fieldTarget, useFieldSurface } from "./field-surface";
 import { KjunButton, KjunIcon } from "./button";
-import { KjunDrawer } from "./drawer";
+import { KjunSheet } from "./sheet";
 import { FloatingPanel } from "./layers";
 import { useKjunStyles } from "./provider";
 import { KText } from "./internal";
@@ -86,9 +86,9 @@ export function KjunTimePicker({ value, precision = "minute", min, max, minuteSt
     backgroundColor: colors.inputBg, borderWidth: invalid ? tokens.border.controlWidth : 0, borderColor: colors.danger }}>{wheel(true)}</View>;
 
   const panel = layout === "sheet"
-    ? <KjunDrawer open={open && !blocked} onOpenChange={next => { if (!next) close(); }} position="bottom" title={name} closable={false} handle headerActions={now} footer={buttons}>
+    ? <KjunSheet open={open && !blocked} onOpenChange={next => { if (!next) close(); }} title={name} bodyDrag={false} headerActions={now} footer={buttons}>
         {wheel(false)}
-      </KjunDrawer>
+      </KjunSheet>
     : <FloatingPanel open={open && !blocked} onOpenChange={next => { if (!next) close(); }} triggerRef={root} placement="bottom-start" ariaLabel={name}>
         <View style={{ padding: geometry.panelPadding, gap: geometry.panelGap }}>
           {wheel(false)}

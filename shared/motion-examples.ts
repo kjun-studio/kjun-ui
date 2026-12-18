@@ -28,6 +28,12 @@ export const motionScenarios: { name: string; destination: string; tab: string; 
     description: '패널을 열고 닫으세요. 패널 크기만큼 가장자리에서 이동하며 닫힌 뒤 트리거로 포커스가 돌아옵니다.',
     values: { open: false }, viewportHeight: 600,
   } },
+  { name: 'KjunSheet', destination: '/components/sheet',
+    tab: '시트', hint: '시트가 아래에서 올라오고, 높이를 바꾸고, 내려가는 움직임을 살펴보세요.', timing: [['layerEnter', 'easeEmphasized'], ['layerExit', 'easeIn']], scenario: {
+    id: 'motion-sheet', label: 'Sheet · 아래에서 이동',
+    description: '시트를 열고 손잡이로 높이를 바꾼 뒤 닫으세요. 닫힌 뒤 트리거로 포커스가 돌아옵니다.',
+    values: { open: false }, viewportHeight: 600,
+  } },
   { name: 'GuideMotionToast', destination: '/feedback',
     tab: '알림', hint: '알림을 표시한 뒤 중간 알림을 닫아 남은 알림의 이동을 살펴보세요.', timing: [['toastMove', 'easeOut'], ['toastExit', 'easeIn']], scenario: {
     id: 'motion-toast', label: 'Toast · 알림 재배치',

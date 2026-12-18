@@ -70,12 +70,13 @@
 - [KjunBottomActionBar](docs/bottom-action-bar.md): 화면 하단의 설명과 주요 행동을 묶습니다.
 - [KjunCard](docs/card.md): 미디어·헤더·본문·푸터를 공통 표면과 여백 규칙으로 묶습니다.
 - [KjunCollapse](docs/collapse.md): 버튼이나 스위치에 연결한 상세 영역을 접고 펼칩니다.
-- [KjunDrawer](docs/drawer.md): 화면 가장자리에서 작업 영역을 엽니다.
+- [KjunDrawer](docs/drawer.md): 화면 왼쪽이나 오른쪽 가장자리에서 작업 영역을 엽니다.
 - [KjunInline](docs/inline.md): 요소를 가로로 배치하고 사이 간격을 토큰 단계로 정합니다. 좁은 화면에서는 줄바꿈합니다.
 - [KjunModal](docs/modal.md): 현재 흐름에서 확인이나 입력을 수행하고 이전 포커스로 돌아갑니다.
 - [KjunPopover](docs/popover.md): 트리거 가까이에 추가 정보나 작업 영역을 엽니다.
 - [KjunReorder](docs/reorder.md): 카드나 입력 폼을 같은 목록 안에서 위아래로 옮깁니다.
 - [KjunScrollFade](docs/scroll-fade.md): 가로나 세로로 긴 콘텐츠의 스크롤 영역을 구성합니다.
+- [KjunSheet](docs/sheet.md): 화면 아래에서 올라오는 시트로 옵션 선택·필터·짧은 입력을 엽니다.
 - [KjunSpacer](docs/spacer.md): Stack·Inline 안에서 남는 길이를 차지해 뒤에 오는 자식을 끝으로 밉니다.
 - [KjunSplitPane](docs/split-pane.md): 두 패널 사이의 경계를 끌어 첫 패널의 크기를 바꿉니다.
 - [KjunStack](docs/stack.md): 요소를 세로로 쌓고 사이 간격을 토큰 단계로 정합니다.

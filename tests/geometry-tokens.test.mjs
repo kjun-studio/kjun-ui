@@ -11,8 +11,10 @@ test('component geometry resolves from the shared scales with additive paths', (
   assert.equal(data.extensions.badge.radius, 6);
   assert.equal(data.extensions.badge.padding.xs.y, 0);
   assert.equal(data.extensions.chip.radius, data.radius.radius9999);
-  assert.equal(data.extensions.drawer.sheetRadius, 16);
-  assert.equal(data.extensions.drawer.sheetMaxWidth, 640);
+  assert.equal(data.extensions.sheet.radius, 16);
+  assert.equal(data.extensions.sheet.maxWidth, 640);
+  assert.equal(data.extensions.sheet.paddingX, data.extensions.drawer.paddingX);
+  assert.equal(data.extensions.sheet.halfRatio, 0.5);
   assert.equal(data.extensions.drawer.titleActionGap, data.modal.titleActionGap);
   assert.equal(data.extensions.drawer.footerGap, data.modal.footerGap);
   assert.equal(data.extensions.drawer.closeIconSize, data.modal.closeIconSize);

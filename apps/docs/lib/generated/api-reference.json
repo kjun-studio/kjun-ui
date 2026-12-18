@@ -25298,11 +25298,11 @@
           },
           {
             "name": "position",
-            "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
+            "type": "\"left\" | \"right\"",
             "required": false,
             "default": "\"right\"",
-            "description": "",
-            "summary": "드로어가 열리는 화면 가장자리입니다.",
+            "description": "The edge the drawer opens from. Bottom sheets are KjunSheet.",
+            "summary": "패널이 열리는 가장자리입니다. 아래에서 올라오는 시트는 KjunSheet를 사용합니다.",
             "source": "packages/vue3/src/drawer.tsx"
           },
           {
@@ -25378,30 +25378,12 @@
             "source": "packages/vue3/src/drawer.tsx"
           },
           {
-            "name": "handle",
-            "type": "boolean",
-            "required": false,
-            "default": "false",
-            "description": "Bottom drawers: a grab handle above the header; dragging the handle or header down closes the drawer.",
-            "summary": "아래 Drawer 위쪽에 36×4px 손잡이를 둡니다. 손잡이나 헤더를 아래로 끌면 패널이 따라 내려오고, 64px 넘게 끌거나 빠르게 내리면 닫힙니다. 그보다 적게 끌면 제자리로 돌아갑니다. 닫기 버튼·Esc·뒤 화면 누르기는 그대로입니다. position이 bottom일 때만 그립니다.",
-            "source": "packages/vue3/src/drawer.tsx"
-          },
-          {
             "name": "safeArea",
             "type": "boolean",
             "required": false,
             "default": "true",
-            "description": "Keeps clear of KjunProvider's safe area: padded inside the panel and kept clear beyond a sheet.",
-            "summary": "KjunProvider의 안전 영역을 반영합니다. 위·좌우 Drawer는 안쪽 위, 아래·좌우 Drawer는 footer 아래 여백으로 넣고, 시트는 반대쪽 안전 영역을 높이 상한에서 비워 둡니다. false면 모두 0입니다.",
-            "source": "packages/vue3/src/drawer.tsx"
-          },
-          {
-            "name": "maxHeight",
-            "type": "number",
-            "required": false,
-            "default": "화면 높이 − 반대쪽 안전 영역 − 48px",
-            "description": "Height limit in px for top and bottom drawers; by default they stop a sheet gap short of the opposite edge.",
-            "summary": "위·아래 Drawer의 전체 높이 상한(px)입니다. 넘치면 본문만 스크롤하고 머리글·footer는 고정합니다. 좌우 Drawer에는 쓰지 않습니다.",
+            "description": "Keeps clear of KjunProvider's safe area: the panel's content is padded clear of both insets.",
+            "summary": "KjunProvider의 안전 영역을 반영합니다. 패널 안쪽 위와 footer 아래에 여백으로 넣습니다. false면 모두 0입니다.",
             "source": "packages/vue3/src/drawer.tsx"
           }
         ],
@@ -25489,11 +25471,11 @@
           },
           {
             "name": "position",
-            "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+            "type": "\"left\" | \"right\"",
             "required": false,
             "default": "\"right\"",
-            "description": "",
-            "summary": "드로어가 열리는 화면 가장자리입니다.",
+            "description": "The edge the drawer opens from. Bottom sheets are KjunSheet.",
+            "summary": "패널이 열리는 가장자리입니다. 아래에서 올라오는 시트는 KjunSheet를 사용합니다.",
             "source": "packages/react/src/drawer.tsx"
           },
           {
@@ -25623,30 +25605,12 @@
             "source": "packages/react/src/drawer.tsx"
           },
           {
-            "name": "handle",
-            "type": "boolean | undefined",
-            "required": false,
-            "default": "false",
-            "description": "Bottom drawers: a grab handle above the header; dragging the handle or header down closes the drawer.",
-            "summary": "아래 Drawer 위쪽에 36×4px 손잡이를 둡니다. 손잡이나 헤더를 아래로 끌면 패널이 따라 내려오고, 64px 넘게 끌거나 빠르게 내리면 닫힙니다. 그보다 적게 끌면 제자리로 돌아갑니다. 닫기 버튼·Esc·뒤 화면 누르기는 그대로입니다. position이 bottom일 때만 그립니다.",
-            "source": "packages/react/src/drawer.tsx"
-          },
-          {
             "name": "safeArea",
             "type": "boolean | undefined",
             "required": false,
             "default": "true",
-            "description": "Keeps clear of KjunProvider's safe area (default true): padded inside the panel and kept clear beyond a sheet.",
-            "summary": "KjunProvider의 안전 영역을 반영합니다. 위·좌우 Drawer는 안쪽 위, 아래·좌우 Drawer는 footer 아래 여백으로 넣고, 시트는 반대쪽 안전 영역을 높이 상한에서 비워 둡니다. false면 모두 0입니다.",
-            "source": "packages/react/src/drawer.tsx"
-          },
-          {
-            "name": "maxHeight",
-            "type": "number | undefined",
-            "required": false,
-            "default": "화면 높이 − 반대쪽 안전 영역 − 48px",
-            "description": "Height limit in px for top and bottom drawers; by default they stop a sheet gap short of the opposite edge.",
-            "summary": "위·아래 Drawer의 전체 높이 상한(px)입니다. 넘치면 본문만 스크롤하고 머리글·footer는 고정합니다. 좌우 Drawer에는 쓰지 않습니다.",
+            "description": "Keeps clear of KjunProvider's safe area (default true): the panel's content is padded clear of both insets.",
+            "summary": "KjunProvider의 안전 영역을 반영합니다. 패널 안쪽 위와 footer 아래에 여백으로 넣습니다. false면 모두 0입니다.",
             "source": "packages/react/src/drawer.tsx"
           }
         ],
@@ -25686,11 +25650,11 @@
           },
           {
             "name": "position",
-            "type": "\"top\" | \"bottom\" | \"left\" | \"right\" | undefined",
+            "type": "\"left\" | \"right\"",
             "required": false,
             "default": "\"right\"",
-            "description": "",
-            "summary": "드로어가 열리는 화면 가장자리입니다.",
+            "description": "The edge the drawer opens from. Bottom sheets are KjunSheet.",
+            "summary": "패널이 열리는 가장자리입니다. 아래에서 올라오는 시트는 KjunSheet를 사용합니다.",
             "source": "packages/native/src/drawer.tsx"
           },
           {
@@ -25820,30 +25784,12 @@
             "source": "packages/native/src/drawer.tsx"
           },
           {
-            "name": "handle",
-            "type": "boolean | undefined",
-            "required": false,
-            "default": "false",
-            "description": "Bottom drawers: a grab handle above the header; dragging the handle or header down closes the drawer.",
-            "summary": "아래 Drawer 위쪽에 36×4px 손잡이를 둡니다. 손잡이나 헤더를 아래로 끌면 패널이 따라 내려오고, 64px 넘게 끌거나 빠르게 내리면 닫힙니다. 그보다 적게 끌면 제자리로 돌아갑니다. 닫기 버튼·Esc·뒤 화면 누르기는 그대로입니다. position이 bottom일 때만 그립니다.",
-            "source": "packages/native/src/drawer.tsx"
-          },
-          {
             "name": "safeArea",
             "type": "boolean | undefined",
             "required": false,
             "default": "true",
-            "description": "Keeps clear of KjunProvider's safe area (default true): padded inside the panel and kept clear beyond a sheet.",
-            "summary": "KjunProvider의 안전 영역을 반영합니다. 위·좌우 Drawer는 안쪽 위, 아래·좌우 Drawer는 footer 아래 여백으로 넣고, 시트는 반대쪽 안전 영역을 높이 상한에서 비워 둡니다. false면 모두 0입니다.",
-            "source": "packages/native/src/drawer.tsx"
-          },
-          {
-            "name": "maxHeight",
-            "type": "number | undefined",
-            "required": false,
-            "default": "화면 높이 − 반대쪽 안전 영역 − 48px",
-            "description": "Height limit for top and bottom drawers; by default they stop a sheet gap short of the opposite edge.",
-            "summary": "위·아래 Drawer의 전체 높이 상한(px)입니다. 넘치면 본문만 스크롤하고 머리글·footer는 고정합니다. 좌우 Drawer에는 쓰지 않습니다.",
+            "description": "Keeps clear of KjunProvider's safe area (default true): the panel's content is padded clear of both insets.",
+            "summary": "KjunProvider의 안전 영역을 반영합니다. 패널 안쪽 위와 footer 아래에 여백으로 넣습니다. false면 모두 0입니다.",
             "source": "packages/native/src/drawer.tsx"
           },
           {
@@ -25852,8 +25798,673 @@
             "required": false,
             "default": "true",
             "description": "Keeps the panel above the on-screen keyboard (devices only).",
-            "summary": "화면 키보드가 패널을 가리지 않게 합니다. 아래 Drawer는 키보드 위로 올라가고 다른 위치는 높이를 줄입니다. 기기에서만 동작합니다.",
+            "summary": "화면 키보드가 패널을 가리지 않게 패널 높이를 줄입니다. 기기에서만 동작합니다.",
             "source": "packages/native/src/drawer.tsx"
+          }
+        ],
+        "events": [],
+        "slots": [],
+        "ownership": [],
+        "types": []
+      }
+    },
+    "KjunSheet": {
+      "vue3": {
+        "props": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": true,
+            "default": "—",
+            "description": "",
+            "summary": "현재 열림 여부입니다. 생략 시 내부 상태를 사용하는지는 개별 계약을 따릅니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "헤더·알림·패널의 제목입니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "detents",
+            "type": "(\"auto\" | \"half\" | \"full\")[]",
+            "required": false,
+            "default": "[\"auto\"]",
+            "description": "Heights the sheet rests at: auto (the content's height), half (half the window), full (the height limit). Default [\"auto\"].",
+            "summary": "시트가 멈출 수 있는 높이입니다. auto는 내용 높이, half는 화면의 절반, full은 높이 상한입니다. 같은 높이가 되는 단계는 하나로 합칩니다. 여러 개면 끌어서 높이를 바꾸고, 손잡이를 누르면 다음 높이로 갑니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "defaultDetent",
+            "type": "\"auto\" | \"half\" | \"full\"",
+            "required": false,
+            "default": "detents의 첫 값",
+            "description": "The detent the sheet opens at each time; the first listed by default.",
+            "summary": "열 때마다 처음 보일 높이입니다. detents에 없는 값이면 첫 값을 씁니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "handle",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "The grab handle above the header. A drag on it or the header moves the sheet; pressing it closes the sheet, or steps through the detents.",
+            "summary": "위쪽에 36×4px 손잡이를 둡니다. 손잡이나 헤더를 끌면 시트가 따라오고, 누르면 높이가 하나일 때는 닫고 여러 개일 때는 다음 높이로 바꿉니다. 꺼도 헤더는 끌 수 있습니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "closable",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "A close button at the end of the title row (off: the handle, a drag, the backdrop and Escape close the sheet).",
+            "summary": "제목 줄 끝에 닫기 버튼을 둡니다. 기본은 손잡이·끌어내리기·뒤 화면·Escape(Native는 뒤로 가기)로 닫습니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "closeOnOverlay",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "",
+            "summary": "배경 오버레이 클릭·누름으로 닫기를 허용합니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "closeOnEsc",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "",
+            "summary": "웹 Escape 또는 지원 플랫폼의 뒤로 가기로 닫기를 허용합니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "closeOnDrag",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Whether dragging below the lowest detent closes the sheet.",
+            "summary": "가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫습니다. false면 가장 낮은 높이로 돌아가고, 높이가 하나뿐이면 손잡이를 눌러도 닫지 않습니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "bodyDrag",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Whether a drag on the body moves the sheet from the top of its scroll. Turn it off when the body holds its own vertical gesture, such as a wheel or a map.",
+            "summary": "터치로 본문을 맨 위에서 끌어내리면 시트가 따라 내려가고, 더 높은 단계가 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠·지도처럼 자체 세로 동작이 있으면 false로 끕니다. 웹은 안쪽의 다른 세로 스크롤 영역에서 시작한 드래그를 그 영역에 맡깁니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "noPadding",
+            "type": "boolean",
+            "required": false,
+            "default": "false",
+            "description": "",
+            "summary": "컨테이너 본문의 기본 안쪽 여백을 제거합니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "시트의 접근성 이름입니다. 생략하면 제목이나 header 영역을 이름으로 연결하고, 둘 다 없으면 \"패널\"로 읽습니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "ariaDescribedBy",
+            "type": "string",
+            "required": false,
+            "default": "—",
+            "description": "Id of the element that describes the sheet, read after its name.",
+            "summary": "시트를 설명하는 요소 id입니다. 이름 다음에 읽습니다. Native는 React Native Web에서만 연결합니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "returnFocus",
+            "type": "FocusReturn",
+            "required": false,
+            "default": "—",
+            "description": "Read after the exit finishes; a missing target falls back to the opener or parent window.",
+            "summary": "닫힘 애니메이션이 끝난 뒤 초점을 보낼 요소입니다. 요소·ref·요소를 돌려주는 함수를 받으며 닫힐 때 최신 값을 읽습니다. 대상이 없거나 제거되면 원래 열기 버튼, 남아 있는 상위 창 순서로 복귀합니다. React·Vue 웹 전용입니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "safeArea",
+            "type": "boolean",
+            "required": false,
+            "default": "true",
+            "description": "Keeps clear of KjunProvider's safe area: the content stays above the bottom inset and the sheet below the top one.",
+            "summary": "KjunProvider의 안전 영역을 반영합니다. 아래쪽 안전 영역은 시트 안쪽 여백으로 넣고, 위쪽 안전 영역은 높이 상한에서 비워 둡니다. false면 모두 0입니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
+            "name": "maxHeight",
+            "type": "number",
+            "required": false,
+            "default": "화면 높이 − 위쪽 안전 영역 − 48px",
+            "description": "Height limit in px; by default the sheet stops the top gap short of the top safe area.",
+            "summary": "시트의 높이 상한(px)입니다. full 높이도 이 값을 넘지 않습니다. 넘치면 본문만 스크롤하고 머리글·footer는 고정합니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          }
+        ],
+        "events": [
+          {
+            "name": "update:open",
+            "source": "packages/vue3/src/sheet.tsx",
+            "type": "이벤트",
+            "summary": "update:open 이벤트를 통지합니다."
+          },
+          {
+            "name": "close",
+            "source": "packages/vue3/src/sheet.tsx",
+            "type": "이벤트",
+            "summary": "close 이벤트를 통지합니다."
+          },
+          {
+            "name": "after-close",
+            "source": "packages/vue3/src/sheet.tsx",
+            "type": "이벤트",
+            "summary": "after-close 이벤트를 통지합니다."
+          },
+          {
+            "name": "detent-change",
+            "source": "packages/vue3/src/sheet.tsx",
+            "type": "이벤트",
+            "summary": "detent-change 이벤트를 통지합니다."
+          }
+        ],
+        "slots": [
+          {
+            "name": "default",
+            "data": [],
+            "source": "packages/vue3/src/sheet.tsx",
+            "type": "제공 데이터 없음",
+            "summary": "default 영역의 기본 내용을 교체합니다."
+          },
+          {
+            "name": "header",
+            "data": [],
+            "source": "packages/vue3/src/sheet.tsx",
+            "type": "제공 데이터 없음",
+            "summary": "header 영역의 기본 내용을 교체합니다."
+          },
+          {
+            "name": "headerActions",
+            "data": [],
+            "source": "packages/vue3/src/sheet.tsx",
+            "type": "제공 데이터 없음",
+            "summary": "headerActions 영역의 기본 내용을 교체합니다."
+          },
+          {
+            "name": "footer",
+            "data": [],
+            "source": "packages/vue3/src/sheet.tsx",
+            "type": "제공 데이터 없음",
+            "summary": "footer 영역의 기본 내용을 교체합니다."
+          }
+        ],
+        "ownership": [],
+        "types": []
+      },
+      "react": {
+        "props": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": true,
+            "default": "—",
+            "description": "",
+            "summary": "현재 열림 여부입니다. 생략 시 내부 상태를 사용하는지는 개별 계약을 따릅니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "required": true,
+            "default": "—",
+            "description": "",
+            "summary": "요청된 다음 열림 여부를 전달합니다. 제어형 사용 시 open에 반영하세요.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "title",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "헤더·알림·패널의 제목입니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "header",
+            "type": "ReactNode",
+            "required": false,
+            "default": "—",
+            "description": "Replaces the title.",
+            "summary": "기본 헤더 대신 배치할 콘텐츠입니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "headerActions",
+            "type": "ReactNode",
+            "required": false,
+            "default": "—",
+            "description": "Secondary actions in the title row, before the close button (such as a reset button).",
+            "summary": "제목 줄의 보조 행동(초기화·편집 등)입니다. 닫기 버튼 앞에 4px 간격으로 놓이고 제목은 남은 폭에서 줄바꿈합니다. Vue는 headerActions 슬롯입니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "footer",
+            "type": "ReactNode",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "기본 푸터 대신 배치할 콘텐츠입니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "default": "—",
+            "description": "",
+            "summary": "기본 콘텐츠 영역에 배치할 요소입니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "detents",
+            "type": "(\"auto\" | \"half\" | \"full\")[]",
+            "required": false,
+            "default": "[\"auto\"]",
+            "description": "Heights the sheet rests at: auto (the content's height), half (half the window), full (the height limit). Default [\"auto\"].",
+            "summary": "시트가 멈출 수 있는 높이입니다. auto는 내용 높이, half는 화면의 절반, full은 높이 상한입니다. 같은 높이가 되는 단계는 하나로 합칩니다. 여러 개면 끌어서 높이를 바꾸고, 손잡이를 누르면 다음 높이로 갑니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "defaultDetent",
+            "type": "\"auto\" | \"half\" | \"full\"",
+            "required": false,
+            "default": "detents의 첫 값",
+            "description": "The detent the sheet opens at each time; the first listed by default.",
+            "summary": "열 때마다 처음 보일 높이입니다. detents에 없는 값이면 첫 값을 씁니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "onDetentChange",
+            "type": "((detent: KjunSheetDetent) => void) | undefined",
+            "required": false,
+            "default": "—",
+            "description": "Called when a drag or the handle moves the sheet to another detent.",
+            "summary": "끌기나 손잡이로 다른 높이에 멈췄을 때 그 높이(auto·half·full)를 알립니다. Vue는 detent-change 이벤트입니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "handle",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "The grab handle above the header (default true). A drag on it or the header moves the sheet; pressing it closes the sheet, or steps through the detents.",
+            "summary": "위쪽에 36×4px 손잡이를 둡니다. 손잡이나 헤더를 끌면 시트가 따라오고, 누르면 높이가 하나일 때는 닫고 여러 개일 때는 다음 높이로 바꿉니다. 꺼도 헤더는 끌 수 있습니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "closable",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "false",
+            "description": "A close button at the end of the title row (default false: the handle, a drag, the backdrop and Escape close the sheet).",
+            "summary": "제목 줄 끝에 닫기 버튼을 둡니다. 기본은 손잡이·끌어내리기·뒤 화면·Escape(Native는 뒤로 가기)로 닫습니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "closeOnOverlay",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "",
+            "summary": "배경 오버레이 클릭·누름으로 닫기를 허용합니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "closeOnEsc",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "",
+            "summary": "웹 Escape 또는 지원 플랫폼의 뒤로 가기로 닫기를 허용합니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "closeOnDrag",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "Whether dragging below the lowest detent closes the sheet (default true).",
+            "summary": "가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫습니다. false면 가장 낮은 높이로 돌아가고, 높이가 하나뿐이면 손잡이를 눌러도 닫지 않습니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "bodyDrag",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "Whether a drag on the body moves the sheet from the top of its scroll (default true). Turn it off when the body holds its own vertical gesture, such as a wheel or a map.",
+            "summary": "터치로 본문을 맨 위에서 끌어내리면 시트가 따라 내려가고, 더 높은 단계가 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠·지도처럼 자체 세로 동작이 있으면 false로 끕니다. 웹은 안쪽의 다른 세로 스크롤 영역에서 시작한 드래그를 그 영역에 맡깁니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "noPadding",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "false",
+            "description": "",
+            "summary": "컨테이너 본문의 기본 안쪽 여백을 제거합니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "onClose",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "닫기 행동 또는 메뉴 닫힘을 통지합니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "onAfterClose",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "default": "—",
+            "description": "Called once after the close finishes and the layer has left the screen (not when it mounts closed or reopens during the exit).",
+            "summary": "닫힘 애니메이션이 끝나 화면에서 완전히 사라진 뒤 한 번 호출합니다. 다음 시트·완료 안내를 여기서 띄우세요. 처음부터 닫힌 채 마운트되거나 닫히는 도중 다시 열리면 호출하지 않습니다. 모션 줄이기에서는 닫힌 즉시 호출합니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "시트의 접근성 이름입니다. 생략하면 제목이나 header 영역을 이름으로 연결하고, 둘 다 없으면 \"패널\"로 읽습니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "ariaDescribedBy",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "Id of the element that describes the sheet, read after its name.",
+            "summary": "시트를 설명하는 요소 id입니다. 이름 다음에 읽습니다. Native는 React Native Web에서만 연결합니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "returnFocus",
+            "type": "FocusReturn | undefined",
+            "required": false,
+            "default": "—",
+            "description": "Read after the exit finishes; a missing target falls back to the opener or parent window.",
+            "summary": "닫힘 애니메이션이 끝난 뒤 초점을 보낼 요소입니다. 요소·ref·요소를 돌려주는 함수를 받으며 닫힐 때 최신 값을 읽습니다. 대상이 없거나 제거되면 원래 열기 버튼, 남아 있는 상위 창 순서로 복귀합니다. React·Vue 웹 전용입니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "safeArea",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "Keeps clear of KjunProvider's safe area (default true): the content stays above the bottom inset and the sheet below the top one.",
+            "summary": "KjunProvider의 안전 영역을 반영합니다. 아래쪽 안전 영역은 시트 안쪽 여백으로 넣고, 위쪽 안전 영역은 높이 상한에서 비워 둡니다. false면 모두 0입니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "maxHeight",
+            "type": "number | undefined",
+            "required": false,
+            "default": "화면 높이 − 위쪽 안전 영역 − 48px",
+            "description": "Height limit in px; by default the sheet stops the top gap short of the top safe area.",
+            "summary": "시트의 높이 상한(px)입니다. full 높이도 이 값을 넘지 않습니다. 넘치면 본문만 스크롤하고 머리글·footer는 고정합니다.",
+            "source": "packages/react/src/sheet.tsx"
+          }
+        ],
+        "events": [],
+        "slots": [],
+        "ownership": [],
+        "types": []
+      },
+      "native": {
+        "props": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "required": true,
+            "default": "—",
+            "description": "",
+            "summary": "현재 열림 여부입니다. 생략 시 내부 상태를 사용하는지는 개별 계약을 따릅니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "required": true,
+            "default": "—",
+            "description": "",
+            "summary": "요청된 다음 열림 여부를 전달합니다. 제어형 사용 시 open에 반영하세요.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "title",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "헤더·알림·패널의 제목입니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "header",
+            "type": "ReactNode",
+            "required": false,
+            "default": "—",
+            "description": "Replaces the title.",
+            "summary": "기본 헤더 대신 배치할 콘텐츠입니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "headerActions",
+            "type": "ReactNode",
+            "required": false,
+            "default": "—",
+            "description": "Secondary actions in the title row, before the close button (such as a reset button).",
+            "summary": "제목 줄의 보조 행동(초기화·편집 등)입니다. 닫기 버튼 앞에 4px 간격으로 놓이고 제목은 남은 폭에서 줄바꿈합니다. Vue는 headerActions 슬롯입니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "footer",
+            "type": "ReactNode",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "기본 푸터 대신 배치할 콘텐츠입니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "기본 콘텐츠 영역에 배치할 요소입니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "detents",
+            "type": "(\"auto\" | \"half\" | \"full\")[]",
+            "required": false,
+            "default": "[\"auto\"]",
+            "description": "Heights the sheet rests at: auto (the content's height), half (half the window), full (the height limit). Default [\"auto\"].",
+            "summary": "시트가 멈출 수 있는 높이입니다. auto는 내용 높이, half는 화면의 절반, full은 높이 상한입니다. 같은 높이가 되는 단계는 하나로 합칩니다. 여러 개면 끌어서 높이를 바꾸고, 손잡이를 누르면 다음 높이로 갑니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "defaultDetent",
+            "type": "\"auto\" | \"half\" | \"full\"",
+            "required": false,
+            "default": "detents의 첫 값",
+            "description": "The detent the sheet opens at each time; the first listed by default.",
+            "summary": "열 때마다 처음 보일 높이입니다. detents에 없는 값이면 첫 값을 씁니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "onDetentChange",
+            "type": "((detent: KjunSheetDetent) => void) | undefined",
+            "required": false,
+            "default": "—",
+            "description": "Called when a drag or the handle moves the sheet to another detent.",
+            "summary": "끌기나 손잡이로 다른 높이에 멈췄을 때 그 높이(auto·half·full)를 알립니다. Vue는 detent-change 이벤트입니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "handle",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "The grab handle above the header (default true). A drag on it or the header moves the sheet; pressing it closes the sheet, or steps through the detents.",
+            "summary": "위쪽에 36×4px 손잡이를 둡니다. 손잡이나 헤더를 끌면 시트가 따라오고, 누르면 높이가 하나일 때는 닫고 여러 개일 때는 다음 높이로 바꿉니다. 꺼도 헤더는 끌 수 있습니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "closable",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "false",
+            "description": "A close button at the end of the title row (default false: the handle, a drag, the backdrop and the back button close the sheet).",
+            "summary": "제목 줄 끝에 닫기 버튼을 둡니다. 기본은 손잡이·끌어내리기·뒤 화면·Escape(Native는 뒤로 가기)로 닫습니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "closeOnOverlay",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "",
+            "summary": "배경 오버레이 클릭·누름으로 닫기를 허용합니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "closeOnEsc",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "",
+            "summary": "웹 Escape 또는 지원 플랫폼의 뒤로 가기로 닫기를 허용합니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "closeOnDrag",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "Whether dragging below the lowest detent closes the sheet (default true).",
+            "summary": "가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫습니다. false면 가장 낮은 높이로 돌아가고, 높이가 하나뿐이면 손잡이를 눌러도 닫지 않습니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "bodyDrag",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "Whether a drag on the body moves the sheet from the top of its scroll (default true). Turn it off when the body holds its own vertical gesture, such as a wheel or a map.",
+            "summary": "터치로 본문을 맨 위에서 끌어내리면 시트가 따라 내려가고, 더 높은 단계가 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠·지도처럼 자체 세로 동작이 있으면 false로 끕니다. 웹은 안쪽의 다른 세로 스크롤 영역에서 시작한 드래그를 그 영역에 맡깁니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "noPadding",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "false",
+            "description": "",
+            "summary": "컨테이너 본문의 기본 안쪽 여백을 제거합니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "renderScrollView",
+            "type": "(props: ScrollViewProps) => ReactNode",
+            "required": false,
+            "default": "—",
+            "description": "Replaces the body's scroller with the app's own, such as a FlatList. Spread the props it receives onto the scroller: they\ncarry the body's size and padding, keyboard taps, the scroll position and content size the sheet's gestures and auto\nheight read, and children when there are any.",
+            "summary": "본문의 스크롤 영역을 앱이 만든 것으로 바꿉니다. 보이는 행만 그리는 FlatList나, ref와 스크롤 이벤트가 필요한 ScrollView에 씁니다. 받은 속성(본문 크기와 여백, 키보드 처리, 스크롤 위치·내용 크기 알림, children)을 그대로 펼쳐 넣으세요. 직접 onScroll을 줄 때는 받은 onScroll도 함께 호출해야 본문 끌어내리기와 auto 높이가 맞습니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "onClose",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "닫기 행동 또는 메뉴 닫힘을 통지합니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "onAfterClose",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "default": "—",
+            "description": "Called once after the close finishes and the layer has left the screen (not when it mounts closed or reopens during the exit).",
+            "summary": "닫힘 애니메이션이 끝난 뒤 한 번 호출합니다. iOS는 시스템 창이 실제로 닫힐 때(onDismiss)까지 기다리므로 여기서 다음 Modal을 띄워도 됩니다. 기기에서는 아직 확인하지 않았습니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "",
+            "summary": "시트의 접근성 이름입니다. 생략하면 제목이나 header 영역을 이름으로 연결하고, 둘 다 없으면 \"패널\"로 읽습니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "ariaDescribedBy",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "Id of the element that describes the sheet (React Native Web aria-describedby).",
+            "summary": "시트를 설명하는 요소 id입니다. 이름 다음에 읽습니다. Native는 React Native Web에서만 연결합니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "safeArea",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "Keeps clear of KjunProvider's safe area (default true): the content stays above the bottom inset and the sheet below the top one.",
+            "summary": "KjunProvider의 안전 영역을 반영합니다. 아래쪽 안전 영역은 시트 안쪽 여백으로 넣고, 위쪽 안전 영역은 높이 상한에서 비워 둡니다. false면 모두 0입니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "maxHeight",
+            "type": "number | undefined",
+            "required": false,
+            "default": "화면 높이 − 위쪽 안전 영역 − 48px",
+            "description": "Height limit; by default the sheet stops the top gap short of the top safe area.",
+            "summary": "시트의 높이 상한(px)입니다. full 높이도 이 값을 넘지 않습니다. 넘치면 본문만 스크롤하고 머리글·footer는 고정합니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "avoidKeyboard",
+            "type": "boolean | undefined",
+            "required": false,
+            "default": "true",
+            "description": "Keeps the sheet above the on-screen keyboard (devices only).",
+            "summary": "화면 키보드가 시트를 가리지 않게 키보드 위로 올리고 높이 상한을 줄입니다. 기기에서만 동작합니다.",
+            "source": "packages/native/src/sheet.tsx"
           }
         ],
         "events": [],

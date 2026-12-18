@@ -302,10 +302,17 @@
   },
   "KjunDrawer": {
     "slug": "drawer",
-    "description": "화면 가장자리에서 작업 영역을 엽니다.",
-    "interaction": "별도 영역을 열림 값에 연결합니다. 닫기 통지를 외부 값에 반영하고 내부 업무 완료 여부는 소비자가 판단합니다.",
+    "description": "화면 왼쪽이나 오른쪽 가장자리에서 작업 영역을 엽니다.",
+    "interaction": "별도 영역을 열림 값에 연결합니다. 닫기 통지를 외부 값에 반영하고 내부 업무 완료 여부는 소비자가 판단합니다. 넓은 화면에서 목록 옆에 상세·편집을 여는 데 씁니다. 휴대폰에서 아래에서 올라오는 작업은 KjunSheet를, 좁은 화면의 내비게이션 메뉴는 KjunSideNavigationLayout을 사용하세요.",
     "differences": "Vue v-model:open과 React·Native open·onOpenChange를 사용합니다. Vue는 headerActions·footer를 슬롯으로 받습니다. 웹은 레이어 포커스·스크롤과 returnFocus를, Native는 Modal과 뒤로 가기 경로를 처리합니다.",
-    "states": "열림 상태와 위치·크기·헤더 표시를 제어합니다. 열린 동안 배경 스크롤을 잠그고 최상위 레이어의 닫기 동작을 처리합니다. 안전 영역은 KjunProvider의 safeArea를 따르고(safeArea={false}로 끔), 위·아래 Drawer는 내용 높이에 맞추고 반대쪽 끝에서 48px을 비운 높이까지 커지며 넘치면 본문만 스크롤합니다. 화면 쪽 모서리는 16px로 둥글고, 640px보다 넓은 화면에서는 최대 640px 폭으로 가운데에 놓입니다. 좌·우 Drawer는 640px 이하 화면에서 뒤 화면을 48px 남깁니다. 머리·본문·바닥글은 구분선 없이 여백으로 나눕니다(제목 아래 16px, 본문 아래 20px). 긴 제목은 줄바꿈하며 닫기 버튼과 12px 떨어지고, 제목과 header가 없으면 닫기 버튼만 둡니다. 바닥글은 버튼을 12px 간격으로 오른쪽에 모으고(640px 이하의 아래 Drawer에서는 버튼과 KjunFormActions의 버튼이 폭을 같게 나눠 채우며, fill=\"primary\"를 주면 그 비율을 따름), 직접 만든 배치 요소 하나를 넣으면 전체 폭을 그대로 씁니다. headerActions는 제목 줄의 닫기 버튼 앞에 4px 간격으로 놓입니다. 아래 Drawer에 handle을 켜면 위쪽에 36×4px 손잡이가 생기고, 손잡이나 헤더를 끌어내리면 패널이 따라 내려오며 64px 넘게 끌거나 빠르게 내리면 닫힙니다. 접근성 이름은 ariaLabel, 제목·header 영역, 기본 이름(패널) 순서로 정합니다. Native는 화면 키보드를 피합니다(avoidKeyboard)."
+    "states": "열림 상태와 위치(left·right)·너비·헤더 표시를 제어합니다. 열린 동안 배경 스크롤을 잠그고 최상위 레이어의 닫기 동작을 처리합니다. 안전 영역은 KjunProvider의 safeArea를 따릅니다(safeArea={false}로 끔). 640px 이하 화면에서는 뒤 화면을 48px 남깁니다. 머리·본문·바닥글은 구분선 없이 여백으로 나눕니다(제목 아래 16px, 본문 아래 20px). 긴 제목은 줄바꿈하며 닫기 버튼과 12px 떨어지고, 제목과 header가 없으면 닫기 버튼만 둡니다. 바닥글은 버튼을 12px 간격으로 오른쪽에 모으고, 직접 만든 배치 요소 하나를 넣으면 전체 폭을 그대로 씁니다. headerActions는 제목 줄의 닫기 버튼 앞에 4px 간격으로 놓입니다. 접근성 이름은 ariaLabel, 제목·header 영역, 기본 이름(패널) 순서로 정합니다. Native는 화면 키보드를 피합니다(avoidKeyboard)."
+  },
+  "KjunSheet": {
+    "slug": "sheet",
+    "description": "화면 아래에서 올라오는 시트로 옵션 선택·필터·짧은 입력을 엽니다.",
+    "interaction": "열림 값을 연결하고, 닫기 통지를 외부 값에 반영합니다. 손잡이 누르기·끌어내리기, 뒤 화면 누르기, Escape·뒤로 가기로 닫히므로 닫기 버튼은 기본으로 두지 않습니다(closable로 켬). detents로 멈출 높이를 auto(내용 높이)·half(화면 절반)·full(위쪽 48px을 남긴 높이) 중에서 고르고, 여러 개면 손잡이가 다음 높이로 바꾸는 버튼이 됩니다. 넓은 화면의 측면 작업 영역은 KjunDrawer를 사용하세요.",
+    "differences": "Vue는 v-model:open과 detent-change 이벤트, header·headerActions·footer 슬롯을 사용합니다. React·Native는 open·onOpenChange·onDetentChange와 해당 prop을 사용합니다. 웹은 레이어 포커스·스크롤과 returnFocus를, Native는 Modal과 뒤로 가기, 화면 낭독기의 닫기 제스처를 처리합니다. Native는 renderScrollView로 본문 스크롤을 앱의 목록으로 바꿀 수 있습니다.",
+    "states": "매번 defaultDetent(없으면 첫 높이)로 열립니다. 손잡이나 헤더를 끌면 높이가 따라 바뀌고, 놓으면 가장 가까운 높이에 멈춥니다. 빠르게 튕기면 그 방향의 다음 높이로 갑니다. 가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫힙니다(closeOnDrag={false}로 끔). 터치로 본문을 맨 위에서 끌어내리면 시트가 함께 내려가고, 더 높은 단계가 남아 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠이나 지도처럼 자체 세로 동작이 있으면 bodyDrag={false}로 끕니다. 위쪽 모서리는 16px로 둥글고, 640px보다 넓은 화면에서는 최대 640px 폭으로 가운데에 놓입니다. 640px 이하에서는 바닥글 버튼이 폭을 나눠 채웁니다. 안전 영역은 KjunProvider의 safeArea를 따르며 Native는 화면 키보드 위로 올라갑니다(avoidKeyboard). 접근성 이름은 ariaLabel, 제목·header 영역, 기본 이름(패널) 순서로 정합니다."
   },
   "KjunDropdown": {
     "slug": "dropdown",

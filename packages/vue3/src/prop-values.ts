@@ -98,7 +98,7 @@ export const kjunPropValues = Object.freeze({
     variant: Object.freeze(["badge","pill","text"] as const),
   }),
   KjunDrawer: Object.freeze({
-    position: Object.freeze(["bottom","left","right","top"] as const),
+    position: Object.freeze(["left","right"] as const),
   }),
   KjunDropdown: Object.freeze({
     density: Object.freeze(["comfortable","compact"] as const),
@@ -287,6 +287,9 @@ export const kjunPropValues = Object.freeze({
   KjunSelect: Object.freeze({
     multipleDisplay: Object.freeze(["count","labels"] as const),
     size: Object.freeze(["sm","md","lg"] as const),
+  }),
+  KjunSheet: Object.freeze({
+    defaultDetent: Object.freeze(["auto","full","half"] as const),
   }),
   KjunSideNavigation: Object.freeze({
     collapsedParent: Object.freeze(["flyout","widen"] as const),

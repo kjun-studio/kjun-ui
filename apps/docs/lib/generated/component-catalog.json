@@ -1715,6 +1715,41 @@
     }
   },
   {
+    "name": "KjunSheet",
+    "category": "layout",
+    "kind": "component",
+    "owner": "KjunSheet",
+    "platforms": {
+      "vue3": {
+        "status": "implemented",
+        "verification": "passed",
+        "runtime": "chromium"
+      },
+      "react": {
+        "status": "implemented",
+        "verification": "passed",
+        "runtime": "chromium"
+      },
+      "native": {
+        "status": "implemented",
+        "verification": "passed",
+        "runtime": "react-native-web",
+        "deviceVerification": "not-run"
+      }
+    },
+    "docs": "/components/sheet",
+    "tests": [
+      "tests/browser/docs/catalog.spec.ts",
+      "tests/contracts.test.mjs"
+    ],
+    "example": "previews/catalog/examples.ts",
+    "sources": {
+      "vue3": "packages/vue3/src/sheet.tsx",
+      "react": "packages/react/src/layers.tsx",
+      "native": "packages/native/src/sheet.tsx"
+    }
+  },
+  {
     "name": "KjunDropdown",
     "category": "layout",
     "kind": "component",

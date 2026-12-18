@@ -7,9 +7,9 @@ function FormSheet({ K, providerProps }: { K: any; providerProps: Record<string,
     <K.KjunButton onPress={() => setOpen(true)}>Open sheet</K.KjunButton>
     <K.KjunButton onPress={() => setDialog(true)}>Open dialog</K.KjunButton>
     <K.KjunModal open={dialog} onOpenChange={setDialog} title="Confirm record"><K.KjunText>Save?</K.KjunText></K.KjunModal>
-    <K.KjunDrawer open={open} onOpenChange={setOpen} position="bottom" title="Edit record">
+    <K.KjunSheet open={open} onOpenChange={setOpen} title="Edit record">
       {Array.from({ length: 12 }, (_, i) => <K.KjunInput key={i} ariaLabel={'Field ' + (i + 1)} value="" onChangeText={() => {}} />)}
-    </K.KjunDrawer>
+    </K.KjunSheet>
   </K.KjunProvider>;
 }
 export function SurfacesCases({ K, native = false, providerProps = {} }: { K: any; native?: boolean; providerProps?: Record<string, any> }) {

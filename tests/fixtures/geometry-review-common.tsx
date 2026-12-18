@@ -30,7 +30,7 @@ export function mountGeometry(api: any, native: boolean) {
       box('skeleton',h(api.KjunSkeleton,{type:'card',animated:false}),true),
       box('table',h(api.KjunTable,{data:[{id:1,name:label,amount:123}],columns:[{key:'name',label:'이름'},{key:'amount',label:'값'}],responsive:'card',cardTitle:'name',onRowClick:event}),true),
       button('패널 열기',()=>setDrawer(true)), button('대화상자 열기',()=>setModal(true)),
-      h(api.KjunDrawer,{open:drawer,onOpenChange:setDrawer,position:'bottom',title:'검사 패널',footer:label},label),
+      h(api.KjunSheet,{open:drawer,onOpenChange:setDrawer,title:'검사 패널',footer:label},label),
       h(api.KjunModal,{open:modal,onOpenChange:setModal,title:'검사 대화상자',showFooter:true},label),
       h('output',{'data-testid':'events'},events),
     ]);

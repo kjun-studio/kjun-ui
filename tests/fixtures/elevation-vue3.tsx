@@ -39,7 +39,7 @@ const Cases = defineComponent(() => {
         <K.KjunSelect ariaLabel="상위 선택" options={['옵션 A', '옵션 B']} />
         <div style={{ height: '800px' }}>긴 본문</div>{button('본문 마지막')}
       </K.KjunModal>}
-      {s.present && <K.KjunDrawer open={s.drawer} onUpdate:open={(v: boolean) => s.drawer = v} title="패널" position="bottom">{pop('패널 팝업')}</K.KjunDrawer>}
+      {s.present && <K.KjunSheet open={s.drawer} onUpdate:open={(v: boolean) => s.drawer = v} title="패널">{pop('패널 팝업')}</K.KjunSheet>}
       {s.present && <K.KjunModal open={s.child} onUpdate:open={(v: boolean) => s.child = v} title="새 창" closeOnEsc={s.escape}>
         {button('새 창 닫기', () => s.child = false)}{button('새 창 행동', () => s.actions++)}<K.KjunTextarea ariaLabel="새 창 메모" />
       </K.KjunModal>}

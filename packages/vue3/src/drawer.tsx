@@ -3,7 +3,6 @@ import { Teleport, ref, type ExtractPublicPropTypes, type PropType, type SlotsTy
 import { defineComponent } from "./runtime/component";
 import { tokens } from "@kjun-ui/tokens";
 import { drawerCloseStyle, drawerOverlayVars } from "../../../shared/package-runtime/drawer-geometry";
-import { sheetDragStart } from "../../../shared/package-runtime/sheet-drag";
 import { KjunButton, KjunIcon } from "./button";
 import { focusReturnProp, readFocusReturn, usePortalTarget } from "./floating-panel";
 import { useKjunId } from "./input";
@@ -16,7 +15,8 @@ import { css } from "./runtime/style";
 const kjunDrawerProps = {
   open: { type: Boolean, required: true },
   title: { type: String, default: undefined },
-  position: { type: String as PropType<"left" | "right" | "top" | "bottom">, default: "right" },
+  /** The edge the drawer opens from. Bottom sheets are KjunSheet. */
+  position: { type: String as PropType<"left" | "right">, default: "right" },
   width: { type: [Number, String] as PropType<number | string>, default: tokens.extensions.drawer.width },
   closable: { type: Boolean, default: true },
   closeOnOverlay: { type: Boolean, default: true },
@@ -27,12 +27,8 @@ const kjunDrawerProps = {
   ariaDescribedBy: { type: String, default: undefined },
   /** Read after the exit finishes; a missing target falls back to the opener or parent window. */
   returnFocus: focusReturnProp,
-  /** Bottom drawers: a grab handle above the header; dragging the handle or header down closes the drawer. */
-  handle: { type: Boolean, default: false },
-  /** Keeps clear of KjunProvider's safe area: padded inside the panel and kept clear beyond a sheet. */
+  /** Keeps clear of KjunProvider's safe area: the panel's content is padded clear of both insets. */
   safeArea: { type: Boolean, default: true },
-  /** Height limit in px for top and bottom drawers; by default they stop a sheet gap short of the opposite edge. */
-  maxHeight: { type: Number, default: undefined },
 } as const;
 export type KjunDrawerProps = ExtractPublicPropTypes<typeof kjunDrawerProps>;
 /** v-model:open. Slots: default (body), header (replaces the title), headerActions (before the close button), footer. Events: close, after-close. */
@@ -58,30 +54,24 @@ export const KjunDrawer = defineComponent({
     useModalOverlay(overlay, dialog, () => motion.present() && layer.active.value);
     const press = useOutsidePress(() => drawer.value, () => props.closeOnOverlay && props.open && layer.active.value, close);
     const rootRef = bindWindowRoot(layer);
-    const drag = sheetDragStart({ overlay: () => overlay.value, panel: () => drawer.value,
-      distance: tokens.extensions.drawer.dismissDistance, enabled: () => props.open && layer.active.value, onDismiss: close });
     return () => {
       const to = target();
       if (to === null || !motion.present()) return null;
       const header = slots.header?.(), footer = slots.footer?.(), headerActions = slots.headerActions?.();
-      const sideways = props.position === "left" || props.position === "right";
       // Without a title or header only the close button remains: no title band, no empty heading.
       const titled = !!props.title || hasContent(header), actions = hasContent(headerActions);
       const explicitLabel = props.ariaLabel?.trim();
-      const dragProps = props.handle && props.position === "bottom"
-        ? { onPointerdown: (event: PointerEvent) => drag(event, event.currentTarget as HTMLElement), "data-drag": "" } : null;
       return (
         <Teleport to={to}>
           <div ref={overlay} class="kjun-scope kjun-drawer-overlay" data-motion="drawer" data-motion-open={String(motion.active())}
             inert={!layer.active.value} data-position={props.position} style={{ zIndex: layer.zIndex.value, ...drawerOverlayVars(props) }} {...press}>
-            <div ref={drawer} class="kjun-drawer" inert={!props.open} style={css({ zIndex: layer.state.zIndex(layer.id, "content"), width: sideways ? props.width : "100%" })}>
+            <div ref={drawer} class="kjun-drawer" inert={!props.open} style={css({ zIndex: layer.state.zIndex(layer.id, "content"), width: props.width })}>
               <DismissButton onDismiss={close} />
               <section ref={(node: unknown) => { dialog.value = node as HTMLElement | null; rootRef(node); }} class="kjun-drawer-dialog" role="dialog" tabindex={-1}
                 aria-label={explicitLabel || (titled ? undefined : m.value.panel)} aria-labelledby={explicitLabel || !titled ? undefined : titleId}
                 aria-describedby={props.ariaDescribedBy}>
-                {dragProps && <div class="kjun-drawer-handle" aria-hidden="true" {...dragProps}><span /></div>}
                 {(titled || props.closable || actions) && (
-                  <div class="kjun-drawer-header" data-bare={titled ? undefined : ""} {...dragProps}>
+                  <div class="kjun-drawer-header" data-bare={titled ? undefined : ""}>
                     {titled && <div class="kjun-drawer-title" id={titleId}>{hasContent(header) ? header : <h2>{props.title}</h2>}</div>}
                     {(actions || props.closable) && (
                       <div class="kjun-drawer-actions">

@@ -16,12 +16,12 @@ export function renderCases(h: (name:string, props:any, children?:any, slots?:an
       h('KjunAlert', { title:'문자 알림', actions:'문자 동작' }),
       h('KjunTabs', { value:'a', items:[{ name:'a', label:'탭' }], actions:'문자 동작' }, ''),
       button('문자 시트 열기', ()=>set('drawer','string')),
-      h('KjunDrawer', { open:state.drawer === 'string', onOpenChange:(v:boolean)=>set('drawer', v ? 'string' : ''), position:'bottom', ariaLabel:'문자 시트', header:'문자 머리글', footer:'' }, h('Text', {}, '문자 시트 본문')),
+      h('KjunSheet', { open:state.drawer === 'string', onOpenChange:(v:boolean)=>set('drawer', v ? 'string' : ''), ariaLabel:'문자 시트', header:'문자 머리글', footer:'' }, h('Text', {}, '문자 시트 본문')),
       button('문자 모달 열기', ()=>set('drawer','modal')),
       h('KjunModal', { open:state.drawer === 'modal', onOpenChange:(v:boolean)=>set('drawer', v ? 'modal' : ''), ariaLabel:'문자 모달', header:'문자 모달 머리글', footer:'문자 모달 바닥' }, h('Text', {}, '문자 모달 본문')),
     ]),
   ] : [];
-  const drawer = (position:string, extra:any = {}) => h('KjunDrawer', { open:state.drawer === position, onOpenChange:(v:boolean)=>set('drawer', v ? position : ''), position, title:'시트 ' + position, ...extra },
+  const drawer = (position:string, extra:any = {}) => h(position === 'bottom' ? 'KjunSheet' : 'KjunDrawer', { open:state.drawer === position, onOpenChange:(v:boolean)=>set('drawer', v ? position : ''), ...(position === 'bottom' ? {} : { position }), title:'시트 ' + position, ...extra },
     query.has('short') ? h('Text', {}, '짧은 본문') : longBody, { footer:button('시트 확인') });
   return [
     ...stringSlots,
@@ -42,10 +42,9 @@ export function renderCases(h: (name:string, props:any, children?:any, slots?:an
     ] })),
     section('feedback-fill', h('KjunFeedbackProvider', {}, h('Box', { testId:'feedback-child', style:{ flex:1 } })), { height:120, display:'flex', flexDirection:'column' }),
     section('drawers', [
-      button('아래 시트 열기', ()=>set('drawer','bottom')), button('위 시트 열기', ()=>set('drawer','top')), button('오른쪽 시트 열기', ()=>set('drawer','right')),
+      button('아래 시트 열기', ()=>set('drawer','bottom')), button('오른쪽 시트 열기', ()=>set('drawer','right')),
       // Safe areas come from KjunProvider; each drawer reads the provider around it.
       h('KjunProvider', { safeArea:{ top:20, bottom:34 } }, drawer('bottom', { ...(query.has('max') ? { maxHeight:300 } : {}) })),
-      h('KjunProvider', { safeArea:{ top:20, bottom:0 } }, drawer('top', {})),
       h('KjunProvider', { safeArea:{ top:20, bottom:34 } }, drawer('right', {})),
     ]),
   ];

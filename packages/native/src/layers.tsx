@@ -1,5 +1,7 @@
 export { KjunDrawer } from "./drawer";
 export type { KjunDrawerProps } from "./drawer";
+export { KjunSheet } from "./sheet";
+export type { KjunSheetProps, KjunSheetDetent } from "./sheet";
 export {
 KjunDropdown,KjunDropdownDivider,KjunDropdownItem,KjunDropdownSection,KjunDropdownSubmenu,KjunMenuButton
 } from "./dropdown";

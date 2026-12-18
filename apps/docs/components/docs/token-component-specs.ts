@@ -73,9 +73,15 @@ export const componentSpecs: ComponentSpec[] = [
     rows: [['최대 너비', `${ext.tooltip.maxWidth}px`]],
   },
   {
-    name: 'KjunDrawer', label: 'Drawer', path: '/components/drawer', group: '레이어·피드백', summary: '너비·닫기·위아래 패널',
+    name: 'KjunDrawer', label: 'Drawer', path: '/components/drawer', group: '레이어·피드백', summary: '너비·닫기·휴대폰 여백',
     rows: [['기본 너비', `${ext.drawer.width}px`], ['닫기 시각 영역', `${ext.drawer.closeSize}px`],
-      ['위·아래 패널', `화면 쪽 모서리 ${ext.drawer.sheetRadius}px · 최대 너비 ${ext.drawer.sheetMaxWidth}px · 본문 여백 ${ext.drawer.bodyPadding}px`]],
+      ['휴대폰', `화면 쪽 여백 ${ext.drawer.sheetGap}px · 본문 여백 ${ext.drawer.bodyPadding}px`]],
+  },
+  {
+    name: 'KjunSheet', label: 'Sheet', path: '/components/sheet', group: '레이어·피드백', summary: '모서리·손잡이·높이 단계',
+    rows: [['위쪽 모서리', `${ext.sheet.radius}px`], ['최대 너비', `${ext.sheet.maxWidth}px (넓은 화면)`],
+      ['손잡이', `${ext.sheet.handleWidth}×${ext.sheet.handleHeight}px · 누름 영역 ${ext.sheet.handlePress}px`],
+      ['높이', `위쪽 여백 ${ext.sheet.topGap}px · 절반 ${ext.sheet.halfRatio * 100}% · 끌어서 닫기 ${ext.sheet.dismissDistance}px`]],
   },
   {
     name: 'KjunModal', label: 'Modal', path: '/components/modal', group: '레이어·피드백', summary: '모서리와 내부 여백',

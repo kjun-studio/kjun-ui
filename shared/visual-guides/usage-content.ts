@@ -25,7 +25,7 @@ export const comparisons = [
   },
   {
     id: "layers",
-    title: "Modal · Drawer · Popover",
+    title: "Modal · Drawer · Sheet · Popover",
     situation: "현재 화면에서 자산 목록의 설명을 확인하거나 내용을 편집하는 상황입니다.",
     rows: [
       [
@@ -36,7 +36,12 @@ export const comparisons = [
       [
         "KjunDrawer",
         "넓거나 연속적인 편집 영역",
-        "화면 가장자리의 패널을 사용합니다. 패널을 열었다고 배경과 동시에 조작할 수 있는 것은 아닙니다.",
+        "넓은 화면 가장자리의 패널을 사용합니다. 패널을 열었다고 배경과 동시에 조작할 수 있는 것은 아닙니다.",
+      ],
+      [
+        "KjunSheet",
+        "휴대폰의 짧은 선택·필터",
+        "화면 아래에서 올라와 엄지로 닫거나 높이를 바꿉니다. 긴 목록은 half·full 높이로 나눠 보여 줍니다.",
       ],
       [
         "KjunPopover",
@@ -165,6 +170,10 @@ export const recommendations: Record<string, [string, string]> = {
   KjunDrawer: [
     "패널 안의 작업 범위와 닫은 후 돌아갈 위치를 명확히 합니다.",
     "Drawer를 항상 배경과 동시 조작 가능한 영역으로 설명하지 않습니다.",
+  ],
+  KjunSheet: [
+    "한 가지 선택이나 짧은 입력처럼 금방 끝나는 작업을 담습니다.",
+    "본문에 자체 세로 동작(휠·지도)이 있는데 bodyDrag를 켜 두지 않습니다.",
   ],
   KjunPopover: [
     "트리거와 직접 관련된 짧은 정보와 행동을 담습니다.",

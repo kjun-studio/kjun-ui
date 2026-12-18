@@ -25,7 +25,7 @@ test('motion selector waits for hydration and supports keyboard selection', asyn
 });
 
 for (const platform of platforms) {
-  test(`${platform}: six motion examples interact, reset and clean up on platform change`, async ({ page }) => {
+  test(`${platform}: seven motion examples interact, reset and clean up on platform change`, async ({ page }) => {
     test.setTimeout(180000);
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -71,6 +71,24 @@ for (const platform of platforms) {
       await expect(frame.getByRole('dialog')).toHaveCount(0);
       await expect(frame.getByText('열린 레이어의 영역 알림', { exact: true })).toHaveCount(0);
     }
+
+    // The sheet closes from its handle (named 닫기 with one height) and from Escape, then returns focus to the trigger.
+    const sheet = await selectMotionExample(page, 'sheet'), shf = sheet.frameLocator('iframe');
+    const sheetTrigger = shf.getByRole('button', { name: '시트 열기', exact: true });
+    await sheetTrigger.click();
+    await revealFrame(sheet);
+    await expect(platform === 'native' ? shf.locator('[aria-label="필터"]') : shf.getByRole('dialog')).toBeVisible();
+    await shf.getByRole('button', { name: '닫기', exact: true }).click();
+    await expect(shf.getByRole('dialog')).toHaveCount(0);
+    await sheetTrigger.click();
+    await revealFrame(sheet);
+    await shf.getByRole('button', { name: '닫기', exact: true }).press('Escape');
+    await expect(shf.getByRole('dialog')).toHaveCount(0);
+    await expect(sheetTrigger).toBeFocused();
+    await sheetTrigger.click();
+    await revealFrame(sheet);
+    await resetMotionExample(sheet);
+    await expect(shf.getByRole('dialog')).toHaveCount(0);
 
     const toast = await selectMotionExample(page, 'toast'), sf = toast.frameLocator('iframe');
     await sf.getByRole('button', { name: '알림 3개 표시' }).click();

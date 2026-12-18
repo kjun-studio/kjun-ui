@@ -25,6 +25,7 @@ export { KjunTimePicker } from "./time-picker";
 export { KjunEventCalendar } from "./event-calendar";
 export { KjunModal, KjunFormActions } from "./modal";
 export { KjunDrawer } from "./drawer";
+export { KjunSheet } from "./sheet";
 export { KjunFeedbackProvider } from "./feedback";
 export { KjunTabs, KjunTabPane } from "./tabs";
 export { KjunAccordion, KjunAccordionItem, KjunBreadcrumb, KjunPagination } from "./navigation";

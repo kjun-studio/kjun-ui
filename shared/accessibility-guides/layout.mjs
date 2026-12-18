@@ -5,6 +5,7 @@ export default [
   ['KjunAccordionItem', 'accordion', 'title disabled', 'KjunAccordion 안에서 항목 제목과 펼침 상태', { parent: 'KjunAccordion' }],
   ['KjunCard', 'action', 'title', '카드 푸터에 공급한 프로젝트 보기 버튼', { button: '프로젝트 보기', event: 'message', children: true }],
   ['KjunDrawer', 'dialog', 'title closable closeOnEsc', '패널 열기 이후 초기 포커스·Tab 제한·닫기', { button: '패널 열기' }],
+  ['KjunSheet', 'dialog', 'title handle closeOnEsc', '시트 열기 이후 초기 포커스·Tab 제한·손잡이로 닫기', { button: '시트 열기' }],
   ['KjunModal', 'dialog', 'title closable closeOnEsc', '모달 열기 이후 초기 포커스·Tab 제한·닫기', { button: '모달 열기' }],
   ['KjunPopover', 'dialog', 'ariaLabel focusOnOpen', '추가 정보 팝업의 이름·Escape·트리거 복귀', { button: '추가 정보' }],
   ['KjunScrollFade', 'tab-order', '', '스크롤 영역에 공급한 12개 버튼의 Tab 순서', { children: true }],

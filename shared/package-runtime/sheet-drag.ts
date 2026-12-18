@@ -1,84 +1,207 @@
-// Drag-to-dismiss for a bottom drawer's handle. The decision is shared by every platform; the web part below is
-// framework-free DOM, so React and Vue 3 bind the same handler. Native drives it through a PanResponder.
+// Sheet gestures on the web. The decisions live in sheet-detents.ts and are shared with Native (PanResponder); this file
+// is framework-free DOM, so React and Vue 3 bind the same handlers.
+import { sheetDragFade, sheetDragHeight, sheetRelease, sheetStopHeight, sheetStops, type SheetDetent, type SheetStop } from "./sheet-detents";
 
-/** Downward speed in px per ms at which a short flick still dismisses the sheet. */
-export const sheetFlickVelocity = 0.5;
-
-/** How far the sheet follows a drag: only downward, never past its own height. */
-export function sheetDragOffset(delta: number, height: number) {
-  return Math.max(0, Math.min(delta, height > 0 ? height : delta));
-}
-
-/** Whether a released drag closes the sheet: past the dismiss distance, or a downward flick. */
-export function sheetDragDismisses(offset: number, velocity: number, distance: number) {
-  return offset >= distance || (offset > 0 && velocity >= sheetFlickVelocity);
-}
-
-/** How much of the backdrop remains while the sheet is dragged down (1 at rest, 0 at its full height). */
-export function sheetDragFade(offset: number, height: number) {
-  return height > 0 ? Math.max(0, 1 - offset / height) : 1;
-}
-
-// Presses on controls inside the drag area (the close button, header actions) stay presses.
+// Presses on controls inside the handle or header (the close button, header actions) stay presses.
 const interactive = "button, a, input, select, textarea, [role='button'], [contenteditable='true']";
+/** Movement in px before a touch on the body counts as a drag or a scroll. */
+const touchSlop = 6;
 
-export interface SheetDragTarget {
+export interface SheetGestureTarget {
   /** The overlay that carries the backdrop. */
   overlay: () => HTMLElement | null;
-  /** The panel that moves with the pointer. */
+  /** The panel that changes height and moves with the pointer. */
   panel: () => HTMLElement | null;
-  /** Dismiss distance in px (tokens drawer.dismissDistance). */
+  detents: () => readonly SheetDetent[];
+  /** Share of the window a half detent takes (tokens sheet.halfRatio). */
+  halfRatio: number;
+  /** Dismiss distance in px below the lowest stop (tokens sheet.dismissDistance). */
   distance: number;
   enabled: () => boolean;
+  /** Whether a drag may close the sheet (closeOnDrag). */
+  dismissible: () => boolean;
+  onSettle: (detent: SheetDetent) => void;
   onDismiss: () => void;
 }
 
+function reducedMotion() {
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Each detent's height for this panel: its height limit, the window, and what the content needs. */
+export function measureSheetStops(panel: HTMLElement, detents: readonly SheetDetent[], halfRatio: number): SheetStop[] {
+  const view = panel.ownerDocument.defaultView ?? window;
+  const full = parseFloat(view.getComputedStyle(panel).maxHeight) || view.innerHeight;
+  const dialog = panel.querySelector<HTMLElement>(".kjun-sheet-dialog");
+  let content = 0;
+  if (dialog) {
+    const style = view.getComputedStyle(dialog);
+    content = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    for (const child of Array.from(dialog.children) as HTMLElement[]) {
+      const position = view.getComputedStyle(child).position;
+      if (position === "absolute" || position === "fixed") continue;
+      content += child.classList.contains("kjun-sheet-body") ? child.scrollHeight : child.getBoundingClientRect().height;
+    }
+  }
+  return sheetStops(detents, { content, window: view.innerHeight, full, halfRatio });
+}
+
+/** Moves the panel's height from one value to another, then hands the height back to the detent's own style. */
+export function sheetAnimateHeight(panel: HTMLElement, from: number, to: number, done?: () => void) {
+  const clear = () => { panel.style.removeProperty("height"); panel.style.removeProperty("transition"); done?.(); };
+  if (reducedMotion() || Math.abs(from - to) < 1) { clear(); return; }
+  panel.style.transition = "none";
+  panel.style.height = `${from}px`;
+  void panel.offsetHeight;
+  panel.style.transition = "height var(--_kjun-motion-layer-enter) var(--_kjun-ease-emphasized)";
+  panel.style.height = `${to}px`;
+  let finished = false;
+  const finish = () => { if (finished) return; finished = true; panel.removeEventListener("transitionend", onEnd); clear(); };
+  const onEnd = (event: TransitionEvent) => { if (event.target === panel && event.propertyName === "height") finish(); };
+  panel.addEventListener("transitionend", onEnd);
+  // transitionend never fires when the panel leaves or the transition is interrupted.
+  setTimeout(finish, 400);
+}
+
+/** One drag from start to release, shared by the pointer (handle and header) and touch (body) paths. */
+function sheetDragSession(target: SheetGestureTarget, startY: number, startTime: number) {
+  const panel = target.panel(), overlay = target.overlay();
+  if (!panel || !overlay) return null;
+  const stops = measureSheetStops(panel, target.detents(), target.halfRatio);
+  if (!stops.length) return null;
+  const lowest = stops[0].height, highest = stops[stops.length - 1].height;
+  const start = panel.getBoundingClientRect().height;
+  let height = start, lastY = startY, lastTime = startTime, velocity = 0;
+  overlay.setAttribute("data-dragging", "");
+  panel.style.transition = "none";
+  const apply = () => {
+    // Above the lowest stop the panel grows or shrinks; below it the panel keeps that height and sinks.
+    panel.style.height = `${Math.max(height, lowest)}px`;
+    panel.style.transform = height < lowest ? `translateY(${lowest - height}px)` : "none";
+    overlay.style.setProperty("--_kjun-sheet-drag", String(sheetDragFade(height, lowest)));
+  };
+  return {
+    move(y: number, time: number) {
+      height = sheetDragHeight(start, y - startY, Math.max(highest, start));
+      const elapsed = time - lastTime;
+      if (elapsed > 0) velocity = (y - lastY) / elapsed;
+      lastY = y; lastTime = time;
+      apply();
+    },
+    end(time: number, cancelled: boolean) {
+      // A pause before letting go is not a flick.
+      if (time - lastTime > 100) velocity = 0;
+      overlay.removeAttribute("data-dragging");
+      overlay.style.removeProperty("--_kjun-sheet-drag");
+      const result = cancelled ? null : sheetRelease({ stops, height, velocity, distance: target.distance, dismissible: target.dismissible() });
+      if (result === "dismiss") {
+        // Hold the dropped position until the closed state has rendered, so the exit starts there instead of
+        // springing back first. If the app keeps the sheet open, the panel returns to rest.
+        panel.style.removeProperty("transition");
+        target.onDismiss();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          panel.style.removeProperty("transform");
+          panel.style.removeProperty("height");
+        }));
+        return;
+      }
+      panel.style.removeProperty("transform");
+      const detent = result ?? null;
+      const rest = detent ? sheetStopHeight(stops, detent) : start;
+      sheetAnimateHeight(panel, Math.max(height, lowest), rest);
+      if (detent) target.onSettle(detent);
+    },
+  };
+}
+
 /**
- * pointerdown handler for the drag area (handle and header), given that area's element. While dragging the panel follows the pointer inline and the
- * overlay carries data-dragging with --_kjun-drawer-drag (the backdrop that remains); on release both are cleared, so the
- * panel springs back or leaves through the drawer's own CSS transition from where it was dropped.
+ * pointerdown handler for the handle and header, given that area's element. While dragging the panel follows the pointer
+ * inline and the overlay carries data-dragging with --_kjun-sheet-drag (the backdrop that remains).
  */
-export function sheetDragStart(target: SheetDragTarget) {
+export function sheetDragStart(target: SheetGestureTarget) {
   return (event: PointerEvent, area: HTMLElement | null) => {
-    const panel = target.panel(), overlay = target.overlay();
-    if (!area || !panel || !overlay || !target.enabled() || event.button !== 0 || !event.isPrimary) return;
-    if ((event.target as Element | null)?.closest?.(interactive)) return;
-    const startY = event.clientY, height = panel.getBoundingClientRect().height;
-    let offset = 0, lastY = startY, lastTime = event.timeStamp, velocity = 0;
+    if (!area || !target.enabled() || event.button !== 0 || !event.isPrimary) return;
+    // The handle is itself a button; other controls in the drag area keep their presses.
+    const control = (event.target as Element | null)?.closest?.(interactive);
+    if (control && control !== area) return;
+    const session = sheetDragSession(target, event.clientY, event.timeStamp);
+    if (!session) return;
     try { area.setPointerCapture(event.pointerId); } catch { /* the pointer may already be gone */ }
-    overlay.setAttribute("data-dragging", "");
-    panel.style.transition = "none";
-    const move = (next: PointerEvent) => {
-      if (next.pointerId !== event.pointerId) return;
-      offset = sheetDragOffset(next.clientY - startY, height);
-      const elapsed = next.timeStamp - lastTime;
-      if (elapsed > 0) velocity = (next.clientY - lastY) / elapsed;
-      lastY = next.clientY; lastTime = next.timeStamp;
-      panel.style.transform = `translateY(${offset}px)`;
-      overlay.style.setProperty("--_kjun-drawer-drag", String(sheetDragFade(offset, height)));
-    };
+    const move = (next: PointerEvent) => { if (next.pointerId === event.pointerId) session.move(next.clientY, next.timeStamp); };
     const end = (last: PointerEvent) => {
       if (last.pointerId !== event.pointerId) return;
       area.removeEventListener("pointermove", move);
       area.removeEventListener("pointerup", end);
       area.removeEventListener("pointercancel", end);
-      // A pause before letting go is not a flick.
-      if (last.timeStamp - lastTime > 100) velocity = 0;
-      const dismiss = last.type === "pointerup" && sheetDragDismisses(offset, velocity, target.distance);
-      const release = () => {
-        overlay.removeAttribute("data-dragging");
-        overlay.style.removeProperty("--_kjun-drawer-drag");
-        panel.style.removeProperty("transform");
-      };
-      panel.style.removeProperty("transition");
-      if (!dismiss) { release(); return; }
-      // Hold the dropped position until the closed state has rendered, so the exit starts there instead of
-      // springing back first. If the app keeps the drawer open, the panel returns to rest.
-      target.onDismiss();
-      requestAnimationFrame(() => requestAnimationFrame(release));
+      session.end(last.timeStamp, last.type !== "pointerup");
+      // A drag that moved is not a press: swallow the click it ends with, so the handle does not also act.
+      if (Math.abs(last.clientY - event.clientY) > touchSlop) {
+        const swallow = (click: Event) => { click.preventDefault(); click.stopPropagation(); };
+        area.addEventListener("click", swallow, { capture: true, once: true });
+        setTimeout(() => area.removeEventListener("click", swallow, { capture: true }), 0);
+      }
     };
     area.addEventListener("pointermove", move);
     area.addEventListener("pointerup", end);
     area.addEventListener("pointercancel", end);
+  };
+}
+
+// A scroller inside the body (a wheel, a list) keeps its own vertical drags; the body hands over only from its top.
+function ownsVerticalDrag(from: Element | null, body: HTMLElement) {
+  const view = body.ownerDocument.defaultView ?? window;
+  for (let node = from as HTMLElement | null; node && node !== body; node = node.parentElement) {
+    const overflow = view.getComputedStyle(node).overflowY;
+    if ((overflow === "auto" || overflow === "scroll") && node.scrollHeight > node.clientHeight) return true;
+  }
+  return body.scrollTop > 0;
+}
+
+/**
+ * Touch on the body: dragging down from the top of the scroll moves the sheet instead of overscrolling, and dragging up
+ * grows the sheet to its next stop before the body scrolls. Mouse and pen keep ordinary scrolling. Returns a cleanup.
+ */
+export function sheetBodyGesture(body: HTMLElement, target: SheetGestureTarget) {
+  let startX = 0, startY = 0, decided = false, touchTarget: Element | null = null;
+  let session: ReturnType<typeof sheetDragSession> = null;
+  const start = (event: TouchEvent) => {
+    session = null; decided = event.touches.length !== 1 || !target.enabled();
+    const touch = event.touches[0];
+    startX = touch.clientX; startY = touch.clientY; touchTarget = event.target as Element | null;
+  };
+  const move = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    if (!decided) {
+      const dx = touch.clientX - startX, dy = touch.clientY - startY;
+      if (Math.abs(dx) < touchSlop && Math.abs(dy) < touchSlop) return;
+      decided = true;
+      if (Math.abs(dy) <= Math.abs(dx)) return;
+      const panel = target.panel();
+      if (!panel) return;
+      const stops = measureSheetStops(panel, target.detents(), target.halfRatio);
+      const current = panel.getBoundingClientRect().height;
+      const grows = dy < 0 && !ownsVerticalDrag(touchTarget, body) && stops.some(stop => stop.height > current + 1);
+      const sinks = dy > 0 && !ownsVerticalDrag(touchTarget, body);
+      if (!grows && !sinks) return;
+      session = sheetDragSession(target, startY, event.timeStamp);
+    }
+    if (!session) return;
+    event.preventDefault();
+    session.move(touch.clientY, event.timeStamp);
+  };
+  const end = (event: TouchEvent) => {
+    if (session) session.end(event.timeStamp, event.type === "touchcancel");
+    session = null; decided = true;
+  };
+  body.addEventListener("touchstart", start, { passive: true });
+  body.addEventListener("touchmove", move, { passive: false });
+  body.addEventListener("touchend", end);
+  body.addEventListener("touchcancel", end);
+  return () => {
+    body.removeEventListener("touchstart", start);
+    body.removeEventListener("touchmove", move);
+    body.removeEventListener("touchend", end);
+    body.removeEventListener("touchcancel", end);
   };
 }

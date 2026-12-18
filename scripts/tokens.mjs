@@ -44,12 +44,13 @@ function componentElevationCss() {
   visit(data.card.elevation, ['card', 'elevation']);
   visit(data.modal.elevation, ['modal', 'elevation']);
   for (const [name, value] of Object.entries(data.extensions)) if (value.elevation) visit(value.elevation, [name, 'elevation']);
-  for (const direction of ['left', 'right', 'top', 'bottom']) {
-    const layers = data.extensions.drawer.elevation.map(layer => ({ ...layer,
+  // Edge layers cast their shadow away from the edge they sit on: side drawers sideways, the sheet upward.
+  for (const [name, direction] of [['drawer', 'left'], ['drawer', 'right'], ['sheet', 'bottom']]) {
+    const layers = data.extensions[name].elevation.map(layer => ({ ...layer,
       offsetX: direction === 'left' ? layer.offsetY : direction === 'right' ? -layer.offsetY : layer.offsetX,
       offsetY: direction === 'bottom' ? -layer.offsetY : direction === 'top' ? layer.offsetY : layer.offsetX,
     }));
-    lines.push(`  --_kjun-drawer-elevation-${direction}: ${shadowCss(layers)};`);
+    lines.push(`  --_kjun-${name}-elevation-${direction}: ${shadowCss(layers)};`);
   }
   return lines.join('\n');
 }

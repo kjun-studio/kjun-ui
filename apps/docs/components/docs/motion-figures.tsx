@@ -21,7 +21,7 @@ const cards: DistanceCard[] = [
   { key: 'toast', title: 'Toast', token: 'motionDistance.toast', distance: d.toast, axis: 'y', sign: -1, curve: 'easeOut', duration: tokens.motion.toastEnter, target: '알림',
     note: '위에서 내려오며 나타나고, 퇴장은 같은 방향으로 되돌아가며 사라집니다.' },
   { key: 'drawer', title: 'Drawer', token: '패널 크기', distance: null, axis: 'x', sign: 1, curve: 'easeEmphasized', duration: tokens.motion.layerEnter, target: '패널',
-    note: '먼 거리를 이동하므로 강조 감속을 씁니다. 상하 Drawer는 높이만큼 이동합니다.' },
+    note: '먼 거리를 이동하므로 강조 감속을 씁니다. Sheet도 같은 곡선으로 자기 높이만큼 아래에서 올라옵니다.' },
 ];
 // Equal time slices: frames bunch up where the curve slows down.
 const onion = Array.from({ length: 8 }, (_, step) => step / 8);

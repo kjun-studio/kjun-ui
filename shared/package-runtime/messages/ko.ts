@@ -22,6 +22,8 @@ export const kjunMessagesKo = {
   typeToConfirm: (value: string) => `확인을 위해 ${value} 입력`,
   dialog: "대화상자",
   panel: "패널",
+  // The sheet's grab handle when it has several heights: each press moves to the next one.
+  resizeSheet: "크기 변경",
   details: "상세 정보",
   // A hidden button that closes a layer for screen reader users who cannot press Escape.
   // Matches react-aria's Korean label, so it never shares a name with a visible close button.

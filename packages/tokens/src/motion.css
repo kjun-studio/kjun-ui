@@ -21,18 +21,19 @@
 .kjun-scope[data-motion] { animation: none; }
 /* At rest, none keeps descendant fixed-position feedback anchored to the viewport.
    Opacity fades linearly and finishes before the panel so exits never stall and then cut. */
-.kjun-scope[data-motion="modal"], .kjun-scope[data-motion="drawer"]::before { opacity: 0; transition: opacity var(--_kjun-motion-backdrop-exit) var(--_kjun-ease-linear); }
-.kjun-scope[data-motion="modal"][data-motion-open="true"], .kjun-scope[data-motion="drawer"][data-motion-open="true"]::before { opacity: 1; transition: opacity var(--_kjun-motion-backdrop) var(--_kjun-ease-out); }
+.kjun-scope[data-motion="modal"], .kjun-scope:is([data-motion="drawer"], [data-motion="sheet"])::before { opacity: 0; transition: opacity var(--_kjun-motion-backdrop-exit) var(--_kjun-ease-linear); }
+.kjun-scope[data-motion="modal"][data-motion-open="true"], .kjun-scope:is([data-motion="drawer"], [data-motion="sheet"])[data-motion-open="true"]::before { opacity: 1; transition: opacity var(--_kjun-motion-backdrop) var(--_kjun-ease-out); }
 .kjun-scope[data-motion="modal"] .kjun-modal { animation: none !important; transform: translateY(var(--_kjun-motion-distance-modal-exit)); transition: transform var(--_kjun-motion-layer-exit) var(--_kjun-ease-in); }
 .kjun-scope[data-motion="modal"][data-entering] .kjun-modal { transform: translateY(var(--_kjun-motion-distance-modal-enter)); }
 .kjun-scope[data-motion="modal"][data-motion-open="true"] .kjun-modal { transform: none; transition: transform var(--_kjun-motion-layer-enter) var(--_kjun-ease-out); }
 .kjun-scope[data-motion="drawer"] .kjun-drawer { transition: transform var(--_kjun-motion-layer-exit) var(--_kjun-ease-in); }
 .kjun-scope[data-motion="drawer"][data-position="left"] .kjun-drawer { transform: translateX(-100%); }
 .kjun-scope[data-motion="drawer"][data-position="right"] .kjun-drawer { transform: translateX(100%); }
-.kjun-scope[data-motion="drawer"][data-position="top"] .kjun-drawer { transform: translateY(-100%); }
-.kjun-scope[data-motion="drawer"][data-position="bottom"] .kjun-drawer { transform: translateY(100%); }
 /* Edge panels travel their full size, so they use the emphasized curve. Only the scrim fades; the panel stays opaque. */
 .kjun-scope[data-motion="drawer"][data-motion-open="true"] .kjun-drawer { transform: none; transition: transform var(--_kjun-motion-layer-enter) var(--_kjun-ease-emphasized); }
+/* The sheet rises from the bottom edge the same way; a detent change moves its height on the same curve. */
+.kjun-scope[data-motion="sheet"] .kjun-sheet { transform: translateY(100%); transition: transform var(--_kjun-motion-layer-exit) var(--_kjun-ease-in); }
+.kjun-scope[data-motion="sheet"][data-motion-open="true"] .kjun-sheet { transform: none; transition: transform var(--_kjun-motion-layer-enter) var(--_kjun-ease-emphasized), height var(--_kjun-motion-layer-enter) var(--_kjun-ease-emphasized); }
 .kjun-scope[data-motion="popup"] { --_kjun-popup-x: 0px; --_kjun-popup-y: calc(-1 * var(--_kjun-motion-distance-popup)); opacity: 0; translate: var(--_kjun-popup-x) var(--_kjun-popup-y); transition: opacity var(--_kjun-motion-fade-exit) var(--_kjun-ease-linear), translate var(--_kjun-motion-popup-exit) var(--_kjun-ease-in); }
 .kjun-scope[data-motion="popup"][data-placement="top"] { --_kjun-popup-y: var(--_kjun-motion-distance-popup); }
 .kjun-scope[data-motion="popup"][data-placement="left"] { --_kjun-popup-x: var(--_kjun-motion-distance-popup); --_kjun-popup-y: 0px; }
@@ -45,7 +46,7 @@
 @media (prefers-reduced-motion: reduce) {
   .kjun-tab-indicator[data-animate="true"], .kjun-tabs[data-variant="pills"] > .kjun-tabs-header .kjun-tab, .kjun-accordion-trigger svg,
   .kjun-bottom-navigation > a::before, .kjun-floating-navigation > a { transition: none; }
-  .kjun-scope[data-motion], .kjun-scope[data-motion]::before, .kjun-scope[data-motion] .kjun-modal, .kjun-scope[data-motion] .kjun-drawer { transition: none !important; }
+  .kjun-scope[data-motion], .kjun-scope[data-motion]::before, .kjun-scope[data-motion] .kjun-modal, .kjun-scope[data-motion] :is(.kjun-drawer, .kjun-sheet) { transition: none !important; }
   .kjun-tooltip[data-entering], .kjun-tooltip[data-exiting] { animation-duration: 0s; }
 }
 

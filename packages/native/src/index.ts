@@ -43,6 +43,7 @@ export {
   KjunDropdownSubmenu,
   KjunMenuButton,
   KjunDrawer,
+  KjunSheet,
 } from "./layers";
 export type {
   KjunPopoverProps,
@@ -53,6 +54,8 @@ export type {
   KjunDropdownSubmenuProps,
   KjunMenuButtonProps,
   KjunDrawerProps,
+  KjunSheetProps,
+  KjunSheetDetent,
 } from "./layers";
 
 export { KjunSelect, KjunCombobox, KjunSearchInput, KjunDatePicker, KjunDateRangePicker } from "./select";

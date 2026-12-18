@@ -563,13 +563,31 @@ set("Tabs", { density:"underline은 comfortable 44px·compact 32px, pills는 36p
 set("Card", { elevation: { summary: "콘텐츠 표면의 역할입니다. 기본 flat에는 그림자가 없고 raised에는 옅은 접촉 그림자가 있습니다.", details: [{ label: "행동", text: "Card 자체에는 hover 그림자·상승·pointer 효과가 없습니다. 행동은 내부 Button·Link에 연결합니다." }] } });
 set("Card", { border: { default: "false", summary: "카드 안쪽에 0.5px 외곽선을 표시합니다. 기본은 선이 없으며, 테두리를 켜도 콘텐츠의 여백과 전체 크기는 바뀌지 않습니다." } });
 set("Drawer", {
-  safeArea: { default:"true", summary:"KjunProvider의 안전 영역을 반영합니다. 위·좌우 Drawer는 안쪽 위, 아래·좌우 Drawer는 footer 아래 여백으로 넣고, 시트는 반대쪽 안전 영역을 높이 상한에서 비워 둡니다. false면 모두 0입니다." },
-  maxHeight: { default:"화면 높이 − 반대쪽 안전 영역 − 48px", summary:"위·아래 Drawer의 전체 높이 상한(px)입니다. 넘치면 본문만 스크롤하고 머리글·footer는 고정합니다. 좌우 Drawer에는 쓰지 않습니다." },
+  safeArea: { default:"true", summary:"KjunProvider의 안전 영역을 반영합니다. 패널 안쪽 위와 footer 아래에 여백으로 넣습니다. false면 모두 0입니다." },
+  position: { type: '"left" | "right"', default: '"right"', summary: "패널이 열리는 가장자리입니다. 아래에서 올라오는 시트는 KjunSheet를 사용합니다." },
 });
+set("Sheet", {
+  safeArea: { default:"true", summary:"KjunProvider의 안전 영역을 반영합니다. 아래쪽 안전 영역은 시트 안쪽 여백으로 넣고, 위쪽 안전 영역은 높이 상한에서 비워 둡니다. false면 모두 0입니다." },
+  maxHeight: { default:"화면 높이 − 위쪽 안전 영역 − 48px", summary:"시트의 높이 상한(px)입니다. full 높이도 이 값을 넘지 않습니다. 넘치면 본문만 스크롤하고 머리글·footer는 고정합니다." },
+  detents: { type: '("auto" | "half" | "full")[]', default: '["auto"]', summary: "시트가 멈출 수 있는 높이입니다. auto는 내용 높이, half는 화면의 절반, full은 높이 상한입니다. 같은 높이가 되는 단계는 하나로 합칩니다. 여러 개면 끌어서 높이를 바꾸고, 손잡이를 누르면 다음 높이로 갑니다." },
+  defaultDetent: { type: '"auto" | "half" | "full"', default: "detents의 첫 값", summary: "열 때마다 처음 보일 높이입니다. detents에 없는 값이면 첫 값을 씁니다." },
+  handle: { default: "true", summary: "위쪽에 36×4px 손잡이를 둡니다. 손잡이나 헤더를 끌면 시트가 따라오고, 누르면 높이가 하나일 때는 닫고 여러 개일 때는 다음 높이로 바꿉니다. 꺼도 헤더는 끌 수 있습니다." },
+  closable: { default: "false", summary: "제목 줄 끝에 닫기 버튼을 둡니다. 기본은 손잡이·끌어내리기·뒤 화면·Escape(Native는 뒤로 가기)로 닫습니다." },
+  closeOnDrag: { default: "true", summary: "가장 낮은 높이보다 64px 넘게 끌어내리거나 빠르게 내리면 닫습니다. false면 가장 낮은 높이로 돌아가고, 높이가 하나뿐이면 손잡이를 눌러도 닫지 않습니다." },
+  bodyDrag: { default: "true", summary: "터치로 본문을 맨 위에서 끌어내리면 시트가 따라 내려가고, 더 높은 단계가 있으면 위로 끌 때 시트가 먼저 커집니다. 본문 안에 휠·지도처럼 자체 세로 동작이 있으면 false로 끕니다. 웹은 안쪽의 다른 세로 스크롤 영역에서 시작한 드래그를 그 영역에 맡깁니다." },
+  ariaLabel: "시트의 접근성 이름입니다. 생략하면 제목이나 header 영역을 이름으로 연결하고, 둘 다 없으면 \"패널\"로 읽습니다.",
+  ariaDescribedBy: "시트를 설명하는 요소 id입니다. 이름 다음에 읽습니다. Native는 React Native Web에서만 연결합니다.",
+});
+for (const platform of ["react", "native"]) set("Sheet", {
+  onDetentChange: "끌기나 손잡이로 다른 높이에 멈췄을 때 그 높이(auto·half·full)를 알립니다. Vue는 detent-change 이벤트입니다.",
+  headerActions: "제목 줄의 보조 행동(초기화·편집 등)입니다. 닫기 버튼 앞에 4px 간격으로 놓이고 제목은 남은 폭에서 줄바꿈합니다. Vue는 headerActions 슬롯입니다.",
+}, platform);
+for (const platform of ["react", "vue3"]) set("Sheet", { returnFocus: "닫힘 애니메이션이 끝난 뒤 초점을 보낼 요소입니다. 요소·ref·요소를 돌려주는 함수를 받으며 닫힐 때 최신 값을 읽습니다. 대상이 없거나 제거되면 원래 열기 버튼, 남아 있는 상위 창 순서로 복귀합니다. React·Vue 웹 전용입니다." }, platform);
 set("Modal", { header: "제목 자리를 대신하는 내용입니다. 제목 태그(h2)가 아닌 상자에 넣으므로 버튼·배지를 함께 둘 수 있고, 제목 문장이 필요하면 앱이 h2 등을 직접 넣습니다. 대화상자 이름은 이 영역으로 연결합니다." }, "react");
 set("Modal", { ariaDescribedBy: "대화상자를 설명하는 요소의 id입니다(React Native Web의 aria-describedby). 기기에서는 ariaDescription을 쓰세요." }, "native");
 set("Modal", { role: { type: '"dialog" | "alertdialog"', default: '"dialog"', summary: '창의 역할입니다. 사용자에게 확인이나 답을 요구하는 창(삭제 확인·경고)은 "alertdialog"로 두어 화면 낭독기가 바로 알리게 합니다. Native는 React Native Web에서만 역할을 바꾸고, 기기에서는 대화상자로 읽습니다.' } });
-set("Drawer", { avoidKeyboard: { default:"true", summary:"화면 키보드가 패널을 가리지 않게 합니다. 아래 Drawer는 키보드 위로 올라가고 다른 위치는 높이를 줄입니다. 기기에서만 동작합니다." } }, "native");
+set("Drawer", { avoidKeyboard: { default:"true", summary:"화면 키보드가 패널을 가리지 않게 패널 높이를 줄입니다. 기기에서만 동작합니다." } }, "native");
+set("Sheet", { avoidKeyboard: { default:"true", summary:"화면 키보드가 시트를 가리지 않게 키보드 위로 올리고 높이 상한을 줄입니다. 기기에서만 동작합니다." } }, "native");
 // 0.13.0 additions.
 set("Button RefreshButton", { shape: { default:'"default"', summary:'"circle"이면 버튼을 원형으로 그립니다. 폭은 크기별 높이와 같고 모서리는 완전히 둥급니다. 아이콘 하나만 있거나 날짜·개수처럼 한두 글자 라벨만 있을 때 씁니다. 라벨에 아이콘이 함께 있으면 폭을 유지합니다. "pill"은 글자가 있는 버튼의 모서리를 완전히 둥글게 하고 폭은 그대로 둡니다(둥근 작업 바 안의 버튼).' } });
 for (const platform of ["vue3", "react", "native"]) set("FormActions", { fill: "버튼이 줄 폭을 나눠 채웁니다. true는 두 버튼을 같은 폭으로, \"primary\"는 확인 버튼을 취소 버튼의 두 배 폭으로 둡니다. 두 버튼이 한 줄에 들어가지 않아 세로로 쌓이면 어느 쪽이든 각 버튼이 줄 전체를 채웁니다." }, platform);
@@ -712,12 +730,13 @@ set("Progress", {
 });
 // 0.15.0 additions.
 set("Drawer", { renderScrollView: { type: "(props: ScrollViewProps) => ReactNode", summary: "본문의 스크롤 영역을 앱이 만든 것으로 바꿉니다. 보이는 행만 그리는 FlatList나, ref와 스크롤 이벤트가 필요한 ScrollView에 씁니다. 드로어가 자기 스크롤에 주던 속성(본문 크기와 여백, 키보드 처리, children)을 받으므로 그대로 펼쳐 넣으세요. 머리말·바닥글·크기·안전 영역은 드로어가 그대로 맡습니다." } }, "native");
+set("Sheet", { renderScrollView: { type: "(props: ScrollViewProps) => ReactNode", summary: "본문의 스크롤 영역을 앱이 만든 것으로 바꿉니다. 보이는 행만 그리는 FlatList나, ref와 스크롤 이벤트가 필요한 ScrollView에 씁니다. 받은 속성(본문 크기와 여백, 키보드 처리, 스크롤 위치·내용 크기 알림, children)을 그대로 펼쳐 넣으세요. 직접 onScroll을 줄 때는 받은 onScroll도 함께 호출해야 본문 끌어내리기와 auto 높이가 맞습니다." } }, "native");
 for (const platform of ["react", "native"]) set("AccordionItem", {
   onAfterOpen: "펼침 애니메이션이 끝나 패널이 제 높이를 갖춘 뒤 한 번 호출합니다. 패널 안의 결과로 스크롤을 맞출 때 씁니다. 처음 그릴 때와, 끝나기 전에 다시 접은 경우에는 호출하지 않습니다.",
   onAfterClose: "접힘 애니메이션이 끝난 뒤 한 번 호출합니다.",
 }, platform);
-set("Drawer Modal", { onAfterClose: "닫힘 애니메이션이 끝나 화면에서 완전히 사라진 뒤 한 번 호출합니다. 다음 시트·완료 안내를 여기서 띄우세요. 처음부터 닫힌 채 마운트되거나 닫히는 도중 다시 열리면 호출하지 않습니다. 모션 줄이기에서는 닫힌 즉시 호출합니다." }, "react");
-set("Drawer Modal", { onAfterClose: "닫힘 애니메이션이 끝난 뒤 한 번 호출합니다. iOS는 시스템 창이 실제로 닫힐 때(onDismiss)까지 기다리므로 여기서 다음 Modal을 띄워도 됩니다. 기기에서는 아직 확인하지 않았습니다." }, "native");
+set("Drawer Sheet Modal", { onAfterClose: "닫힘 애니메이션이 끝나 화면에서 완전히 사라진 뒤 한 번 호출합니다. 다음 시트·완료 안내를 여기서 띄우세요. 처음부터 닫힌 채 마운트되거나 닫히는 도중 다시 열리면 호출하지 않습니다. 모션 줄이기에서는 닫힌 즉시 호출합니다." }, "react");
+set("Drawer Sheet Modal", { onAfterClose: "닫힘 애니메이션이 끝난 뒤 한 번 호출합니다. iOS는 시스템 창이 실제로 닫힐 때(onDismiss)까지 기다리므로 여기서 다음 Modal을 띄워도 됩니다. 기기에서는 아직 확인하지 않았습니다." }, "native");
 set("Select Combobox Dropdown MenuButton", { returnFocus: "메뉴가 항목 선택이나 Escape로 닫힐 때 트리거 대신 초점을 옮길 요소입니다(요소, ref, 또는 요소를 돌려주는 함수. 닫히는 순간에 읽습니다). 바깥을 눌러 다른 요소로 초점이 간 경우에는 옮기지 않습니다. 웹 전용입니다." });
 set("Combobox", { returnFocus: "옵션을 고르거나 Escape로 닫을 때 초점을 옮길 요소입니다. 입력 중 목록이 닫히거나 입력에서 벗어날 때는 입력에 그대로 둡니다. 웹 전용입니다." });
 set("Accordion", {
@@ -847,7 +866,6 @@ set("Drawer", {
   ariaDescribedBy: "패널을 설명하는 요소 id입니다. 이름 다음에 읽습니다. Native는 React Native Web에서만 연결합니다.",
   returnFocus: "닫힘 애니메이션이 끝난 뒤 초점을 보낼 요소입니다. 요소·ref·요소를 돌려주는 함수를 받으며 닫힐 때 최신 값을 읽습니다. 대상이 없거나 제거되면 원래 열기 버튼, 남아 있는 상위 창 순서로 복귀합니다. React·Vue 웹 전용입니다.",
   headerActions: "제목 줄의 보조 행동(초기화·편집 등)입니다. 닫기 버튼 앞에 4px 간격으로 놓이고 제목은 남은 폭에서 줄바꿈합니다. Vue는 headerActions 슬롯입니다.",
-  handle: { default: "false", summary: "아래 Drawer 위쪽에 36×4px 손잡이를 둡니다. 손잡이나 헤더를 아래로 끌면 패널이 따라 내려오고, 64px 넘게 끌거나 빠르게 내리면 닫힙니다. 그보다 적게 끌면 제자리로 돌아갑니다. 닫기 버튼·Esc·뒤 화면 누르기는 그대로입니다. position이 bottom일 때만 그립니다." },
 });
 set("Progress", { ariaLabel: "화면에 보이지 않는 진행률 이름입니다(예: \"업로드 진행률\"). 화면 낭독기가 label 대신 이 값을 이름으로 읽습니다. 보이는 제목이 필요하면 label을 씁니다." });
 set("Table", { layout: { default: "\"auto\"", summary: "fixed면 열마다 지정한 width를 그대로 지키고(table-layout: fixed) 내용이 길어도 열을 넓히지 않습니다. 같은 width를 준 표 두 개의 열이 정확히 맞아야 할 때 씁니다. width가 없는 열은 남은 폭을 나눠 갖고, 넘치는 글자는 줄바꿈합니다. 카드·목록 배치에는 영향이 없습니다." } });

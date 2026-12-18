@@ -10,7 +10,7 @@ import { createTimeDomain, tokens, type TimePrecision, type InputSize } from "@k
 import { KjunButton, KjunIcon } from "./button";
 import { useKjunField } from "./input";
 import { FloatingPanel } from "./layers";
-import { KjunDrawer } from "./drawer";
+import { KjunSheet } from "./sheet";
 import { inputTypeStyle } from "./typography";
 import { TimeWheel } from "./time-wheel";
 export type { TimeLayout, TimeTrigger };
@@ -91,10 +91,10 @@ export function KjunTimePicker({ value, precision = "minute", min, max, minuteSt
   </div>;
 
   const panel = layout === "sheet"
-    ? <KjunDrawer open={open && !blocked} onOpenChange={setOpen} position="bottom" title={ariaLabel} closable={false} handle headerActions={now} footer={actions}
+    ? <KjunSheet open={open && !blocked} onOpenChange={setOpen} title={ariaLabel} bodyDrag={false} headerActions={now} footer={actions}
         returnFocus={() => opener.current}>
         <div className="kjun-time-sheet-body">{wheel(false)}</div>
-      </KjunDrawer>
+      </KjunSheet>
     : <FloatingPanel field open={open && !blocked} onOpenChange={setOpen} triggerRef={root} placement="bottom-start" className="kjun-time-panel"
         labelledBy={field?.labelId} ariaLabel={ariaLabel} returnFocus={() => opener.current}
         // The wheel and its buttons are taller than a field list, so the panel takes the general popup height.

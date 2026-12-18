@@ -23,7 +23,7 @@ export function FoundationElevationGuide() {
         ['flat', '일반 콘텐츠·기본 Card·Tooltip', '그림자 없음. 간격·표면색·필요한 테두리로 구분'],
         ['raised', '배경에서 살짝 분리할 Card', '작고 옅은 접촉 그림자'],
         ['handle', 'Switch·Slider의 손잡이', '손잡이를 트랙과 구분하는 작은 그림자'],
-        ['lifted', 'Modal·Drawer·FAB·Carousel 이동 버튼', '옅은 한 겹 그림자. 차단 창은 배경 차단과 활성 영역으로 구분'],
+        ['lifted', 'Modal·Drawer·Sheet·FAB·Carousel 이동 버튼', '옅은 한 겹 그림자. 차단 창은 배경 차단과 활성 영역으로 구분'],
         ['floating', 'Select·메뉴·Popover·Toast·FloatingNavigation', '주변 그림자와 접촉 그림자 두 겹'],
         ['docked', 'BottomNavigation', '화면 아래에 붙은 바의 위쪽 1px 선'],
       ]} />

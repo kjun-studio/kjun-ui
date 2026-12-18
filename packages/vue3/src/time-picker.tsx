@@ -12,7 +12,7 @@ import { createTimeDomain, tokens, type InputSize, type TimePrecision } from "@k
 import { KjunButton, KjunIcon } from "./button";
 import { useKjunField } from "./input";
 import { FloatingPanel } from "./floating-panel";
-import { KjunDrawer } from "./drawer";
+import { KjunSheet } from "./sheet";
 import { TimeWheel } from "./time-wheel";
 
 const kjunTimePickerProps = {
@@ -110,10 +110,10 @@ export const KjunTimePicker = defineComponent({
       </div>;
 
       const panel = kind === "sheet"
-        ? <KjunDrawer open={open.value && !blocked.value} onUpdate:open={(next: boolean) => { open.value = next; }} position="bottom" title={label} closable={false} handle
+        ? <KjunSheet open={open.value && !blocked.value} onUpdate:open={(next: boolean) => { open.value = next; }} title={label} bodyDrag={false}
             returnFocus={() => opener}>
             {{ default: () => <div class="kjun-time-sheet-body">{wheel(false)}</div>, headerActions: now, footer: actions }}
-          </KjunDrawer>
+          </KjunSheet>
         : <FloatingPanel field open={open.value && !blocked.value} onOpenChange={(next: boolean) => { open.value = next; }} trigger={() => root.value} placement="bottom-start" panelClass="kjun-time-panel"
             labelledBy={owner?.labelId} ariaLabel={label} returnFocus={() => opener}
             // The wheel and its buttons are taller than a field list, so the panel takes the general popup height.

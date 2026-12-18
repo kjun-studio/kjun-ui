@@ -126,8 +126,9 @@ for (const name of ["GuideSettingsForm", "GuideSearchToolbar", "GuideAssetList"]
 }
 controls.KjunModal.push(field("title", "제목", "작업 확인"), field("confirmText", "확인 문구", "확인"), choice("confirmVariant", "확인 버튼 변형", ["primary", "danger", "success"]),
   toggle("showHeader", "머리 표시", true), toggle("closeOnOverlay", "바깥 눌러 닫기", true), toggle("noPadding", "본문 여백 없음"));
-controls.KjunDrawer = [choice("position", "위치", ["right", "left", "bottom", "top"]), field("title", "제목", "작업 확인"), toggle("footer", "바닥글", true), toggle("headerActions", "헤더 동작"),
-  { ...toggle("handle", "손잡이로 끌어 닫기"), when: { position: ["bottom"] } }];
+controls.KjunDrawer = [choice("position", "위치", ["right", "left"]), field("title", "제목", "작업 확인"), toggle("footer", "바닥글", true), toggle("headerActions", "헤더 동작")];
+controls.KjunSheet = [choice("detents", "멈출 높이", ["auto", "auto·full", "half·full"]), field("title", "제목", "필터"), toggle("footer", "바닥글", true), toggle("headerActions", "헤더 동작"),
+  toggle("closable", "닫기 버튼"), toggle("content", "긴 목록")];
 const preset = (id: string, label: string, settings: Settings = {}, values: Values = {}): ExamplePreset => ({ id, label, settings, values });
 const long = "긴 한국어 이름과 안내 문장이 여러 줄에 걸쳐 표시되는 예제입니다";
 const extras: Record<string, ExamplePreset[]> = {
@@ -184,7 +185,7 @@ for (const name of designExampleNames) {
   controls[name] = [choice("arrangement", "구성", ["after", "before"])];
   extras[name] = [preset("before", "전 · 피해야 할 구성", { arrangement: "before" })];
 }
-const layers = new Set("Select Combobox SearchInput DatePicker TimePicker Dropdown DropdownItem DropdownDivider DropdownSection DropdownSubmenu MenuButton Tooltip Popover Modal Drawer".split(" ").map(n => "Kjun" + n));
+const layers = new Set("Select Combobox SearchInput DatePicker TimePicker Dropdown DropdownItem DropdownDivider DropdownSection DropdownSubmenu MenuButton Tooltip Popover Modal Drawer Sheet".split(" ").map(n => "Kjun" + n));
 export const exampleNames = [...catalog.filter(x => x.kind !== "internal").map(x => x.name), "KjunProvider", "KjunFeedbackProvider", "GuideSettingsForm", "GuideSearchToolbar", "GuideAssetList", ...recipeNames, ...designExampleNames, ...foundationNames, ...motionExampleNames, ...accessibilityExampleNames, ...interactionExampleNames, ...iconExampleNames];
 export function exampleDefinition(name: string) {
   if (!exampleNames.includes(name)) throw Error("존재하지 않는 예제: " + name);
@@ -194,7 +195,7 @@ export function exampleDefinition(name: string) {
   const defaults = Object.fromEntries(list.map(c => [c.key, c.default])) as Settings;
   if (name === "KjunFormGroup") defaults.required = false;
   return { name, controls: list, presets, defaults, platforms: ["vue3", "react", "native"] as PlatformName[],
-    minHeight: name === "GuideLayerStack" || name === "GuideScrollCTA" || name === "GuideBottomSheet" || name === "KjunFeedbackProvider" || ["KjunModal", "KjunDrawer"].includes(name) ? 600 : name === "KjunPopover" ? 240 : layers.has(name) ? 400 : 160,
+    minHeight: name === "GuideLayerStack" || name === "GuideScrollCTA" || name === "GuideBottomSheet" || name === "KjunFeedbackProvider" || ["KjunModal", "KjunDrawer", "KjunSheet"].includes(name) ? 600 : name === "KjunPopover" ? 240 : layers.has(name) ? 400 : 160,
     limitation: foundationNames.includes(name) ? "가용 폭과 CTA 높이는 실행 환경에서 다시 측정합니다. 키보드 상태·안전 영역은 모의 입력이며 기기 검증을 대신하지 않습니다. 스크롤 위치·포커스·표시 중인 Toast는 복원하지 않습니다." : name === "KjunQuantityStepper" ? "확정된 숫자를 복사합니다. 편집 중인 미확정 문자열은 Enter 또는 초점 이동으로 확정한 뒤 복사하세요." : name === "KjunTable" ? "선택·확장 행은 복원합니다. 내부 정렬 방향 표시와 검색창의 검색어는 기본 상태로 시작합니다." : name === "KjunFeedbackProvider" ? "서비스 옵션을 복사합니다. 진행 중인 요청, Prompt에서 입력 중인 값, 알림의 남은 시간은 복원하지 않습니다." : layers.has(name) ? "공개 API로 제어되는 값과 열림 상태를 복원합니다. hover·focus와 내부 검색·팝업 상태는 기본 상태로 시작할 수 있습니다." : "공개 API로 설정할 수 있는 현재 값을 코드의 시작값으로 복사합니다. 내부 상태와 hover·focus는 복원하지 않습니다.",
   };
 }

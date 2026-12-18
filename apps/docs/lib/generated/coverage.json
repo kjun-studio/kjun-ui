@@ -1,11 +1,11 @@
 {
-  "total": 104,
+  "total": 105,
   "summary": [
     {
       "platform": "vue3",
-      "provided": 104,
+      "provided": 105,
       "counts": {
-        "supported": 104,
+        "supported": 105,
         "preview": 0,
         "review": 0,
         "unsupported": 0
@@ -17,9 +17,9 @@
     },
     {
       "platform": "react",
-      "provided": 104,
+      "provided": 105,
       "counts": {
-        "supported": 104,
+        "supported": 105,
         "preview": 0,
         "review": 0,
         "unsupported": 0
@@ -31,10 +31,10 @@
     },
     {
       "platform": "native",
-      "provided": 104,
+      "provided": 105,
       "counts": {
         "supported": 0,
-        "preview": 104,
+        "preview": 105,
         "review": 0,
         "unsupported": 0
       },
@@ -2421,6 +2421,36 @@
       "docs": "/components/select",
       "category": "inputs",
       "differences": "세 플랫폼 모두 open을 주면 제어형이며 생략하면 내부 상태입니다(Vue는 v-model:open). 옵션·선택 표시 슬롯과 렌더 함수의 인자는 API에 설명합니다.",
+      "platforms": {
+        "vue3": {
+          "status": "implemented",
+          "verification": "passed",
+          "runtime": "chromium"
+        },
+        "react": {
+          "status": "implemented",
+          "verification": "passed",
+          "runtime": "chromium"
+        },
+        "native": {
+          "status": "implemented",
+          "verification": "passed",
+          "runtime": "react-native-web",
+          "deviceVerification": "not-run"
+        }
+      },
+      "states": {
+        "vue3": "supported",
+        "react": "supported",
+        "native": "preview"
+      }
+    },
+    {
+      "name": "KjunSheet",
+      "title": "Sheet",
+      "docs": "/components/sheet",
+      "category": "layout",
+      "differences": "Vue는 v-model:open과 detent-change 이벤트, header·headerActions·footer 슬롯을 사용합니다. React·Native는 open·onOpenChange·onDetentChange와 해당 prop을 사용합니다. 웹은 레이어 포커스·스크롤과 returnFocus를, Native는 Modal과 뒤로 가기, 화면 낭독기의 닫기 제스처를 처리합니다. Native는 renderScrollView로 본문 스크롤을 앱의 목록으로 바꿀 수 있습니다.",
       "platforms": {
         "vue3": {
           "status": "implemented",

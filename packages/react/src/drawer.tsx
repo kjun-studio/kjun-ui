@@ -3,11 +3,10 @@ import { LayerScope, useLayer } from "../../../shared/package-runtime/use-layer"
 import { tokens } from "@kjun-ui/tokens";
 import { hasContent } from "../../../shared/package-runtime/content-presence";
 import { drawerCloseStyle, drawerOverlayVars } from "../../../shared/package-runtime/drawer-geometry";
-import { sheetDragStart } from "../../../shared/package-runtime/sheet-drag";
 import { useAfterCloseRef } from "../../../shared/package-runtime/use-after-close";
 import { usePresence } from "../../../shared/package-runtime/use-presence";
 import { useReducedMotion } from "./use-reduced-motion";
-import { useCallback, useId, useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useCallback, useId, type ReactNode } from "react";
 import { Dialog, Modal, ModalOverlay } from "react-aria-components";
 import { KjunButton, KjunIcon } from "./button";
 import { resolveFocusReturn, type FocusReturn } from "./floating-panel";
@@ -17,7 +16,8 @@ export interface KjunDrawerProps {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   title?: string;
-  position?: "left" | "right" | "top" | "bottom";
+  /** The edge the drawer opens from. Bottom sheets are KjunSheet. */
+  position?: "left" | "right";
   width?: number | string;
   closable?: boolean;
   closeOnOverlay?: boolean;
@@ -36,12 +36,8 @@ export interface KjunDrawerProps {
   ariaDescribedBy?: string;
   /** Read after the exit finishes; a missing target falls back to the opener or parent window. */
   returnFocus?: FocusReturn;
-  /** Bottom drawers: a grab handle above the header; dragging the handle or header down closes the drawer. */
-  handle?: boolean;
-  /** Keeps clear of KjunProvider's safe area (default true): padded inside the panel and kept clear beyond a sheet. */
+  /** Keeps clear of KjunProvider's safe area (default true): the panel's content is padded clear of both insets. */
   safeArea?: boolean;
-  /** Height limit in px for top and bottom drawers; by default they stop a sheet gap short of the opposite edge. */
-  maxHeight?: number;
 }
 export function KjunDrawer({
   open,
@@ -62,9 +58,7 @@ export function KjunDrawer({
   ariaLabel,
   ariaDescribedBy,
   returnFocus,
-  handle = false,
   safeArea = true,
-  maxHeight,
 }: KjunDrawerProps) {
   const m = useKjunMessages();
   const motion = usePresence(open, useReducedMotion(), tokens.motion.layerExit);
@@ -77,21 +71,16 @@ export function KjunDrawer({
   };
   const layer = useLayer(open, motion.present, "window", () => { if (closeOnEsc) close(); }, undefined, resolveFocusReturn(returnFocus));
   const titleId = "kjun-" + useId();
-  const overlayRef = useRef<HTMLDivElement | null>(null), panelRef = useRef<HTMLDivElement | null>(null);
-  const overlayNode = useCallback((node: HTMLDivElement | null) => { overlayRef.current = node; afterCloseRef(node); }, [afterCloseRef]);
+  const overlayNode = useCallback((node: HTMLDivElement | null) => { afterCloseRef(node); }, [afterCloseRef]);
   // Without a title or header only the close button remains: no title band, no empty heading.
   const titled = !!title || hasContent(header), actions = hasContent(headerActions);
   const explicitLabel = ariaLabel?.trim();
-  const grab = handle && position === "bottom";
-  const drag = sheetDragStart({ overlay: () => overlayRef.current, panel: () => panelRef.current,
-    distance: tokens.extensions.drawer.dismissDistance, enabled: () => open && layer.active, onDismiss: close });
-  const dragProps = grab ? { onPointerDown: (event: ReactPointerEvent) => drag(event.nativeEvent, event.currentTarget as HTMLElement), "data-drag": "" } : {};
   if (container === null) return null;
   return (
     <LayerScope.Provider value={layer.id}>
     <ModalOverlay
       ref={overlayNode}
-      style={{ zIndex: layer.zIndex, ...drawerOverlayVars({ safeArea, maxHeight }) }}
+      style={{ zIndex: layer.zIndex, ...drawerOverlayVars({ safeArea }) }}
       // Retain inactive content without retaining its focus trap or outside isolation.
       isOpen={motion.present && layer.active}
       isExiting={motion.present && !layer.active}
@@ -105,14 +94,7 @@ export function KjunDrawer({
       data-motion="drawer" data-motion-open={String(motion.active)} inert={!open || !layer.active}
       data-position={position}
     >
-      <Modal
-        ref={panelRef}
-        className="kjun-drawer"
-        style={{
-          zIndex: layer.state.zIndex(layer.id, "content"),
-          width: position === "left" || position === "right" ? width : "100%",
-        }}
-      >
+      <Modal className="kjun-drawer" style={{ zIndex: layer.state.zIndex(layer.id, "content"), width }}>
         <Dialog
           aria-label={explicitLabel || (titled ? undefined : m.panel)}
           aria-labelledby={explicitLabel || !titled ? undefined : titleId}
@@ -120,9 +102,8 @@ export function KjunDrawer({
           className="kjun-drawer-dialog"
           ref={node => { const entry = layer.state.entries.get(layer.id); if (entry) entry.root = node; }}
         >
-          {grab && <div className="kjun-drawer-handle" aria-hidden="true" {...dragProps}><span /></div>}
           {(titled || closable || actions) && (
-            <div className="kjun-drawer-header" data-bare={titled ? undefined : ""} {...dragProps}>
+            <div className="kjun-drawer-header" data-bare={titled ? undefined : ""}>
               {titled && <div className="kjun-drawer-title" id={titleId}>{hasContent(header) ? header : <h2>{title}</h2>}</div>}
               {(actions || closable) && (
                 <div className="kjun-drawer-actions">

@@ -2,6 +2,34 @@
 
 KJUN UI 패키지(`@kjun-ui/icons`·`tokens`·`vue3`·`react`·`native`)는 같은 버전으로 함께 배포합니다. `@kjun-ui/vue2`는 0.5.x까지 함께 배포했습니다.
 
+## 미출시
+
+### 호환성 변경
+
+- **Drawer는 좌우 패널만 엽니다** — `position`은 `"left"`·`"right"`만 받습니다. `"bottom"`·`"top"`, `handle`, `maxHeight`를 없앴습니다. 휴대폰에서 아래에서 올라오는 패널은 새 `KjunSheet`를 사용하세요. 좌우 Drawer는 그대로이며, 640px 이하 화면에서 뒤 화면을 48px 남깁니다.
+- **토큰 이동** — 시트 관련 토큰을 `extensions.sheet`·`sizing.sheet`로 옮겼습니다. `extensions.drawer.sheetRadius` → `extensions.sheet.radius`, `extensions.drawer.handleWidth`·`handleHeight`·`handleRadius`·`handleSpace`·`handlePress`·`dismissDistance` → 같은 이름의 `extensions.sheet.*`, `sizing.drawer.sheetMaxWidth` → `sizing.sheet.maxWidth`입니다. CSS 변수 `--_kjun-drawer-elevation-top`·`-bottom`은 `--_kjun-sheet-elevation-bottom` 하나로 바뀌었습니다.
+
+#### 하단 Drawer를 Sheet로 바꾸기
+
+자동 변환 도구는 제공하지 않습니다. 아래 표대로 바꾸세요.
+
+| 이전 (Drawer) | 이후 (Sheet) |
+| --- | --- |
+| `<KjunDrawer position="bottom" …>` | `<KjunSheet …>` |
+| `handle` | 삭제 (기본으로 켜짐, 끄려면 `handle={false}`) |
+| 닫기 버튼(기본으로 표시됨) | 기본은 숨김. 계속 쓰려면 `closable` |
+| `maxHeight` | `maxHeight` (그대로) |
+| `width` | 삭제 (넓은 화면에서는 640px 폭으로 가운데에 놓임) |
+| `position="top"` | 대체 컴포넌트 없음. Modal이나 Popover를 사용하세요. |
+| `title`·`header`·`headerActions`·`footer`·`noPadding`·`safeArea`·`closeOnOverlay`·`closeOnEsc`·`returnFocus`·`onAfterClose`·Native `avoidKeyboard`·`renderScrollView` | 같은 이름 그대로 |
+
+Vue 3는 `<KjunDrawer position="bottom" v-model:open="open">`를 `<KjunSheet v-model:open="open">`로 바꿉니다. 슬롯 이름(`header`·`headerActions`·`footer`)은 같습니다.
+
+### 추가 및 개선
+
+- **KjunSheet** — 화면 아래에서 올라오는 시트입니다. 손잡이를 누르거나 손잡이·헤더를 끌어내려 닫고, 뒤 화면 누르기와 Escape(Native는 뒤로 가기)로도 닫습니다. `detents`로 멈출 높이를 `auto`(내용 높이)·`half`(화면 절반)·`full`(위쪽 48px을 남긴 높이) 중에서 고르면, 끌어서 높이를 바꾸고 손잡이로 다음 높이에 갈 수 있습니다(`defaultDetent`, `onDetentChange`, Vue 3는 `detent-change`). 터치로 본문을 맨 위에서 끌어내리면 시트가 함께 내려가고, 더 높은 단계가 남아 있으면 위로 끌 때 시트가 먼저 커집니다(`bodyDrag={false}`로 끔). 640px보다 넓은 화면에서는 최대 640px 폭으로 가운데에 놓이고, 좁은 화면에서는 바닥글 버튼이 폭을 나눠 채웁니다(Vue 3·React·Native).
+- **TimePicker** — 휴대폰에서 여는 하단 선택 창을 Sheet로 바꿨습니다. 손잡이를 누르거나 끌어내려 닫을 수 있고, 시간 휠을 돌릴 때는 시트가 따라 움직이지 않습니다.
+
 ## 0.27.0 — 2026-12-18
 
 - **KjunCollapse** — 버튼과 따로 배치하는 접이식 본문입니다. 처음 연 뒤 입력 상태를 유지하거나 전환이 끝난 시점을 알 수 있습니다.

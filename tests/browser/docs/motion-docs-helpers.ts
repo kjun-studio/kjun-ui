@@ -10,7 +10,7 @@ export const revealFrame = (root: Locator) => root.locator('iframe').evaluate(no
   const header = document.querySelector('.document-shortcuts')!.getBoundingClientRect().bottom;
   window.scrollTo({ top: scrollY + node.getBoundingClientRect().top - header - 8, behavior: 'instant' });
 });
-export const exampleLabels: Record<string, string> = { tabs: '선택선', accordion: '펼침', modal: '모달', drawer: '패널', toast: '알림', number: '숫자' };
+export const exampleLabels: Record<string, string> = { tabs: '선택선', accordion: '펼침', modal: '모달', drawer: '패널', sheet: '시트', toast: '알림', number: '숫자' };
 export async function selectMotionExample(page: Page, kind: string) {
   await page.getByRole('tablist', { name: '모션 예제', exact: true }).getByRole('tab', { name: exampleLabels[kind], exact: true }).click();
   const root = example(page, kind);

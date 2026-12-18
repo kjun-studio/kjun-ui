@@ -38,7 +38,7 @@ export function mountElevation(K: any, native: boolean) {
         trigger && pop('상위 팝업'), button('중첩 패널', () => setDrawer(true)),
         h(K.KjunSelect, { ariaLabel: '상위 선택', options: ['옵션 A', '옵션 B'] }),
         h('div', { style: { height: 800 } }, '긴 본문'), button('본문 마지막')),
-      present && h(K.KjunDrawer, { open: drawer, onOpenChange: setDrawer, title: '패널', position: 'bottom' }, pop('패널 팝업')),
+      present && h(K.KjunSheet, { open: drawer, onOpenChange: setDrawer, title: '패널' }, pop('패널 팝업')),
       present && h(K.KjunModal, { open: child, onOpenChange: setChild, title: '새 창', closeOnEsc: escape },
         button('새 창 닫기', () => setChild(false)), button('새 창 행동', () => setActions(n => n + 1)), h(K.KjunTextarea, { ariaLabel: '새 창 메모' })),
       h('output', { 'data-testid': 'actions' }, actions), h('output', { 'data-testid': 'closes' }, closes));

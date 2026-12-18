@@ -22,6 +22,8 @@ export const kjunMessagesEn: KjunMessages = {
   typeToConfirm: (value: string) => `Type ${value} to confirm`,
   dialog: "Dialog",
   panel: "Panel",
+  // The sheet's grab handle when it has several heights: each press moves to the next one.
+  resizeSheet: "Resize",
   // A hidden button that closes a layer for screen reader users who cannot press Escape.
   dismiss: "Dismiss",
   details: "Details",

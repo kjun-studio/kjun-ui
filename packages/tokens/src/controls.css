@@ -423,25 +423,14 @@
 .kjun-drawer-overlay[data-position="right"] {
   justify-content: flex-end;
 }
-.kjun-drawer-overlay[data-position="bottom"] {
-  align-items: flex-end;
-}
-/* A top sheet hugs its content like the bottom one instead of stretching to the height limit. */
-.kjun-drawer-overlay[data-position="top"] {
-  align-items: flex-start;
-}
 .kjun-drawer {
   position: relative;
   max-width: 100%;
-  max-height: 100dvh;
+  height: 100dvh;
   background: var(--_kjun-color-surface);
   color: var(--_kjun-color-text);
   box-shadow: var(--_kjun-drawer-elevation-right);
   border-radius: var(--_kjun-extension-drawer-radius);
-}
-.kjun-drawer-overlay:is([data-position="right"], [data-position="left"])
-  .kjun-drawer {
-  height: 100dvh;
 }
 .kjun-drawer-dialog {
   height: 100%;
@@ -451,18 +440,7 @@
   outline: none;
 }
 /* Safe areas arrive as --_kjun-drawer-safe-top/bottom on the overlay; the panel surface extends under them. */
-.kjun-drawer-overlay:not([data-position="bottom"]) .kjun-drawer-dialog { padding-top: var(--_kjun-drawer-safe-top); }
-.kjun-drawer-overlay:not([data-position="top"]) .kjun-drawer-dialog { padding-bottom: var(--_kjun-drawer-safe-bottom); }
-/* Top and bottom sheets stop short of the opposite edge (its safe area plus the sheet gap); only the body scrolls. */
-.kjun-drawer-overlay[data-position="bottom"] {
-  --_kjun-drawer-sheet-max: calc(100dvh - var(--_kjun-drawer-safe-top) - var(--_kjun-extension-drawer-sheet-gap));
-}
-.kjun-drawer-overlay[data-position="top"] {
-  --_kjun-drawer-sheet-max: calc(100dvh - var(--_kjun-drawer-safe-bottom) - var(--_kjun-extension-drawer-sheet-gap));
-}
-.kjun-drawer-overlay:is([data-position="top"], [data-position="bottom"]) :is(.kjun-drawer, .kjun-drawer-dialog) {
-  max-height: var(--_kjun-drawer-max-height, var(--_kjun-drawer-sheet-max));
-}
+.kjun-drawer-dialog { padding-top: var(--_kjun-drawer-safe-top); padding-bottom: var(--_kjun-drawer-safe-bottom); }
 .kjun-drawer-header {
   display: flex;
   align-items: center;
@@ -497,26 +475,6 @@
   flex-shrink: 0;
   margin-right: calc((var(--_kjun-extension-drawer-close-icon-size) - var(--_kjun-extension-drawer-close-size)) / 2);
 }
-/* Bottom drawers with handle: a grab bar above the header; the bar and header drag the sheet down. */
-.kjun-drawer-handle {
-  display: flex;
-  justify-content: center;
-  flex-shrink: 0;
-  padding-top: var(--_kjun-extension-drawer-handle-space);
-  cursor: grab;
-}
-.kjun-drawer-handle > span {
-  width: var(--_kjun-extension-drawer-handle-width);
-  height: var(--_kjun-extension-drawer-handle-height);
-  border-radius: var(--_kjun-extension-drawer-handle-radius);
-  background: var(--_kjun-color-border-strong);
-}
-.kjun-drawer-handle + .kjun-drawer-header { padding-top: var(--_kjun-extension-drawer-handle-space); }
-.kjun-drawer-dialog > [data-drag] { touch-action: none; }
-.kjun-drawer-overlay[data-dragging] { user-select: none; cursor: grabbing; }
-.kjun-drawer-overlay[data-dragging] .kjun-drawer-handle > span { background: var(--_kjun-color-text-tertiary); }
-/* While dragged the backdrop thins with the sheet's distance (--_kjun-drawer-drag, 1 at rest). */
-.kjun-scope.kjun-drawer-overlay[data-dragging][data-motion-open="true"]::before { opacity: var(--_kjun-drawer-drag, 1); transition: none; }
 @media (pointer: coarse) {
   .kjun-drawer-actions > .kjun-drawer-close::after {
     content: "";
@@ -549,26 +507,9 @@
 /* A single wrapper (the app's own action layout) keeps the full row. */
 .kjun-drawer-footer > :only-child:not(.kjun-button) { flex: 1; min-width: 0; }
 .kjun-drawer-overlay[data-position="left"] .kjun-drawer { box-shadow: var(--_kjun-drawer-elevation-left); }
-.kjun-drawer-overlay[data-position="top"] .kjun-drawer { box-shadow: var(--_kjun-drawer-elevation-top); }
-.kjun-drawer-overlay[data-position="bottom"] .kjun-drawer { box-shadow: var(--_kjun-drawer-elevation-bottom); }
-/* Sheets round the corners that face the page. */
-.kjun-drawer-overlay[data-position="bottom"] .kjun-drawer { border-top-left-radius: var(--_kjun-extension-drawer-sheet-radius); border-top-right-radius: var(--_kjun-extension-drawer-sheet-radius); }
-.kjun-drawer-overlay[data-position="top"] .kjun-drawer { border-bottom-left-radius: var(--_kjun-extension-drawer-sheet-radius); border-bottom-right-radius: var(--_kjun-extension-drawer-sheet-radius); }
-/* Phones: a side drawer leaves the sheet gap of page visible, and a bottom sheet's buttons share the width. */
+/* Phones: a side drawer leaves the sheet gap of page visible. */
 @media (width <= token(responsive.drawer)) {
-  .kjun-drawer-overlay:is([data-position="left"], [data-position="right"]) .kjun-drawer {
-    max-width: calc(100% - var(--_kjun-extension-drawer-sheet-gap));
-  }
-  .kjun-drawer-overlay[data-position="bottom"] .kjun-drawer-footer > .kjun-button { flex: 1; }
-  /* Form actions share the width the same way unless the app chose fill="primary". */
-  .kjun-drawer-overlay[data-position="bottom"] .kjun-drawer-footer > .kjun-form-actions:not([data-fill="primary"], [data-stacked]) > .kjun-button { flex: 1 1 0; min-width: 0; }
-}
-/* Wider screens: top and bottom sheets stop at a readable width, centered. */
-@media (width > token(responsive.drawer)) {
-  .kjun-drawer-overlay:is([data-position="top"], [data-position="bottom"]) { justify-content: center; }
-  .kjun-drawer-overlay:is([data-position="top"], [data-position="bottom"]) .kjun-drawer {
-    max-width: var(--_kjun-extension-drawer-sheet-max-width);
-  }
+  .kjun-drawer { max-width: calc(100% - var(--_kjun-extension-drawer-sheet-gap)); }
 }
 .kjun-select-shell {
   position: relative;

@@ -17,12 +17,12 @@ const groups = [
   ['control', 360, ['KjunRadio', 'KjunInput', 'KjunFormGroup', 'KjunFormActions', 'KjunTextarea', 'KjunCheckbox', 'KjunSwitch', 'KjunRadioGroup', 'KjunSelect', 'KjunCombobox', 'KjunSearchInput', 'KjunDatePicker', 'KjunDateRangePicker', 'KjunTimePicker', 'KjunColorPicker', 'KjunSwatchGroup', 'KjunFileUpload', 'KjunQuantityStepper', 'KjunNumberInput', 'KjunSlider', 'KjunRangeSlider', 'KjunScrollFade', 'KjunImage', 'KjunCarousel', 'KjunProgressCell', 'KjunZoneGauge', 'KjunStackedBar', 'KjunSparkline', 'KjunSkeleton', 'KjunFormSkeleton', 'KjunProgress']],
   ['large', 480, ['KjunCard', 'KjunCollapse', 'KjunReorder', 'KjunAccordion', 'KjunAccordionItem', 'KjunListRow', 'KjunListSection', 'KjunListGroup', 'KjunListItem', 'KjunBottomActionBar', 'KjunHeatmapCell', 'KjunListSkeleton', 'KjunChartSkeleton', 'KjunAlert', 'KjunEmpty', 'KjunDataState', 'KjunErrorBoundary']],
   ['desktop', 360, ['KjunEventCalendar']],
-  ['large', 576, ['KjunTable', 'KjunMarketSimpleList', 'KjunMarketCards', 'KjunSplitPane', 'KjunTiles', 'KjunMarketListPanel', 'KjunKpiHero', 'KjunModal', 'KjunDrawer']],
+  ['large', 576, ['KjunTable', 'KjunMarketSimpleList', 'KjunMarketCards', 'KjunSplitPane', 'KjunTiles', 'KjunMarketListPanel', 'KjunKpiHero', 'KjunModal', 'KjunDrawer', 'KjunSheet']],
   ['control', 240, ['KjunDropdown', 'KjunDropdownItem', 'KjunDropdownDivider', 'KjunDropdownSection', 'KjunDropdownSubmenu', 'KjunMenuButton', 'KjunPopover']],
 ];
 export const presentations = groups.flatMap(([captureType, width, names]) => names.map(name => ({ name, width, captureType,
   prepare: ['KjunDropdown', 'KjunDropdownItem', 'KjunDropdownDivider', 'KjunDropdownSection', 'KjunDropdownSubmenu', 'KjunMenuButton'].includes(name) ? 'menu' : name === 'KjunTooltip' ? 'tooltip' : null,
-  layer: ['KjunModal', 'KjunDrawer'].includes(name),
+  layer: ['KjunModal', 'KjunDrawer', 'KjunSheet'].includes(name),
   highlight: name === 'KjunDropdownDivider' ? '[role="separator"]' : name === 'KjunTabPane' ? '[role="tabpanel"]' : null,
 })));
 export const overviewScenes = [

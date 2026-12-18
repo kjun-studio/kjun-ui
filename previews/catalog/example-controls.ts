@@ -377,7 +377,7 @@ export function renderControlExample(name: string, tools: ExampleTools): any {
               loading, confirmDisabled: disabled,
               onConfirm: () => { set("open", false); message("저장했습니다"); },
             } : {
-              position: settings.position || "right", handle: settings.position === "bottom" && !!settings.handle,
+              position: settings.position || "right",
             }),
           },
           h("Stack", {}, [
@@ -394,6 +394,22 @@ export function renderControlExample(name: string, tools: ExampleTools): any {
           } : undefined
         ),
       ]);
+    case "KjunSheet": {
+      const detents = settings.detents === "half·full" ? ["half", "full"] : settings.detents === "auto·full" ? ["auto", "full"] : ["auto"];
+      const rows = settings.content ? Array.from({ length: 24 }, (_, i) => "항목 " + (i + 1)) : ["최신순", "인기순", "가격 낮은순"];
+      return h("Stack", {}, [
+        button("시트 열기", () => set("open", true)),
+        h("KjunSheet", {
+          open: get("open", false), onOpenChange: change("open"), title: settings.title || "필터", detents, closable: !!settings.closable,
+          onDetentChange: (detent: string) => message("높이: " + detent),
+        },
+          h("KjunRadioGroup", { value: get("sort", rows[0]), onValueChange: change("sort"), ariaLabel: "정렬", options: rows.map(label => ({ value: label, label })) }),
+          {
+            ...(settings.footer === false ? {} : { footer: h("KjunFormActions", { confirmText: "적용", onCancel: () => set("open", false), onConfirm: () => { set("open", false); message("적용했습니다"); } }) }),
+            ...(settings.headerActions ? { headerActions: h("KjunButton", { variant: "ghost", size: "sm", ...action(() => message("초기화했습니다")) }, "초기화") } : {}),
+          }),
+      ]);
+    }
     case "KjunBreadcrumb":
       // A long trail folds the steps between the first and the last two into the "…" menu.
       return h(name, {

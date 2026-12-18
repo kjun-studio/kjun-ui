@@ -7019,7 +7019,7 @@
       "platform": "vue3",
       "item": "focus",
       "label": "포커스 이동·복귀",
-      "behavior": "패널 열기 이후 초기 포커스·Tab 제한·닫기. Modal·Drawer는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
+      "behavior": "패널 열기 이후 초기 포커스·Tab 제한·닫기. Modal·Drawer·Sheet는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
       "responsibility": "열기 트리거를 유지하고 화면 전환·항목 삭제 후의 다음 포커스를 정합니다. 추가한 슬롯과 실제 화면 순서를 함께 검증합니다.",
       "platformNote": "Vue 3는 React와 같은 DOM 구조와 키보드 동작을 따릅니다. 슬롯을 조합할 때 접근성 이름과 스크린리더 안내를 확인하세요.",
       "api": [
@@ -7064,7 +7064,7 @@
       "platform": "react",
       "item": "focus",
       "label": "포커스 이동·복귀",
-      "behavior": "패널 열기 이후 초기 포커스·Tab 제한·닫기. Modal·Drawer는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
+      "behavior": "패널 열기 이후 초기 포커스·Tab 제한·닫기. Modal·Drawer·Sheet는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
       "responsibility": "열기 트리거를 유지하고 화면 전환·항목 삭제 후의 다음 포커스를 정합니다. 추가한 슬롯과 실제 화면 순서를 함께 검증합니다.",
       "platformNote": "React DOM과 React Aria로 키보드 조작과 포커스를 처리합니다. 실제 화면에서 스크린리더 안내를 확인하세요.",
       "api": [
@@ -7109,12 +7109,147 @@
       "platform": "native",
       "item": "focus",
       "label": "포커스 이동·복귀",
-      "behavior": "패널 열기 이후 초기 포커스·Tab 제한·닫기. Modal·Drawer는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
+      "behavior": "패널 열기 이후 초기 포커스·Tab 제한·닫기. Modal·Drawer·Sheet는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
       "responsibility": "열기 트리거를 유지하고 화면 전환·항목 삭제 후의 다음 포커스를 정합니다. 추가한 슬롯과 실제 화면 순서를 함께 검증합니다.",
       "platformNote": "Native는 Pressable·TextInput·Modal과 접근성 속성을 사용합니다. Native Web은 브라우저 미리보기입니다. iOS·Android 기기에서 터치와 VoiceOver·TalkBack 동작을 확인하세요.",
       "api": [
         "title",
         "closable",
+        "closeOnEsc"
+      ],
+      "applicable": true
+    },
+    {
+      "component": "KjunSheet",
+      "platform": "vue3",
+      "item": "keyboard",
+      "label": "키보드 동작",
+      "behavior": "시트 열기 이후 초기 포커스·Tab 제한·손잡이로 닫기. 열림 상태와 닫기 이벤트를 연결합니다. 제목 또는 이름 속성으로 창의 목적을 지정합니다. 모달과 팝오버의 초기 포커스 설정은 서로 다릅니다.",
+      "responsibility": "실행·선택 콜백과 제어 상태를 연결하고 실제 업무의 비활성 조건을 제공합니다. 사용자 정의 슬롯의 키보드 동작은 프로젝트가 구현합니다.",
+      "platformNote": "Vue 3는 React와 같은 DOM 구조와 키보드 동작을 따릅니다. 슬롯을 조합할 때 접근성 이름과 스크린리더 안내를 확인하세요.",
+      "api": [
+        "title",
+        "handle",
+        "closeOnEsc"
+      ],
+      "applicable": true
+    },
+    {
+      "component": "KjunSheet",
+      "platform": "vue3",
+      "item": "labeling",
+      "label": "라벨·오류 연결",
+      "behavior": "시트 열기 이후 초기 포커스·Tab 제한·손잡이로 닫기. 창의 제목과 ariaLabel로 이름을 구성합니다. Native Web에서는 Modal 호스트와 내용의 역할이 중첩될 수 있어 실제 dialog 이름을 확인합니다.",
+      "responsibility": "사용 목적을 나타내는 이름·단위·대체 텍스트를 제공하고, 검증 오류를 텍스트로 전달합니다. 사용자 지정 ID는 화면 전체에서 유일하게 관리합니다.",
+      "platformNote": "Vue 3는 React와 같은 DOM 구조와 키보드 동작을 따릅니다. 슬롯을 조합할 때 접근성 이름과 스크린리더 안내를 확인하세요.",
+      "api": [
+        "title",
+        "handle",
+        "closeOnEsc"
+      ],
+      "applicable": true
+    },
+    {
+      "component": "KjunSheet",
+      "platform": "vue3",
+      "item": "focus",
+      "label": "포커스 이동·복귀",
+      "behavior": "시트 열기 이후 초기 포커스·Tab 제한·손잡이로 닫기. Modal·Drawer·Sheet는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
+      "responsibility": "열기 트리거를 유지하고 화면 전환·항목 삭제 후의 다음 포커스를 정합니다. 추가한 슬롯과 실제 화면 순서를 함께 검증합니다.",
+      "platformNote": "Vue 3는 React와 같은 DOM 구조와 키보드 동작을 따릅니다. 슬롯을 조합할 때 접근성 이름과 스크린리더 안내를 확인하세요.",
+      "api": [
+        "title",
+        "handle",
+        "closeOnEsc"
+      ],
+      "applicable": true
+    },
+    {
+      "component": "KjunSheet",
+      "platform": "react",
+      "item": "keyboard",
+      "label": "키보드 동작",
+      "behavior": "시트 열기 이후 초기 포커스·Tab 제한·손잡이로 닫기. 열림 상태와 닫기 이벤트를 연결합니다. 제목 또는 이름 속성으로 창의 목적을 지정합니다. 모달과 팝오버의 초기 포커스 설정은 서로 다릅니다.",
+      "responsibility": "실행·선택 콜백과 제어 상태를 연결하고 실제 업무의 비활성 조건을 제공합니다. 사용자 정의 슬롯의 키보드 동작은 프로젝트가 구현합니다.",
+      "platformNote": "React DOM과 React Aria로 키보드 조작과 포커스를 처리합니다. 실제 화면에서 스크린리더 안내를 확인하세요.",
+      "api": [
+        "title",
+        "handle",
+        "closeOnEsc"
+      ],
+      "applicable": true
+    },
+    {
+      "component": "KjunSheet",
+      "platform": "react",
+      "item": "labeling",
+      "label": "라벨·오류 연결",
+      "behavior": "시트 열기 이후 초기 포커스·Tab 제한·손잡이로 닫기. 창의 제목과 ariaLabel로 이름을 구성합니다. Native Web에서는 Modal 호스트와 내용의 역할이 중첩될 수 있어 실제 dialog 이름을 확인합니다.",
+      "responsibility": "사용 목적을 나타내는 이름·단위·대체 텍스트를 제공하고, 검증 오류를 텍스트로 전달합니다. 사용자 지정 ID는 화면 전체에서 유일하게 관리합니다.",
+      "platformNote": "React DOM과 React Aria로 키보드 조작과 포커스를 처리합니다. 실제 화면에서 스크린리더 안내를 확인하세요.",
+      "api": [
+        "title",
+        "handle",
+        "closeOnEsc"
+      ],
+      "applicable": true
+    },
+    {
+      "component": "KjunSheet",
+      "platform": "react",
+      "item": "focus",
+      "label": "포커스 이동·복귀",
+      "behavior": "시트 열기 이후 초기 포커스·Tab 제한·손잡이로 닫기. Modal·Drawer·Sheet는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
+      "responsibility": "열기 트리거를 유지하고 화면 전환·항목 삭제 후의 다음 포커스를 정합니다. 추가한 슬롯과 실제 화면 순서를 함께 검증합니다.",
+      "platformNote": "React DOM과 React Aria로 키보드 조작과 포커스를 처리합니다. 실제 화면에서 스크린리더 안내를 확인하세요.",
+      "api": [
+        "title",
+        "handle",
+        "closeOnEsc"
+      ],
+      "applicable": true
+    },
+    {
+      "component": "KjunSheet",
+      "platform": "native",
+      "item": "keyboard",
+      "label": "키보드 동작",
+      "behavior": "시트 열기 이후 초기 포커스·Tab 제한·손잡이로 닫기. 열림 상태와 닫기 이벤트를 연결합니다. 제목 또는 이름 속성으로 창의 목적을 지정합니다. 모달과 팝오버의 초기 포커스 설정은 서로 다릅니다.",
+      "responsibility": "실행·선택 콜백과 제어 상태를 연결하고 실제 업무의 비활성 조건을 제공합니다. 사용자 정의 슬롯의 키보드 동작은 프로젝트가 구현합니다.",
+      "platformNote": "Native는 Pressable·TextInput·Modal과 접근성 속성을 사용합니다. Native Web은 브라우저 미리보기입니다. iOS·Android 기기에서 터치와 VoiceOver·TalkBack 동작을 확인하세요.",
+      "api": [
+        "title",
+        "handle",
+        "closeOnEsc"
+      ],
+      "applicable": true
+    },
+    {
+      "component": "KjunSheet",
+      "platform": "native",
+      "item": "labeling",
+      "label": "라벨·오류 연결",
+      "behavior": "시트 열기 이후 초기 포커스·Tab 제한·손잡이로 닫기. 창의 제목과 ariaLabel로 이름을 구성합니다. Native Web에서는 Modal 호스트와 내용의 역할이 중첩될 수 있어 실제 dialog 이름을 확인합니다.",
+      "responsibility": "사용 목적을 나타내는 이름·단위·대체 텍스트를 제공하고, 검증 오류를 텍스트로 전달합니다. 사용자 지정 ID는 화면 전체에서 유일하게 관리합니다.",
+      "platformNote": "Native는 Pressable·TextInput·Modal과 접근성 속성을 사용합니다. Native Web은 브라우저 미리보기입니다. iOS·Android 기기에서 터치와 VoiceOver·TalkBack 동작을 확인하세요.",
+      "api": [
+        "title",
+        "handle",
+        "closeOnEsc"
+      ],
+      "applicable": true
+    },
+    {
+      "component": "KjunSheet",
+      "platform": "native",
+      "item": "focus",
+      "label": "포커스 이동·복귀",
+      "behavior": "시트 열기 이후 초기 포커스·Tab 제한·손잡이로 닫기. Modal·Drawer·Sheet는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
+      "responsibility": "열기 트리거를 유지하고 화면 전환·항목 삭제 후의 다음 포커스를 정합니다. 추가한 슬롯과 실제 화면 순서를 함께 검증합니다.",
+      "platformNote": "Native는 Pressable·TextInput·Modal과 접근성 속성을 사용합니다. Native Web은 브라우저 미리보기입니다. iOS·Android 기기에서 터치와 VoiceOver·TalkBack 동작을 확인하세요.",
+      "api": [
+        "title",
+        "handle",
         "closeOnEsc"
       ],
       "applicable": true
@@ -7154,7 +7289,7 @@
       "platform": "vue3",
       "item": "focus",
       "label": "포커스 이동·복귀",
-      "behavior": "모달 열기 이후 초기 포커스·Tab 제한·닫기. Modal·Drawer는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
+      "behavior": "모달 열기 이후 초기 포커스·Tab 제한·닫기. Modal·Drawer·Sheet는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
       "responsibility": "열기 트리거를 유지하고 화면 전환·항목 삭제 후의 다음 포커스를 정합니다. 추가한 슬롯과 실제 화면 순서를 함께 검증합니다.",
       "platformNote": "Vue 3는 React와 같은 DOM 구조와 키보드 동작을 따릅니다. 슬롯을 조합할 때 접근성 이름과 스크린리더 안내를 확인하세요.",
       "api": [
@@ -7199,7 +7334,7 @@
       "platform": "react",
       "item": "focus",
       "label": "포커스 이동·복귀",
-      "behavior": "모달 열기 이후 초기 포커스·Tab 제한·닫기. Modal·Drawer는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
+      "behavior": "모달 열기 이후 초기 포커스·Tab 제한·닫기. Modal·Drawer·Sheet는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
       "responsibility": "열기 트리거를 유지하고 화면 전환·항목 삭제 후의 다음 포커스를 정합니다. 추가한 슬롯과 실제 화면 순서를 함께 검증합니다.",
       "platformNote": "React DOM과 React Aria로 키보드 조작과 포커스를 처리합니다. 실제 화면에서 스크린리더 안내를 확인하세요.",
       "api": [
@@ -7244,7 +7379,7 @@
       "platform": "native",
       "item": "focus",
       "label": "포커스 이동·복귀",
-      "behavior": "모달 열기 이후 초기 포커스·Tab 제한·닫기. Modal·Drawer는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
+      "behavior": "모달 열기 이후 초기 포커스·Tab 제한·닫기. Modal·Drawer·Sheet는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
       "responsibility": "열기 트리거를 유지하고 화면 전환·항목 삭제 후의 다음 포커스를 정합니다. 추가한 슬롯과 실제 화면 순서를 함께 검증합니다.",
       "platformNote": "Native는 Pressable·TextInput·Modal과 접근성 속성을 사용합니다. Native Web은 브라우저 미리보기입니다. iOS·Android 기기에서 터치와 VoiceOver·TalkBack 동작을 확인하세요.",
       "api": [
@@ -7287,7 +7422,7 @@
       "platform": "vue3",
       "item": "focus",
       "label": "포커스 이동·복귀",
-      "behavior": "추가 정보 팝업의 이름·Escape·트리거 복귀. Modal·Drawer는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
+      "behavior": "추가 정보 팝업의 이름·Escape·트리거 복귀. Modal·Drawer·Sheet는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
       "responsibility": "열기 트리거를 유지하고 화면 전환·항목 삭제 후의 다음 포커스를 정합니다. 추가한 슬롯과 실제 화면 순서를 함께 검증합니다.",
       "platformNote": "Vue 3는 React와 같은 DOM 구조와 키보드 동작을 따릅니다. 슬롯을 조합할 때 접근성 이름과 스크린리더 안내를 확인하세요.",
       "api": [
@@ -7329,7 +7464,7 @@
       "platform": "react",
       "item": "focus",
       "label": "포커스 이동·복귀",
-      "behavior": "추가 정보 팝업의 이름·Escape·트리거 복귀. Modal·Drawer는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
+      "behavior": "추가 정보 팝업의 이름·Escape·트리거 복귀. Modal·Drawer·Sheet는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
       "responsibility": "열기 트리거를 유지하고 화면 전환·항목 삭제 후의 다음 포커스를 정합니다. 추가한 슬롯과 실제 화면 순서를 함께 검증합니다.",
       "platformNote": "React DOM과 React Aria로 키보드 조작과 포커스를 처리합니다. 실제 화면에서 스크린리더 안내를 확인하세요.",
       "api": [
@@ -7371,7 +7506,7 @@
       "platform": "native",
       "item": "focus",
       "label": "포커스 이동·복귀",
-      "behavior": "추가 정보 팝업의 이름·Escape·트리거 복귀. Modal·Drawer는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
+      "behavior": "추가 정보 팝업의 이름·Escape·트리거 복귀. Modal·Drawer·Sheet는 창 내부 포커스를, Popover는 focusOnOpen과 트리거 조합을 사용합니다. 초기 포커스·Tab 이동·닫힌 뒤 복귀 결과를 각각 검사합니다.",
       "responsibility": "열기 트리거를 유지하고 화면 전환·항목 삭제 후의 다음 포커스를 정합니다. 추가한 슬롯과 실제 화면 순서를 함께 검증합니다.",
       "platformNote": "Native는 Pressable·TextInput·Modal과 접근성 속성을 사용합니다. Native Web은 브라우저 미리보기입니다. iOS·Android 기기에서 터치와 VoiceOver·TalkBack 동작을 확인하세요.",
       "api": [

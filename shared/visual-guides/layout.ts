@@ -46,6 +46,15 @@ export const layout: Record<string, GuideAuthor> = {
     ],
     related: "layers",
   },
+  KjunSheet: {
+    action: "시트 열기",
+    parts: [
+      p("손잡이", "누르면 닫거나 다음 높이로 바꾸고, 끌어서 높이를 조절합니다.", '[aria-label="닫기"]', true),
+      t("제목", "열린 시트의 목적을 설명합니다.", "필터"),
+      p("본문", "소비자가 제공한 선택·입력 영역입니다.", '[role="radiogroup"]'),
+    ],
+    related: "layers",
+  },
   KjunModal: {
     action: "모달 열기",
     parts: [

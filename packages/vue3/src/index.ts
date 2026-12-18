@@ -32,6 +32,7 @@ export type { KjunEventCalendarProps, DayMarks, DaySpan, HolidayTest } from "./e
 export { kjunCalendarPeriod } from "../../../shared/package-runtime/event-calendar";
 export type { KjunModalProps, KjunFormActionsProps } from "./modal";
 export type { KjunDrawerProps } from "./drawer";
+export type { KjunSheetProps, KjunSheetDetent } from "./sheet";
 export { useKjunFeedback } from "./feedback";
 export { createKjunFeedback } from "@kjun-ui/tokens";
 export type { AlertOptions, ConfirmOptions, KjunFeedback, PromptOptions, ToastOptions, ToastDismissReason, ToastPromiseMessages } from "./feedback";

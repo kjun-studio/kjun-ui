@@ -91,6 +91,11 @@
         "$ref": "elevation.lifted"
       }
     },
+    "sheet": {
+      "elevation": {
+        "$ref": "elevation.lifted"
+      }
+    },
     "toast": {
       "elevation": {
         "$ref": "elevation.floating"
