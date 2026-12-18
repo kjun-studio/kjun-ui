@@ -9,7 +9,7 @@ export const buildInputs = [
   'package.json', 'package-lock.json', 'scripts/build.mjs', 'scripts/icon-build.mjs', 'scripts/vue3-api.mjs', 'scripts/vue3-runtime.mjs',
   'scripts/package-state.mjs', 'scripts/tokens.mjs', 'scripts/token-model.mjs', 'scripts/token-validation.mjs', 'scripts/token-aliases.mjs', 'scripts/responsive-css.mjs', 'scripts/roles.mjs', 'scripts/api.mjs',
   'scripts/declarations.mjs', 'scripts/prop-values.mjs', 'shared/package-runtime',
-  'shared/web-style-sources.json', 'licenses/Tabler-LICENSE', 'LICENSE',
+  'shared/web-style-sources.json', 'licenses/Tabler-LICENSE', 'LICENSE', 'CHANGELOG.md',
   ...packageNames.flatMap(name => [`packages/${name}/src`, `packages/${name}/package.json`, `packages/${name}/README.md`]),
 ];
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -48,7 +48,7 @@ export async function sourceFingerprint(base = root) {
 }
 async function packageFiles(base) {
   return Object.fromEntries(await Promise.all(packageNames.map(async name => [
-    '@kjun-ui/' + name, await files(resolve(base, 'packages', name), ['dist', 'package.json', 'README.md']),
+    '@kjun-ui/' + name, await files(resolve(base, 'packages', name), ['dist', 'package.json', 'README.md', 'CHANGELOG.md']),
   ])));
 }
 export async function beginPackageBuild(base = root) {
@@ -99,7 +99,7 @@ export async function verifyInstalledPackages(directory, state) {
     const lock = await json(resolve(project, 'package-lock.json'));
     if (lock.packages['node_modules/' + pkg.name]?.integrity !== pkg.integrity)
       fail('installed integrity mismatch: ' + pkg.name);
-    const installed = await files(resolve(project, 'node_modules', pkg.name), ['dist', 'package.json', 'README.md']);
+    const installed = await files(resolve(project, 'node_modules', pkg.name), ['dist', 'package.json', 'README.md', 'CHANGELOG.md']);
     if (JSON.stringify(installed) !== JSON.stringify(state.files[pkg.name])) fail('installed files differ: ' + pkg.name);
   }
 }

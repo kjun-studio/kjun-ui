@@ -18,6 +18,7 @@ async function setup(t) {
   for (const name of packageNames) {
     await write(`packages/${name}/package.json`, { name: '@kjun-ui/' + name, version: '0.2.0' });
     await write(`packages/${name}/dist/index.js`, 'export const value = 1;');
+    await write(`packages/${name}/CHANGELOG.md`, 'changes');
   }
   await finishPackageBuild(await beginPackageBuild(base), base);
   const manifest = [];
@@ -30,7 +31,7 @@ async function setup(t) {
   await write('artifacts/manifest.json', manifest); await recordPackedState(base);
   const packed = await assertCurrentPacked(base), directory = resolve(base, 'consumer');
   for (const name of packageNames) {
-    for (const file of ['dist', 'README.md', 'package.json']) {
+    for (const file of ['dist', 'README.md', 'CHANGELOG.md', 'package.json']) {
       const target = resolve(consumerProject(directory, '@kjun-ui/' + name), 'node_modules/@kjun-ui', name, file);
       await mkdir(dirname(target), { recursive: true });
       await cp(resolve(base, 'packages', name, file), target, { recursive: true });

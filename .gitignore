@@ -1,5 +1,7 @@
 node_modules/
 **/dist/
+# Copied from the root CHANGELOG.md by build:packages.
+packages/*/CHANGELOG.md
 **/.vinext/
 **/.wrangler/
 **/.vite/

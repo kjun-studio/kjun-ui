@@ -99,6 +99,8 @@ for (const name of ["tokens", "vue3", "react", "native"]) {
   );
   await copyFile("LICENSE", "packages/" + name + "/dist/LICENSE");
 }
+// Upgrading projects read the change history from the installed package; the root file is the only source.
+for (const name of packageNames) await copyFile("CHANGELOG.md", `packages/${name}/CHANGELOG.md`);
 execFileSync("node", ["scripts/roles.mjs"], { stdio: "inherit" });
 execFileSync("node", ["scripts/api.mjs"], { stdio: "inherit" });
 for (const name of ["tokens", "vue3", "react", "native"]) await finalizeDeclarations(name);

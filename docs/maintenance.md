@@ -122,7 +122,7 @@ GitHub Actions는 `compose.yaml`과 같은 `node:24-bookworm-slim` 이미지에�
 - `full.yml`: Actions 화면에서 수동으로 실행하는 전체 패키지·문서 검사다.
 - `release.yml`: `vX.Y.Z` 태그를 push하면 태그와 패키지 버전이 같은지 확인하고 `npm run setup` → `npm test` → `test:browser:smoke` → `test:docs:smoke`를 실행한 다음 문서를 production용으로 다시 빌드한다. 전체 검사는 실행하지 않는다. 이어서 npm trusted publishing으로 다섯 패키지를 provenance와 함께 배포하고 문서를 Cloudflare에 배포한다. 이미 npm에 있는 버전은 건너뛰며, 새 패키지의 첫 버전은 trusted publisher를 설정할 수 있도록 직접 배포한다.
 
-릴리스 준비 시 루트와 패키지의 버전·내부 의존성·잠금 파일을 함께 갱신한다. `tokens:generate`는 `packages/tokens/package.json`의 버전을 `tokens.version`에 반영한다. 변경 내역은 [CHANGELOG](../CHANGELOG.md)에 기록한다.
+릴리스 준비 시 루트와 패키지의 버전·내부 의존성·잠금 파일을 함께 갱신한다. `tokens:generate`는 `packages/tokens/package.json`의 버전을 `tokens.version`에 반영한다. 변경 내역은 [CHANGELOG](../CHANGELOG.md)에 기록한다. `build:packages`가 이 파일을 다섯 패키지에 `CHANGELOG.md`로 복사해 함께 배포하므로(사본은 git 제외), 고친 뒤에는 패키지를 다시 빌드한다.
 
 npm 패키지마다 trusted publisher(`kjun-studio/kjun-ui`, `release.yml`)를 등록해야 하며, 문서 배포에는 GitHub `production` Environment의 `CLOUDFLARE_API_TOKEN` 비밀값이 필요하다.
 
