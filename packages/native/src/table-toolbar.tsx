@@ -7,7 +7,7 @@ import { KjunInput } from "./input";
 import { KjunSelect } from "./select-control";
 import { useState } from "react";
 import { View } from "react-native";
-import { KText } from "./internal";
+import { KText, content } from "./internal";
 import { useKjunStyles } from "./provider";
 export function TableToolbar<Row extends object>({ selectable, selected, allSelected, toggleAll, clearSelection, canClear, selectionSearch,
   renderSelectionToolbar, searchable, search, searchChange, searchPlaceholder, toolbar, sortOptions = [], sortValue, sortChange }: TableToolbarProps<Row>) {
@@ -67,9 +67,9 @@ export function TableToolbar<Row extends object>({ selectable, selected, allSele
         )}
         {inline && actions ? (
           <View style={{ marginLeft: compact ? "auto" : undefined, maxWidth: "100%", flexDirection: "row", flexWrap: "wrap" }}>
-            {actions}
+            {content(actions)}
           </View>
-        ) : actions}
+        ) : content(actions)}
       </>}
       {tools && sorting && (
         <View style={{ flexGrow: 1, flexShrink: 0, flexBasis: tokens.table.sortMinimumWidth, minWidth: tokens.table.sortMinimumWidth, maxWidth: tokens.table.searchWidth }}>
