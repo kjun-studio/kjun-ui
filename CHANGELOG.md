@@ -6,12 +6,16 @@ KJUN UI 패키지(`@kjun-ui/icons`·`tokens`·`vue3`·`react`·`native`)는 같�
 
 - **KjunCollapse** — 버튼과 따로 배치하는 접이식 본문입니다. 처음 연 뒤 입력 상태를 유지하거나 전환이 끝난 시점을 알 수 있습니다.
 - **KjunReorder** — 카드와 편집 폼을 세로 목록 안에서 옮깁니다. 웹은 손잡이와 이동 버튼을, Native는 이동 버튼을 제공합니다. 중첩된 목록은 따로 정렬합니다.
+- **길게 누르기** — Pressable·ListRow·Card·Button에 `onLongPress`(Vue 3는 `@long-press`)를 주면 500ms 동안 눌렀을 때 보조 동작을 한 번 실행합니다. 웹과 Native Web에서는 마우스 오른쪽 클릭이나 Shift+Enter로도 실행합니다. 스크롤하거나 누름을 취소하면 실행하지 않고, 손을 뗀 뒤 일반 누름을 다시 실행하지 않습니다. Card는 누를 수 있는 카드에서만, ListRow는 행 본문에서만 동작하며 Button은 로딩 중에 실행하지 않고, 길게 눌러도 폼을 제출하거나 초기화하지 않습니다.
+- **Table 선택 중 검색과 묶음 선택** — `selectionSearch="inline"`이면 행을 고르는 동안에도 선택 줄에 검색칸이 남아 검색어를 바꿔 가며 여러 결과의 행을 모읍니다. `groupBy`와 함께 `groupSelection="button"`을 주면 묶음마다 모두 선택·선택 해제 버튼을 표시합니다. 좁은 화면에서는 선택 줄이 다음 줄로 이어지고, 카드에서 가려진 열의 부제·강조값·배지·행 작업을 그리지 않습니다(Vue 3·React·Native).
+- **SwatchGroup** — 고대비(강제 색상) 모드에서도 선택 표시와 키보드 초점이 보입니다. 열 수를 고정한 그룹의 줄 간격을 행 간격 값으로 맞췄고, 마지막 견본을 추가해 추가 버튼이 사라지면 초점을 견본으로 옮깁니다.
 - **ListRow** — 이동 행에서 `chevronPosition="title"`을 주면 화살표와 처리 중 스피너를 제목 옆에 두어 금액의 끝선을 맞춥니다. 기본 위치는 행 끝입니다.
 - **목록 동작** — 스위치가 섹션 선택값까지 바꾸지 않도록 하고, 웹에서 처리 중인 링크의 보조 클릭과 중첩 목록의 글꼴 간섭을 막았습니다. Native Web에서는 접힌 행의 접근성 연결을 유지합니다.
 - **본문 높이 전환** — Collapse·Accordion·펼치는 ListRow·SideNavigation에서 본문 안의 다른 본문을 펼치면 바깥 높이가 바로 따라갑니다. 웹에서는 본문 첫 요소와 끝 요소에 위아래 margin이 있어도 높이가 튀지 않습니다.
 - **순서 변경 스크롤** — Reorder·ListSection·Table에서 키보드나 버튼으로 옮긴 항목이 화면 밖으로 나가면 보이는 위치까지 스크롤합니다(Vue 3·React·Native Web). Vue 3·React에서는 손잡이를 스크롤 영역 가장자리까지 끌면 자동으로 스크롤하고, 끄는 중 휠로 스크롤해도 순서가 바뀝니다.
 - **Vue 3 링크 주소** — Card·ListRow·Breadcrumb·DropdownItem·BottomNavigation·FloatingNavigation·SideNavigation·KpiRow가 `javascript:`·`vbscript:`·`data:` 주소를 렌더링하지 않습니다. 상대 경로와 http·https·mailto·tel·앱 주소는 그대로 사용합니다. Breadcrumb `link` 슬롯에 직접 그리는 링크의 주소는 앱에서 확인하세요.
 - **목록 문서** — Vue 3 ListGroup 예제의 알림 스위치를 연결하고 비활성 범위와 선택 역할 안내를 수정했습니다. 거래 예제에서는 긴 급여 제목을 한 줄로 줄여 날짜와 잔액을 나란히 표시합니다.
+- **패키지 안의 문서** — `@kjun-ui/vue3`·`react`·`native`에 컴포넌트 목록 `llms.txt`와 컴포넌트별 문서(`docs/*.md`)를 넣었습니다. 설치한 버전과 같은 내용이라 AI 도구가 문서 사이트 없이 사용법을 찾을 수 있습니다. 다섯 패키지에는 이 변경 내역(`CHANGELOG.md`)도 함께 들어갑니다.
 
 ## 0.26.0 — 2026-12-09
 
