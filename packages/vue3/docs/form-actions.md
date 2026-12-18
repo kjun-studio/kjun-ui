@@ -1,0 +1,90 @@
+# KjunFormActions
+
+확인·취소 액션과 로딩 중 중복 실행 방지를 연결합니다.
+
+- 분류: Actions (실행과 작업)
+- 문서: https://ui.kjun.dev/components/form-actions?platform=vue3
+- 다른 이름: 폼 버튼, 저장 취소
+- 쓰임: 저장 폼
+
+## 동작과 책임
+
+확인·취소 버튼을 배치하는 컨테이너입니다. 자체 입력값은 없으며 각 행동에서 저장·취소 업무를 소비자가 실행합니다.
+
+## 상태·크기
+
+기본 lg는 최소 48px이며 밀도 높은 폼에는 md(40px)를 명시합니다. size를 지정하지 않으면 감싼 KjunPopover(sm)·KjunAlert의 버튼 크기를 따릅니다. 두 버튼이 한 줄에 들어가지 않으면 취소 → 확인 순서로 전체 너비의 세로 배치를 사용하고 8px 간격을 유지합니다. 긴 문구는 영역 안에서 줄바꿈합니다. loading은 확인 동작만 막고 라벨 공간과 너비·높이를 유지합니다.
+
+## 플랫폼 차이
+
+Vue confirm·cancel 이벤트와 React·Native onConfirm·onCancel을 연결합니다. loading은 확인 버튼에 적용하고 취소 비활성은 cancelDisabled로 별도 설정합니다.
+
+## 기본 사용법
+
+```vue
+<template>
+  <div>
+    <div
+      :style="{ width: '360px', maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: '16px' }">
+      <div :style="{ display: 'flex', flexDirection: 'column', gap: '16px' }">
+        
+        <KjunFormActions
+          size="lg"
+          variant="primary"
+          cancel-variant="ghost"
+          confirm-text="저장"
+          cancel-text="취소"
+          :show-cancel="true"
+          :show-confirm="true"
+          :cancel-disabled="false"
+          :loading="false"
+          :confirm-disabled="false"
+          @confirm="confirm"
+          @cancel="cancel" />
+      </div>
+    </div>
+    <output>
+      {{ state.result }}
+    </output>
+  </div>
+</template>
+
+<script setup>
+import { reactive } from "vue";
+import { KjunFormActions } from "@kjun-ui/vue3";
+
+const state = reactive({
+  "result": ""
+});
+
+function confirm() {
+  state.result = "확인";
+}
+
+function cancel() {
+  state.result = "취소";
+}
+</script>
+```
+
+공통 설정(`KjunProvider`, `styles.css`, 색상·서체 연결)은 README.md를 따릅니다.
+
+## Props
+
+- `size` · `"sm" | "md" | "lg"` · 기본값 `lg` — 확인·취소 버튼의 최소 높이입니다. sm=32px, md=40px, lg=48px이며 긴 라벨은 줄바꿈에 따라 높이가 늘어납니다. 지정하지 않으면 감싼 Popover(sm)·Alert의 버튼 크기를 따르고, 그 밖에서는 lg입니다.
+- `cancelText` · `string` — 취소 버튼의 문구입니다. 좁은 폭에서도 취소 → 확인 순서와 8px 간격을 유지합니다.
+- `confirmText` · `string` — 확인 버튼의 문구입니다. 긴 문구는 영역 안에서 줄바꿈하며 두 버튼이 한 줄에 들어가지 않으면 전체 너비로 세로 배치합니다.
+- `showCancel` · `boolean` · 기본값 `true` — 취소 버튼을 표시합니다.
+- `showConfirm` · `boolean` · 기본값 `true` — 확인 버튼을 표시합니다.
+- `cancelDisabled` · `boolean` · 기본값 `false` — 취소 버튼의 실행을 막습니다.
+- `form` · `string` — 페이지의 다른 곳에 있는 <form>의 id입니다. 확인 버튼이 그 폼을 제출하고, 입력칸에서 Enter를 눌러도 제출됩니다. 모달 본문의 폼에 숨은 제출 버튼을 둘 필요가 없습니다. 저장은 폼의 submit 이벤트에서 처리하세요.
+- `confirmDisabled` · `boolean` · 기본값 `false` — 확인 버튼의 실행을 막습니다.
+- `loading` · `boolean` · 기본값 `false` — 확인 버튼의 라벨 공간과 너비·높이를 유지하고 중앙에 스피너를 표시합니다. 취소 비활성은 cancelDisabled로 별도 제어합니다.
+- `variant` · `"primary" | "danger" | "success"` · 기본값 `"primary"` — 확인 버튼의 강조 스타일입니다.
+- `cancelVariant` · `"secondary" | "ghost"` · 기본값 `"ghost"` — 취소 버튼의 강조 스타일입니다.
+- `fill` · `boolean | "primary"` · 기본값 `false` — 버튼이 줄 폭을 나눠 채웁니다. true는 두 버튼을 같은 폭으로, "primary"는 확인 버튼을 취소 버튼의 두 배 폭으로 둡니다. 두 버튼이 한 줄에 들어가지 않아 세로로 쌓이면 어느 쪽이든 각 버튼이 줄 전체를 채웁니다.
+
+## Events
+
+- `cancel` — cancel 이벤트를 통지합니다.
+- `confirm` — confirm 이벤트를 통지합니다.

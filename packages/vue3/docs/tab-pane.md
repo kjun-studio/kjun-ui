@@ -1,0 +1,62 @@
+# KjunTabPane
+
+Tabs의 제목과 연결된 본문을 구성합니다.
+
+- 분류: Navigation (이동과 탐색)
+- 문서: https://ui.kjun.dev/components/tab-pane?platform=vue3
+- 다른 이름: 탭 패널, 탭 내용
+- 쓰임: 화면 이동
+
+## 동작과 책임
+
+Tabs에 name·label과 본문을 제공하는 하위 구성입니다. 자체 value는 없으며 활성 선택값은 부모 Tabs에 연결합니다.
+
+## 상태·크기
+
+name으로 선택값과 연결합니다. 세 플랫폼 모두 자식을 함께 마운트하고 탭 전환 중에도 내부 상태를 유지합니다. Tabs에 lazy를 주면 패널 내용은 그 탭을 처음 고를 때 그리고, 그 뒤로는 숨긴 채 유지합니다. 선택되지 않은 패널은 화면·키보드·접근성 탐색에서 숨깁니다. 패널 제거 또는 페이지 이탈 시 자식이 해제됩니다. 숨겨진 자식의 효과·타이머는 유지되므로 프로젝트가 선택값에 따라 요청·구독을 제어합니다.
+
+## 플랫폼 차이
+
+세 플랫폼 모두 부모 Tabs가 자식 TabPane의 props(name·label·badge·badgeVariant 등)로 탭을 구성합니다.
+
+## 기본 사용법
+
+```vue
+<template>
+  <KjunTabs v-model="state.tab" variant="underline" density="comfortable">
+    <KjunTabPane name="one" label="첫 탭">
+      첫 내용
+    </KjunTabPane>
+    <KjunTabPane name="two" label="둘째 탭">
+      둘째 내용
+    </KjunTabPane>
+    <KjunTabPane name="blocked" label="비활성 탭" :disabled="true">
+      비활성 내용
+    </KjunTabPane>
+  </KjunTabs>
+</template>
+
+<script setup>
+import { reactive } from "vue";
+import { KjunTabPane, KjunTabs } from "@kjun-ui/vue3";
+
+const state = reactive({
+  "tab": "one"
+});
+</script>
+```
+
+공통 설정(`KjunProvider`, `styles.css`, 색상·서체 연결)은 README.md를 따릅니다.
+
+## Props
+
+- `name` · `string` · 필수 — 폼 제출 또는 항목 식별에 사용하는 이름입니다.
+- `label` · `string` · 필수 — 사용자에게 표시할 주된 라벨입니다.
+- `icon` · `string` — 콘텐츠와 함께 표시할 아이콘 이름입니다.
+- `badge` · `string | number | null` — null·undefined는 배지를 숨기고 숫자 0은 표시합니다.
+- `badgeVariant` · `"default" | "primary" | "secondary" | "danger" | "success" | "warning" | "info"` — 탭 배지의 강조 스타일입니다.
+- `disabled` · `boolean` · 기본값 `false` — 탭 선택을 비활성화합니다. 부모 Tabs가 속성 변경을 따라 탭 목록을 갱신합니다.
+
+## Slots
+
+- `default` · `제공 데이터 없음` — default 영역의 기본 내용을 교체합니다.

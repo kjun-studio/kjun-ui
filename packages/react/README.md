@@ -12,6 +12,8 @@ Project color and font setup: https://ui.kjun.dev/styling.
 
 Install: `npm install @kjun-ui/react @kjun-ui/tokens @kjun-ui/icons`
 
+For coding agents: `llms.txt` lists every component with a one-line summary, and `docs/<component>.md` gives its behavior, basic usage, props and platform notes for this installed version.
+
 Peer requirements: `react` and `react-dom` `^19.2.3`.
 
 ## Provider options

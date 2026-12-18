@@ -25,6 +25,8 @@ The frozen lists are generated from the Vue public prop types and also drive Vue
 
 Install: `npm install @kjun-ui/vue3 @kjun-ui/tokens @kjun-ui/icons`
 
+For coding agents: `llms.txt` lists every component with a one-line summary, and `docs/<component>.md` gives its behavior, basic usage, props and platform notes for this installed version.
+
 Peer requirement: `vue` `^3.5.0`.
 
 ## Provider options

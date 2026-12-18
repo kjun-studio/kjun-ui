@@ -1,0 +1,133 @@
+# @kjun-ui/react
+
+> KJUN UI 컴포넌트의 형태·크기·간격·배치와 상태·상호작용을 제공합니다. 색상값과 서체는 앱이 연결합니다.
+
+- 설정(KjunProvider, styles.css, `--kjun-*` 색상 역할, 서체, 아이콘 등록): README.md
+- 화면을 만들기 전에 아래 목록에서 맞는 컴포넌트를 찾고, 쓰기 전에 연결된 문서를 읽습니다. 문서는 설치된 버전과 같습니다.
+- 정확한 타입: dist/index.d.ts
+- 토스트·확인·입력 요청: [피드백 서비스](docs/feedback.md)
+
+## Actions — 실행과 작업
+
+- [KjunButton](docs/button.md): 행동의 중요도, 크기와 실행 가능 상태를 표현합니다.
+- [KjunButtonGroup](docs/button-group.md): 서로 연결된 보기나 조건을 버튼 형태로 선택합니다.
+- [KjunChip](docs/chip.md): 고른 값의 라벨과 선택적인 삭제 행동을 표시합니다.
+- [KjunCopyButton](docs/copy-button.md): 프로젝트가 지정한 값을 복사하고 결과를 알립니다.
+- [KjunDropdown](docs/dropdown.md): 트리거를 기준으로 작업 메뉴를 엽니다.
+- [KjunDropdownDivider](docs/dropdown-divider.md): 메뉴 항목 사이의 구분선을 표시합니다.
+- [KjunDropdownItem](docs/dropdown-item.md): 메뉴의 실행·선택·비활성·위험 액션을 표현합니다.
+- [KjunDropdownSection](docs/dropdown-section.md): 메뉴 항목을 작은 제목 아래로 묶습니다.
+- [KjunDropdownSubmenu](docs/dropdown-submenu.md): 자기 항목을 메뉴 자리에 펼치는 하위 메뉴 행입니다.
+- [KjunFab](docs/fab.md): 화면 오른쪽 아래에 떠 있는 주요 행동 버튼입니다. 일정 추가처럼 화면에서 가장 자주 쓰는 행동 하나에 씁니다. 원형이 기본이고, label을 넘기면 글자가 붙는 캡슐이 됩니다.
+- [KjunFormActions](docs/form-actions.md): 확인·취소 액션과 로딩 중 중복 실행 방지를 연결합니다.
+- [KjunIconToggle](docs/icon-toggle.md): 아이콘으로 선택 상태를 표현합니다. 즐겨찾기·관심도 같은 컨트롤로 구성합니다.
+- [KjunMenuButton](docs/menu-button.md): 버튼과 메뉴를 연결하며 compact 표현을 지원합니다.
+- [KjunPressable](docs/pressable.md): 버튼·카드·목록 행이 아닌 영역을 통째로 누르게 합니다. 지도 미리보기나 사진 칸처럼 모양을 앱이 정하는 자리에 씁니다.
+- [KjunRefreshButton](docs/refresh-button.md): 갱신 요청과 갱신 중 회전 표시를 연결합니다.
+
+## Inputs — 입력과 선택
+
+- [KjunCheckbox](docs/checkbox.md): 단일 여부 또는 배열에 포함되는 선택값을 변경합니다.
+- [KjunColorPicker](docs/color-picker.md): 색 버튼을 눌러 여는 패널에서 견본, 채도·명도 영역, 색상·투명도 슬라이더, HEX 입력으로 색을 고릅니다.
+- [KjunCombobox](docs/combobox.md): 입력한 조건에 맞는 옵션을 검색하고 선택합니다.
+- [KjunDatePicker](docs/date-picker.md): 허용 날짜 범위 안에서 날짜 문자열을 선택합니다.
+- [KjunDateRangePicker](docs/date-range-picker.md): 하나의 달력에서 시작일과 종료일을 골라 기간을 입력합니다.
+- [KjunFileUpload](docs/file-upload.md): 파일을 고르는 영역, 파일 목록, 파일별 상태를 한 카드에 담습니다. 비어 있으면 넓은 선택 영역, 파일이 생기면 목록과 한 줄 추가 행으로 접힙니다. 업로드 자체는 앱이 합니다.
+- [KjunFilterGroup](docs/filter-group.md): 단일 또는 복수 필터 조건을 선택합니다.
+- [KjunFormGroup](docs/form-group.md): 라벨·필수 표시·안내·오류를 입력 컨트롤과 연결합니다.
+- [KjunInput](docs/input.md): 한 줄 입력, 앞뒤 콘텐츠, 지우기와 오류 상태를 표현합니다.
+- [KjunNumberInput](docs/number-input.md): 금액·퍼센트·단위가 붙은 수를 천 단위 구분과 소수 자릿수를 지키며 직접 입력합니다. 버튼은 없습니다.
+- [KjunQuantityStepper](docs/quantity-stepper.md): 직접 입력과 증감 버튼으로 수량을 조절합니다.
+- [KjunRadio](docs/radio.md): RadioGroup의 단일 선택 항목을 구성합니다.
+- [KjunRadioGroup](docs/radio-group.md): 서로 배타적인 선택지를 옵션 또는 자식으로 구성합니다.
+- [KjunRangeSlider](docs/range-slider.md): 두 손잡이로 값의 시작과 끝을 선택합니다.
+- [KjunSearchInput](docs/search-input.md): 검색 지연, 요청 취소, 늦은 응답 무시와 결과 선택을 담당합니다.
+- [KjunSelect](docs/select.md): 단일·복수 선택, 검색과 비활성 항목을 지원합니다.
+- [KjunSlider](docs/slider.md): 한 값을 가로 슬라이더로 조절합니다.
+- [KjunSwatchGroup](docs/swatch-group.md): 원형 또는 사각 견본에서 색, 이미지, 아이콘, 이모지 또는 짧은 글자 하나를 고릅니다.
+- [KjunSwitch](docs/switch.md): 즉시 적용되는 켜짐·꺼짐 상태를 변경합니다.
+- [KjunTextarea](docs/textarea.md): 여러 줄의 텍스트를 입력합니다.
+- [KjunTimePicker](docs/time-picker.md): 시·분(·초) 칸이나 한 줄 버튼에서 휠을 열어, 또는 페이지에 펼친 휠로 하루 안의 시각을 입력합니다.
+
+## Navigation — 이동과 탐색
+
+- [KjunBottomNavigation](docs/bottom-navigation.md): 앱의 주요 목적지와 현재 위치를 표시합니다.
+- [KjunBreadcrumb](docs/breadcrumb.md): 현재 위치와 상위 경로를 표시합니다.
+- [KjunExternalLink](docs/external-link.md): 외부 문서나 서비스를 여는 링크를 표시합니다.
+- [KjunFloatingNavigation](docs/floating-navigation.md): 화면 가장자리에서 띄운 캡슐 안에 주요 목적지를 아이콘으로 표시합니다.
+- [KjunPagination](docs/pagination.md): 현재 페이지, 이동 가능한 페이지와 페이지 크기를 표시합니다.
+- [KjunSideNavigation](docs/side-navigation.md): 넓은 화면의 옆에 세로로 놓는 메뉴입니다. 목적지를 묶음 제목과 두 단계까지의 하위 항목으로 정리합니다.
+- [KjunSideNavigationLayout](docs/side-navigation-layout.md): 사이드 메뉴와 페이지를 나란히 놓는 레이아웃입니다. 메뉴 열의 폭·접힘 전환·고정과 좁은 화면의 서랍을 맡습니다.
+- [KjunSteps](docs/steps.md): 가입·결제·주문처럼 여러 화면으로 나뉜 흐름에서 지금 몇 번째 단계인지, 무엇이 끝났는지, 다음은 무엇인지 보여 줍니다. 가로 위저드와 세로 배송 추적을 한 컴포넌트로 그립니다.
+- [KjunTabs](docs/tabs.md): 동일 영역의 보기를 선택하고 현재 패널을 표시합니다.
+- [KjunTabPane](docs/tab-pane.md): Tabs의 제목과 연결된 본문을 구성합니다.
+- [KjunTopNavigation](docs/top-navigation.md): 화면 제목과 앞쪽 탐색·보조 행동을 배치합니다.
+
+## Layout — 화면과 영역 구성
+
+- [KjunAccordion](docs/accordion.md): 항목별 펼침 상태를 관리하며 단일·복수 펼침을 선택합니다.
+- [KjunAccordionItem](docs/accordion-item.md): 제목을 눌러 설명 영역을 펼치거나 접습니다.
+- [KjunBottomActionBar](docs/bottom-action-bar.md): 화면 하단의 설명과 주요 행동을 묶습니다.
+- [KjunCard](docs/card.md): 미디어·헤더·본문·푸터를 공통 표면과 여백 규칙으로 묶습니다.
+- [KjunCollapse](docs/collapse.md): 버튼이나 스위치에 연결한 상세 영역을 접고 펼칩니다.
+- [KjunDrawer](docs/drawer.md): 화면 가장자리에서 작업 영역을 엽니다.
+- [KjunInline](docs/inline.md): 요소를 가로로 배치하고 사이 간격을 토큰 단계로 정합니다. 좁은 화면에서는 줄바꿈합니다.
+- [KjunModal](docs/modal.md): 현재 흐름에서 확인이나 입력을 수행하고 이전 포커스로 돌아갑니다.
+- [KjunPopover](docs/popover.md): 트리거 가까이에 추가 정보나 작업 영역을 엽니다.
+- [KjunReorder](docs/reorder.md): 카드나 입력 폼을 같은 목록 안에서 위아래로 옮깁니다.
+- [KjunScrollFade](docs/scroll-fade.md): 가로나 세로로 긴 콘텐츠의 스크롤 영역을 구성합니다.
+- [KjunSpacer](docs/spacer.md): Stack·Inline 안에서 남는 길이를 차지해 뒤에 오는 자식을 끝으로 밉니다.
+- [KjunSplitPane](docs/split-pane.md): 두 패널 사이의 경계를 끌어 첫 패널의 크기를 바꿉니다.
+- [KjunStack](docs/stack.md): 요소를 세로로 쌓고 사이 간격을 토큰 단계로 정합니다.
+- [KjunText](docs/text.md): 제목·본문·보조 문구의 글자 역할을 이름으로 고릅니다. 크기·줄 높이·굵기는 토큰이 정합니다.
+- [KjunTiles](docs/tiles.md): 같은 종류의 카드를 같은 폭으로 나열합니다. 열 수와 간격은 화면이 아니라 목록이 놓인 영역의 폭을 따릅니다.
+
+## Feedback — 상태와 안내
+
+- [KjunAlert](docs/alert.md): 상태의 의미와 사용자가 해야 할 행동을 본문으로 설명합니다.
+- [KjunChartSkeleton](docs/chart-skeleton.md): 차트 영역의 높이를 유지하며 조회 중인 상태를 표시합니다.
+- [KjunDataState](docs/data-state.md): 최초 조회·조건 변경·동일 조건 갱신·실패를 구분하여 표시합니다.
+- [KjunErrorBoundary](docs/error-boundary.md): 하위 렌더링 오류를 대체 콘텐츠로 표현하고 오류 보고를 프로젝트에 전달합니다.
+- [KjunFormSkeleton](docs/form-skeleton.md): 폼 항목과 열 구성을 유지하면서 조회를 기다립니다.
+- [KjunListSkeleton](docs/list-skeleton.md): 목록의 자산 식별 영역과 숫자 영역, 또는 KjunListRow 행의 자리를 유지합니다.
+- [KjunProgress](docs/progress.md): 범위를 벗어난 값을 제한하여 완료 비율을 표시합니다.
+- [KjunSkeleton](docs/skeleton.md): 텍스트·카드·표·통계·아바타·블록의 조회 대기 모양을 표시합니다.
+- [KjunSpinner](docs/spinner.md): 작업이 진행 중임을 표시합니다. 완료 여부는 프로젝트가 결정합니다.
+- [KjunTooltip](docs/tooltip.md): 트리거에 대한 짧은 설명을 표시합니다.
+
+## Data Display — 데이터 표현
+
+- [KjunAnimatedNumber](docs/animated-number.md): 값 변경을 숫자 전환으로 표현합니다. formatter와 접두·접미사는 프로젝트가 제공합니다.
+- [KjunAvatar](docs/avatar.md): 사용자 이미지와 이름 기반 대체 표현을 제공합니다.
+- [KjunAvatarGroup](docs/avatar-group.md): 여러 사람을 겹친 아바타와 "+N"으로 한 자리에 보여 줍니다.
+- [KjunBadge](docs/badge.md): 짧은 상태명과 의미를 작은 표시로 전달합니다.
+- [KjunCarousel](docs/carousel.md): 슬라이드를 가로로 한 장씩 넘기며 보여줍니다. 스스로 넘어가지 않습니다.
+- [KjunEmpty](docs/empty.md): 결과가 없는 이유와 사용자가 실행할 다음 행동을 설명합니다.
+- [KjunEventCalendar](docs/event-calendar.md): 일정이 있는 한 달 또는 한 주를 보여 주는 달력입니다. 요일 줄과 날짜 칸만 그리고, 날짜 아래에는 앱이 넘긴 표시(점·아이콘·막대)를 그립니다.
+- [KjunHeatmapCell](docs/heatmap-cell.md): 프로젝트 색상을 배경층에 연결하고 값의 농도만 투명도로 조절합니다.
+- [KjunIcon](docs/icon.md): Tabler 3.48.0의 선형 5,166개·채움형 1,054개를 공통 @kjun-ui/icons 패키지로 제공합니다. 추가 아이콘은 개별 import 후 KjunProvider.icons에 등록합니다.
+- [KjunImage](docs/image.md): 콘텐츠 이미지의 비율과 실패 대체 표현을 제공합니다.
+- [KjunKpiHero](docs/kpi-hero.md): 대표 수치와 증감, 보조 지표를 한 영역에서 표시합니다.
+- [KjunKpiRow](docs/kpi-row.md): 여러 KPI를 같은 행에 놓고 모바일에서 정보 위계를 유지합니다.
+- [KjunListGroup](docs/list-group.md): 목록 섹션 여러 개를 같은 간격과 모서리 규칙으로 쌓는 묶음입니다.
+- [KjunListRow](docs/list-row.md): 제목·설명·앞뒤 정보와 별도의 보조 행동으로 범용 목록 행을 구성합니다.
+- [KjunListSection](docs/list-section.md): 제목과 설명이 있는 범용 목록 묶음입니다.
+- [KjunListItem](docs/list-item.md): ListSection 안에서 행이 아닌 내용(테마 전환 버튼, 안내 문구 등)을 담는 칸입니다.
+- [KjunProgressCell](docs/progress-cell.md): 표 안에서 수치와 진행 비율을 함께 보여줍니다.
+- [KjunSparkline](docs/sparkline.md): 작은 공간에 값의 추세를 표시합니다. 의미와 색상은 입력으로 연결합니다.
+- [KjunStackedBar](docs/stacked-bar.md): 전체를 이루는 항목들의 구성 비율을 한 줄의 막대로 보여줍니다.
+- [KjunTable](docs/table.md): 데이터 열, 정렬, 행 선택, 확장, 모바일 카드 표현을 구성합니다.
+- [KjunZoneGauge](docs/zone-gauge.md): 구간으로 나눈 고정된 축 위에서 현재 값의 위치를 보여줍니다.
+
+## Finance — 금융 데이터 표현
+
+- [KjunCollectionMark](docs/collection-mark.md): 즐겨찾기·관심 여부를 표시합니다. 변경 액션은 IconToggle을 사용합니다.
+- [KjunDeviation](docs/deviation.md): 기준과의 편차를 숫자 또는 신호로 표시합니다.
+- [KjunExecutionStatusBadge](docs/execution-status-badge.md): 실행 상태와 사용자가 읽을 상태명을 함께 표시합니다.
+- [KjunMarketCards](docs/market-cards.md): 표시 지표를 선택하여 자산 목록의 핵심 값을 보여줍니다.
+- [KjunMarketListPanel](docs/market-list-panel.md): 조회 조건과 시장 목록 사이의 간격·구분선을 구성합니다.
+- [KjunMarketSimpleList](docs/market-simple-list.md): 자산명·가격·증감과 데이터의 최신 여부를 표시합니다.
+- [KjunMarketTable](docs/market-table.md): 정렬·컬렉션 액션과 프로젝트의 금융 포맷터를 연결하는 표입니다.
+- [KjunMarketTableSkeleton](docs/market-table-skeleton.md): 실제 시장 표의 열·행·액션 영역을 유지합니다.
+- [KjunPriceCell](docs/price-cell.md): 가격 포맷과 이전 값 표시를 분리해 표현합니다.
+- [KjunSignedValue](docs/signed-value.md): 양수·음수·중립의 의미를 숫자 부호와 역할 색상으로 표시합니다.

@@ -12,6 +12,8 @@ Project color and font setup: https://ui.kjun.dev/styling.
 
 Install: `npm install @kjun-ui/native @kjun-ui/tokens @kjun-ui/icons react-native-svg`
 
+For coding agents: `llms.txt` lists every component with a one-line summary, and `docs/<component>.md` gives its behavior, basic usage, props and platform notes for this installed version.
+
 Peer requirements: `react` `^19.2.3`, `react-native` `>=0.86.3` and `react-native-svg` `^15.15.5`. `react-dom` `^19.2.3` is an optional peer, needed only for the browser entry.
 
 ## Provider options
