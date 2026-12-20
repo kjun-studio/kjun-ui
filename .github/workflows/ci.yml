@@ -5,10 +5,33 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      browser_scope:
+        description: '추가 패키지 검사 범위 (예: select,table)'
+        type: string
+      docs_scope:
+        description: '추가 문서 검사 범위 (예: select,guides)'
+        type: string
+      docs_files:
+        description: '추가 문서 검사 파일 (예: docs-http.spec.ts,discovery.spec.ts)'
+        type: string
+      cross_browser:
+        description: 'Chromium·Firefox·WebKit에서 상호작용·접근성·레이어 추가 검사'
+        type: boolean
+        default: false
+      reproducible:
+        description: '패키지 빌드와 패키징 재현성 추가 검사'
+        type: boolean
+        default: false
+      dev_assets:
+        description: '로컬 문서 개발에 필요한 빌드 결과 저장'
+        type: boolean
+        default: false
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A push must not cancel a manually selected test scope.
+  group: ci-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'push' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 permissions:
   contents: read
@@ -16,10 +39,14 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 300 || 60 }}
     container: node:24-bookworm-slim
     steps:
+      # The slim image lacks git. Checkout otherwise downloads an archive with no diff base.
+      - run: apt-get update && apt-get install -y --no-install-recommends git
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/cache@v4
         with:
           path: |
@@ -29,9 +56,55 @@ jobs:
           restore-keys: kjun-${{ runner.os }}-
       # Installs dependencies and browsers, then runs the full build pipeline.
       - run: npm run setup
+      - name: Collect generated changes
+        id: generated
+        run: |
+          git add --intent-to-add -- 'packages/*/docs/*.md'
+          git diff --binary --output=generated.patch HEAD -- apps/docs/package.json apps/docs/package-lock.json \
+            apps/docs/lib/generated apps/docs/app/fonts.generated.css packages shared
+          if [ -s generated.patch ]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+            echo '::warning::빌드가 생성 파일을 변경했습니다. 태그 전에 generated.patch를 검토하세요.'
+            git apply --stat generated.patch >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.generated.outputs.changed == 'true'
+        with:
+          name: generated-${{ github.sha }}
+          path: generated.patch
+          retention-days: 7
       - run: npm test
-      - run: npm run test:browser:smoke
-      - run: npm run test:docs:smoke
+      - name: Package smoke and selected tests
+        env:
+          KJUN_SCOPE: ${{ inputs.browser_scope }}
+        run: npm run workflow -- node scripts/ci-profiles.mjs browser
+      - name: Docs smoke and selected tests
+        env:
+          KJUN_SCOPE: ${{ inputs.docs_scope }}
+          KJUN_DOCS_FILES: ${{ inputs.docs_files }}
+        run: npm run workflow -- node scripts/ci-profiles.mjs docs
+      - name: Cross-browser interaction, accessibility and elevation
+        if: inputs.cross_browser
+        run: |
+          npm run test:browser -- -c playwright.interaction.config.ts
+          npm run test:browser -- -c playwright.accessibility.config.ts
+          npm run test:browser -- -c playwright.elevation.config.ts
+      - name: Check reproducible builds
+        if: inputs.reproducible
+        run: npm run verify:reproducible
+      - name: Collect local development assets
+        if: inputs.dev_assets
+        run: |
+          tar -czf dev-assets.tar.gz artifacts/build-state.json artifacts/pack-state.json artifacts/manifest.json \
+            artifacts/kjun-ui-*.tgz packages/*/dist packages/*/CHANGELOG.md \
+            apps/docs/public/downloads apps/docs/public/fonts apps/docs/public/previews
+      - uses: actions/upload-artifact@v4
+        if: inputs.dev_assets
+        with:
+          name: dev-assets-${{ github.sha }}
+          path: dev-assets.tar.gz
+          compression-level: 0
+          retention-days: 3
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

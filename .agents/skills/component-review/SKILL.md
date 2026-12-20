@@ -74,7 +74,7 @@ output/component-review/
 - 고른 항목만 수정한다. 기능은 세 플랫폼에 함께 구현한다.
 - 기능을 추가하면 API reference · docs 예제 · usage-examples · 테스트를 함께 갱신한다. 생성 파일은 `*:generate`로 다시 만들고 손으로 고치지 않는다.
 - 새 치수는 토큰 역할을 거친다. 색은 역할 토큰만 쓴다.
-- 수정 중에는 변경한 동작을 다루는 단위 테스트만 파일별로 실행한다. 검증 명령과 범위는 `docs/maintenance.md`의 ‘실행과 검증’을 참고한다.
+- 로컬에서는 `./scripts/check-local.sh`에 변경한 동작을 다루는 단위 테스트 파일만 지정한다. 검증 명령과 범위는 `docs/maintenance.md`의 ‘실행과 검증’을 참고한다.
 - 시안을 고른 F 항목은 구현 뒤 같은 칸 구성으로 **고른 시안 / 실제 구현** PNG(`r<N>/design/F<n>-check.png`)를 만들어 보내고, 어긋난 부분을 측정값으로 보고한다.
 - 로그는 `r<N>/logs/`에 저장하고 실패 부분만 읽는다.
 - `history.md`에 항목별 결과를 기록한다: 반영 / 거절(이유) / 보류. 커밋 해시는 5단계에서 main 해시로 채운다.
@@ -100,14 +100,14 @@ output/component-review/
 ## 4. 디자인 수정
 
 - 고른 시안을 적용하고 수정 전/후 PNG 1장(`r<N>/design/before-after.png`)을 보낸다.
-- 검증은 2단계와 같다. preview나 docs 셸을 건드렸으면 `:smoke`를 더한다.
+- 검증은 2단계와 같다. preview나 docs 셸을 건드렸으면 GitHub Actions의 스모크 결과도 확인한다.
 - `history.md`와 `index.md`를 갱신한다. 커밋과 main 반영은 5단계에서 한다.
 
 ## 5. 마무리 (마지막으로 실행한 단계 뒤에 항상)
 
 `--code`만 돌렸어도 이 단계를 거친다.
 
-1. `AGENTS.md`의 검증·커밋 절차에 따라 변경한 파일만 컴포넌트 단위로 커밋한다. 추가 세션은 rebase와 `--ff-only` 병합 절차를 따른다. 브라우저·문서 검사는 변경을 main에 모아 해당 범위만 한 번 실행한다.
+1. `AGENTS.md`의 검증·커밋 절차에 따라 변경한 파일만 컴포넌트 단위로 커밋한다. 추가 세션은 rebase와 `--ff-only` 병합 절차를 따른다. 브라우저·문서 검사는 승인된 push 뒤 GitHub Actions에서 해당 SHA로 실행한다. push 요청이 없으면 미실행 범위를 기록한다.
 2. main의 커밋 해시로 `history.md`·`index.md`의 커밋 칸을 채운다. `index.md` 상태는 "릴리즈 대기"로 둔다(`/kjun-release`가 배포 뒤 지운다).
 3. 실행한 검사와 생략한 범위를 구분해 적는다. 릴리스 때 확인할 범위가 남으면 `history.md`에 `scope: select, table`처럼 한 줄로 적는다.
 

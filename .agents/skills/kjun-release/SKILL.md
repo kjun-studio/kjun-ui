@@ -1,6 +1,6 @@
 ---
 name: "kjun-release"
-description: "여러 worktree에서 main에 모인 KJUN 작업을 main에서 한 번에 검증하고, 버전·CHANGELOG를 올려 태그 직전까지 준비한다. 태그 push와 배포 확인은 사용자가 요청할 때만 한다. 사용자가 /kjun-release [X.Y.Z]로 실행할 때만 쓴다."
+description: "여러 worktree에서 main에 모인 KJUN 작업을 로컬에서 최소 검사하고 버전·CHANGELOG를 올린 뒤 GitHub Actions에서 검증해 태그 직전까지 준비한다. 태그 push와 배포 확인은 사용자가 요청할 때만 한다. 사용자가 /kjun-release [X.Y.Z]로 실행할 때만 쓴다."
 ---
 
 # kjun-release
@@ -16,12 +16,13 @@ description: "여러 worktree에서 main에 모인 KJUN 작업을 main에서 한
 - 루트 `package-lock.json`은 `@kjun-ui/*`·workspace 버전 줄만 바꾼다. 전체 치환은 다른 의존성까지 바꿔 CI의 `npm ci`를 깬다. `apps/docs`의 package.json·잠금 파일은 빌드가 갱신한다.
 - `npm run tokens:generate`를 실행하고, 빌드 전에 `## 미출시`를 `## X.Y.Z — YYYY-MM-DD`로 바꾼다(빌드가 CHANGELOG를 패키지에 복사한다).
 
-## 3. 검증
-`npm run build` → `npm test` → 관련 browser·docs 검사 → `test:browser:smoke`·`test:docs:smoke` → `npm run workflow -- npm --prefix apps/docs run build`.
-- 빌드 뒤 버전 관련 파일 밖의 추적 파일이 바뀌었으면 커밋 안 된 생성 결과다. 함께 커밋하고 다시 빌드한다.
-- 4174 포트가 사용 중이면 `KJUN_DOCS_TEST_PORT=4175`.
+## 3. 로컬 확인과 GitHub Actions 검증
 
-검증이 통과하면 "KJUN UI X.Y.Z"로 커밋한다. ⛔ 결과를 보여 주고 태그 push 여부를 묻는다.
+- 로컬에서는 `./scripts/check-local.sh`에 변경과 직접 관련된 단위 테스트 파일만 지정한다. 버전 파일만 바꿨다면 인자 없이 실행한다. 빌드·전체 타입 검사·브라우저 검사는 GitHub Actions에서 한다.
+- 로컬 확인이 통과하면 이번 작업 파일만 지정해 "KJUN UI X.Y.Z"로 커밋한다. push 요청이 없으면 로컬 커밋과 원격 미검증 범위를 보고한다. 배포 요청과 검증용 push를 구분한다.
+- 사용자가 허용한 브랜치에 push한 뒤 해당 SHA의 CI를 확인한다. 관련 검사는 Actions의 CI를 수동 실행해 `browser_scope`·`docs_scope`·`docs_files`로 지정한다. 양쪽 전체 검사가 필요하면 Full test를 실행한다. 방법은 `docs/maintenance.md`의 ‘CI와 릴리스’를 따른다.
+- CI가 만든 `generated.patch`가 있으면 해당 SHA와 파일별 변경을 확인한다. 다른 작업과 겹치지 않는 생성 결과만 반영해 별도 커밋하고, 허용된 범위에서 push 후 최종 SHA를 다시 검증한다. 실패·취소·미실행은 통과로 처리하지 않는다.
+- 최종 SHA의 검사 결과와 생략한 범위를 보여 주고 태그 push 여부를 묻는다. 이미 승인한 범위는 다시 묻지 않는다.
 
 ## 4. 태그와 배포 (요청받았을 때만)
 태그 `vX.Y.Z`를 push하면 `release.yml`이 검증 → npm 게시 → 문서 배포를 한다. 상태는 `api.github.com/repos/kjun-studio/kjun-ui/actions/runs`로 본다.

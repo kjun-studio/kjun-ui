@@ -2,17 +2,37 @@
 
 ## 실행과 검증
 
-`./scripts/dev.sh`로 문서 서버를 시작한다. Node.js와 npm 명령은 `kjun_ui_dev`에서 실행한다. 기본 작업 경로 `/workspace`는 원래 프로젝트 폴더에 연결된다. 다른 worktree를 검사할 때는 컨테이너에서 해당 경로와 의존성이 올바른 작업 사본을 가리키는지 먼저 확인한다.
+### 로컬 최소 검사
+
+일반 개발에서는 호스트에서 다음 명령을 실행한다. 스테이징 전후의 변경 형식을 검사하고, 지정한 단위 테스트만 `kjun_ui_dev`의 공통 잠금 안에서 한 파일씩 실행한다. 인자가 없으면 Git 검사만 한다. 새 파일은 스테이징한 뒤에도 확인한다.
 
 ```sh
-docker exec kjun_ui_dev npm run typecheck
-docker exec kjun_ui_dev npm run workflow -- node --test tests/size-tokens.test.mjs
-docker exec kjun_ui_dev npm run build
+./scripts/check-local.sh tests/workflow-ci.test.mjs
+./scripts/check-local.sh
 ```
+
+소스만으로 실행할 수 있는 관련 테스트를 고른다. 배포 패키지나 생성 결과가 필요한 검사는 [GitHub Actions](#ci와-릴리스)에 맡긴다. 로컬에서 `npm test`를 실행하면 전체 단위 검사 전에 빌드·설치 결과가 필요하다. 로컬 통과와 원격 미검증을 구분하고, 원격 결과는 검사한 커밋 SHA와 함께 확인한다.
+
+로컬 Node.js와 npm 명령은 `kjun_ui_dev`에서 실행한다. 기본 경로 `/workspace`는 원래 프로젝트 폴더에 연결된다. 다른 worktree라면 해당 폴더를 컨테이너에 마운트하고 의존성이 준비된 컨테이너 경로를 `KJUN_CONTAINER_ROOT`로 지정한다.
+
+### 로컬 문서 서버
+
+이미 준비된 작업 사본에서는 `./scripts/dev.sh`로 시작한다. 시작할 때 브라우저를 설치하거나 전체 빌드를 실행하지 않는다. 패키지 변경을 반영하려면 같은 커밋의 CI에서 `dev_assets`를 선택하고 성공한 실행의 `dev-assets-<SHA>`를 받는다. 압축을 풀면 `dev-assets.tar.gz`가 있다.
+
+처음 준비할 때는 해당 SHA의 깨끗한 작업 사본에서 아래와 같이 설치한다. 신뢰하는 저장소의 해당 실행에서 받은 파일만 사용한다. 생성 파일 패치가 있으면 먼저 아래 CI 절차대로 반영한다. 이전 산출물이 섞이지 않도록 새 작업 사본에서 복원한다.
+
+```sh
+docker compose up -d dev
+docker exec -i kjun_ui_dev npm run workflow -- tar -xzf - < /path/to/dev-assets.tar.gz
+docker exec kjun_ui_dev npm run workflow -- sh -ec 'npm ci && npm --prefix apps/docs ci'
+./scripts/dev.sh
+```
+
+패키지와 잠금 파일이 일치하는지는 기존 `predev`가 검사한다. 개발용 산출물에는 브라우저나 독립 소비 프로젝트가 들어 있지 않다. 아래의 개별 빌드·Playwright 명령은 CI 절차를 설명하거나 로컬 재현을 명시적으로 요청받았을 때 사용한다.
 
 `build`는 `tokens:check` → `build:packages` → `catalog:check` → `pack:local` → `docs:install` → `docs:generate` → `docs:check` → `typecheck` → `verify:consumers` → `build:previews` → `examples:verify` → `guides:verify` → `build:thumbnails` → `build:guide-figures` → `build:design-figures` → 문서 빌드 순서로 실행한다.
 
-`test:browser`는 `tests/browser`의 패키지 계약 검사만 실행한다. 각 검사가 설치한 tarball을 직접 번들해 열기 때문에 문서 서버가 없어도 된다. `test:docs`는 `tests/browser/docs`의 문서 사이트·packed 미리보기·복사 코드 export 검사를 실행한다. 문서 앱을 빌드하거나 검증된 빌드를 재사용한 뒤 전용 서버 `http://127.0.0.1:4174`를 띄우므로 개발 서버는 필요하지 않다. 복사 코드 export의 전체 렌더링은 `docs/export-renders.spec.ts` 하나에서 기본 예제·사용 코드·시각 가이드를 함께 확인한다. 새 컨테이너에서는 `setup:browsers`가 Playwright 브라우저와 시스템 라이브러리를 설치한다. 브라우저 파일은 `kjun_ui_playwright` 볼륨에 남는다.
+`test:browser`는 `tests/browser`의 패키지 계약 검사만 실행한다. 각 검사가 설치한 tarball을 직접 번들해 열기 때문에 문서 서버가 없어도 된다. `test:docs`는 `tests/browser/docs`의 문서 사이트·packed 미리보기·복사 코드 export 검사를 실행한다. 문서 앱을 빌드하거나 검증된 빌드를 재사용한 뒤 전용 서버 `http://127.0.0.1:4174`를 띄우므로 개발 서버는 필요하지 않다. 복사 코드 export의 전체 렌더링은 `docs/export-renders.spec.ts` 하나에서 기본 예제·사용 코드·시각 가이드를 함께 확인한다. 로컬 재현이 필요할 때만 `setup:browsers`로 Playwright 브라우저와 시스템 라이브러리를 설치한다. 브라우저 파일은 `kjun_ui_playwright` 볼륨에 남는다.
 
 ### 작업 순서와 검사 범위
 
@@ -82,7 +102,7 @@ docker exec kjun_ui_dev npm run workflow -- sh -c 'npm run build && npm run test
 
 Playwright의 기본 조건 대기는 30초, 일반 테스트 제한은 90초다. 문서 검사용 빌드는 미리보기 준비 제한을 30초로 늘리므로(평소 15초, `scripts/docs-test.mjs`) 문서 검사의 조건 대기는 45초다. 클릭·문서 이동도 30초로 제한한다. Docker에서 문서 클라이언트와 packed iframe 준비가 10초를 넘을 수 있으므로, 가이드 상호작용은 플랫폼 초기화 이후에 시작한다. 독립된 모바일 비교 예제는 이전 iframe을 정리한 새 페이지에서 검사한다. 실제 스크롤·위치 유지 동작은 `document-navigation.spec.ts`와 확대 검사에서 별도로 확인한다. 문서 레이아웃·확대 검사(`*-layout.spec.ts`, `visual-zoom.spec.ts`)는 문서 셸을 검사하므로 React에서 모든 폭과 실제 브라우저 확대를 확인하고, Vue 3·Native는 가장 좁은 폭 하나만 확인한다(`motion-docs-helpers.ts`의 `layoutWidths`·`checksZoom`). 플랫폼마다 다른 패키지를 실행하는 검사는 세 플랫폼을 유지한다.
 
-빌드 순서나 패키징을 수정했다면 `docker exec kjun_ui_dev npm run verify:reproducible`도 실행한다. 실제 패키지 빌드·로컬 패키징을 두 번 수행한다. 두 번째 빌드 전에 다섯 dist에 오래된 선언 파일을 추가해 제거되는지 검사하고, 소스 해시·모든 출력 파일·다섯 tarball의 무결성이 같은지 비교한다. 성공하면 최종 패키지로 독립 소비 환경을 갱신하고 `artifacts/reproducible-build.json`에 결과를 기록한다. 출력과 설치본을 갱신하므로 다른 빌드·패키지 테스트와 동시에 실행하지 않는다.
+빌드 순서나 패키징을 수정했다면 수동 CI에서 `reproducible`을 선택해 `npm run verify:reproducible`도 실행한다. 실제 패키지 빌드·로컬 패키징을 두 번 수행한다. 두 번째 빌드 전에 다섯 dist에 오래된 선언 파일을 추가해 제거되는지 검사하고, 소스 해시·모든 출력 파일·다섯 tarball의 무결성이 같은지 비교한다. 성공하면 최종 패키지로 독립 소비 환경을 갱신하고 `artifacts/reproducible-build.json`에 결과를 기록한다. 출력과 설치본을 갱신하므로 다른 빌드·패키지 테스트와 동시에 실행하지 않는다.
 
 `tests/browser/search-input.spec.ts`는 검색의 초안 취소·요청 취소·지우기 이벤트·항목 식별자와 Modal 내부 검색 Escape를, `layer-contracts.spec.ts`는 Popover 내부 편집과 Modal·prompt·Toast 소유권을, `runtime-market.spec.ts`는 클릭 가능한 시장 행 내부 버튼을 설치한 tarball로 검사한다.
 
@@ -118,7 +138,12 @@ Playwright의 기본 조건 대기는 30초, 일반 테스트 제한은 90초다
 
 GitHub Actions는 `compose.yaml`과 같은 `node:24-bookworm-slim` 이미지에서 실행한다.
 
-- `ci.yml`: main에 push할 때마다(Actions 화면에서 수동 실행도 가능) `npm run setup` → `npm test` → `test:browser:smoke` → `test:docs:smoke`를 실행한다. 배포하지 않는다.
+- [CI](https://github.com/kjun-studio/kjun-ui/actions/workflows/ci.yml)는 `main`에 push하면 자동 실행된다. `npm run setup`으로 설치·패키징·타입 검사·소비 검증·예제·미리보기·문서 빌드를 한 뒤 `npm test`와 패키지·문서 스모크를 실행한다. 배포하지 않는다.
+- 관련 검사는 **CI → Run workflow**에서 GitHub에 이미 올라간 브랜치를 선택한다. `browser_scope`와 `docs_scope`에 각 범위 이름을 쉼표로 구분해 넣는다. 예를 들어 Select와 Table은 양쪽 모두 `select,table`이다. 공통 문서 컴포넌트의 영향 범위가 3개를 넘으면 `docs_files`에 선택자를 참조하는 `tests/browser/docs/` 아래 파일 이름만 지정한다. 예를 들어 `docs-http.spec.ts,discovery.spec.ts`다. 생략한 범위도 기록한다.
+- 빈 입력은 해당 스모크만 실행한다. 관련 검사에는 겹치지 않는 스모크 파일을 더한다. 공통 범위 이름은 해당 전체 검사로 확장된다. 단일 워커로 실행하며, 이미 진행 중인 수동 검사는 후속 push로 취소되지 않는다. 수동 실행은 push CI와 별개다.
+- 상호작용·접근성·레이어를 Chromium·Firefox·WebKit에서 추가 확인할 때는 `cross_browser`를 선택한다. 패키지 빌드와 패키징 재현성 검사는 `reproducible`을 선택한다.
+- CI 빌드가 추적 파일을 갱신하면 `generated-<SHA>`에 `generated.patch`를 7일간 제공한다. 해당 커밋에서 `git apply --stat`과 `git apply --check`로 패치를 확인하고 다른 작업과 겹치지 않는 변경만 반영한다. 변경된 최종 커밋으로 다시 검사한다. `dev_assets`를 선택하면 성공한 실행의 로컬 문서용 파일도 3일간 제공한다.
+- 로컬 커밋·미커밋 변경은 GitHub에 전송하기 전까지 원격 검사에 포함되지 않는다. push와 태그 배포는 각각 요청받은 범위에서만 수행한다.
 - `full.yml`: Actions 화면에서 수동으로 실행하는 전체 패키지·문서 검사다.
 - `release.yml`: `vX.Y.Z` 태그를 push하면 태그와 패키지 버전이 같은지 확인하고 `npm run setup` → `npm test` → `test:browser:smoke` → `test:docs:smoke`를 실행한 다음 문서를 production용으로 다시 빌드한다. 전체 검사는 실행하지 않는다. 이어서 npm trusted publishing으로 다섯 패키지를 provenance와 함께 배포하고 문서를 Cloudflare에 배포한다. 이미 npm에 있는 버전은 건너뛰며, 새 패키지의 첫 버전은 trusted publisher를 설정할 수 있도록 직접 배포한다.
 

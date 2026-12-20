@@ -4,7 +4,7 @@
 
 ## 시작하기
 
-문서는 https://ui.kjun.dev 에서 볼 수 있습니다. [시작하기](https://ui.kjun.dev/getting-started)에서 플랫폼을 선택하고 설치 명령을 확인하세요. 로컬 문서는 `./scripts/dev.sh`로 실행합니다.
+문서는 https://ui.kjun.dev 에서 볼 수 있습니다. [시작하기](https://ui.kjun.dev/getting-started)에서 플랫폼을 선택하고 설치 명령을 확인하세요. 로컬 문서는 [CI에서 만든 개발용 파일을 준비](docs/maintenance.md#로컬-문서-서버)한 뒤 `./scripts/dev.sh`로 실행합니다.
 
 | 플랫폼 | 패키지 |
 | --- | --- |
@@ -16,7 +16,7 @@
 
 사용하는 플랫폼의 패키지와 `@kjun-ui/tokens`·`@kjun-ui/icons`를 함께 설치합니다. Vue 2용 `@kjun-ui/vue2`는 0.5.x가 마지막 버전입니다. Vue 3로 옮기는 방법은 [CHANGELOG](CHANGELOG.md)의 0.6.0 항목을 참고하세요.
 
-문서 페이지도 패키징된 `@kjun-ui/react`·`@kjun-ui/tokens`·`@kjun-ui/icons`를 사용합니다. 색상·서체는 문서 앱이 제공하고 컨트롤의 규격·동작은 패키지에서 가져옵니다. 패키지를 수정했다면 Docker 안에서 `build:packages` → `pack:local` → `docs:install` 순으로 갱신하세요. 독립 소비 검증은 `verify:consumers`로 갱신합니다. 전체 `build`에는 이 과정이 포함됩니다.
+문서 페이지도 패키징된 `@kjun-ui/react`·`@kjun-ui/tokens`·`@kjun-ui/icons`를 사용합니다. 색상·서체는 문서 앱이 제공하고 컨트롤의 규격·동작은 패키지에서 가져옵니다. 로컬에서는 `./scripts/check-local.sh`에 관련 단위 테스트 파일을 지정합니다. 패키지 빌드와 독립 소비 검증, 문서 빌드, 브라우저 검사는 [GitHub Actions](docs/maintenance.md#ci와-릴리스)에서 실행합니다.
 
 ## 컴포넌트와 사용 가이드
 
