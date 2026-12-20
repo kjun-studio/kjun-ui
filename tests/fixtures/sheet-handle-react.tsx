@@ -4,7 +4,7 @@ import * as K from '@kjun-ui/react';
 import { cssPalette } from './typography-values';
 
 cssPalette();
-const query = new URLSearchParams(location.search), custom = query.has('custom'), closable = query.has('closable');
+const query = new URLSearchParams(location.search), custom = query.has('custom'), closable = query.has('closable'), desc = query.has('desc');
 // ?control moves the sheet from a header action, ?dim keeps the auto height undimmed, ?veto refuses every close.
 const control = query.has('control'), dim = query.has('dim'), veto = query.has('veto'), steps = query.has('steps') || control;
 // A sheet with header actions, a description and a focus target for after the close; ?steps adds detents, ?closable the close button.
@@ -19,8 +19,8 @@ function App() {
     <output data-testid="state">{open ? 'open' : 'closed'}</output><output data-testid="resets">{resets}</output><output data-testid="detent">{detent}</output>
     <K.KjunSheet open={open} onOpenChange={v => { if (!veto) setOpen(v); }} closable={closable} {...(steps ? { detents: ['half', 'full'] as const, onDetentChange: setDetent } : {})}
       {...(dim ? { detents: ['auto', 'half'] as const, dimFrom: 'half' as const, onDetentChange: setDetent } : {})} detent={wanted}
-      {...(custom ? { header: <strong>맞춤 제목</strong> } : { title: '필터' })}
-      ariaDescribedBy="drawer-desc" returnFocus={() => document.getElementById('after-close')}
+      {...(custom ? { header: <strong>맞춤 제목</strong> } : { title: '필터', ...(desc ? { description: '적용할 조건을 고르세요.' } : {}) })}
+      ariaDescribedBy={desc ? undefined : 'drawer-desc'} returnFocus={() => document.getElementById('after-close')}
       headerActions={<>{control && <K.KjunButton variant="ghost" size="sm" onClick={() => setWanted('full')}>전체로</K.KjunButton>}
         <K.KjunButton variant="ghost" size="sm" onClick={() => setResets(n => n + 1)}>초기화</K.KjunButton></>}
       footer={<><K.KjunButton variant="secondary" onClick={() => setOpen(false)}>취소</K.KjunButton><K.KjunButton onClick={() => setOpen(false)}>적용</K.KjunButton></>}>

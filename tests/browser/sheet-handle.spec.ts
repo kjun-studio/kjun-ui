@@ -126,9 +126,36 @@ for (const platform of platforms) {
     await expect(page.getByTestId('detent')).toHaveText('half');
     await page.waitForTimeout(450);
     // Dimmed: the backdrop takes the press, so the button behind is not reached and the sheet closes.
+    await expect(dialog).toHaveAttribute('aria-modal', 'true');
     await page.mouse.click(40, 210);
     await expect(page.getByTestId('state')).toHaveText('closed');
     await expect(page.getByTestId('taps')).toHaveText('1');
+    // Reopening starts undimmed again at auto without carrying over the previous half detent.
+    const reopened = await open(page);
+    expect(await height(reopened)).toBeLessThan(340);
+    await expect(reopened).not.toHaveAttribute('aria-modal', 'true');
+    await page.getByRole('button', { name: '배경' }).click();
+    await expect(page.getByTestId('taps')).toHaveText('2');
+  });
+
+  test(`${platform}: description sits 4px below the title, links aria-describedby, and aligns actions with the title line`, async ({ page }) => {
+    await openFixture(page, platform, '?desc&closable', 'sheet-handle');
+    const dialog = await open(page);
+    await expect(dialog).toHaveAccessibleDescription('적용할 조건을 고르세요.');
+    const titleBox = (await dialog.getByText('필터', { exact: true }).boundingBox())!;
+    const descBox = (await dialog.getByText('적용할 조건을 고르세요.', { exact: true }).boundingBox())!;
+    const closeBox = (await dialog.getByRole('button', { name: '닫기' }).last().boundingBox())!;
+    expect(descBox.y - (titleBox.y + titleBox.height)).toBeCloseTo(4, 0);
+    // Close button stays vertically centered on the title line rather than dropping to the middle of title + description.
+    expect(Math.abs((closeBox.y + closeBox.height / 2) - (titleBox.y + titleBox.height / 2))).toBeLessThan(2);
+  });
+
+  test(`${platform}: without closable, headerActions stay inside the content right inset`, async ({ page }) => {
+    await openFixture(page, platform, '', 'sheet-handle');
+    const dialog = await open(page);
+    const panelBox = (await dialog.boundingBox())!;
+    const resetBox = (await dialog.getByRole('button', { name: '초기화' }).boundingBox())!;
+    expect((panelBox.x + panelBox.width) - (resetBox.x + resetBox.width)).toBeCloseTo(20, 0);
   });
 
   test(`${platform}: a drag the app refuses to close returns the sheet to rest`, async ({ page }) => {
@@ -172,7 +199,11 @@ for (const platform of ['react', 'vue3'] as const) {
     await openFixture(page, platform, '?steps', 'sheet-handle');
     const dialog = await open(page);
     const body = dialog.locator('.kjun-sheet-body');
+    await expect(body).not.toHaveAttribute('data-fade-start', '');
+    await expect(body).toHaveAttribute('data-fade-end', '');
     await body.evaluate(el => { el.scrollTop = 120; });
+    await expect(body).toHaveAttribute('data-fade-start', '');
+    await expect(body).toHaveAttribute('data-fade-end', '');
     // Scrolled off its top, a downward drag scrolls the body back instead of moving the sheet.
     await touchDrag(page, dialog.getByText('항목 6', { exact: true }), 80);
     await expect(page.getByTestId('state')).toHaveText('open');

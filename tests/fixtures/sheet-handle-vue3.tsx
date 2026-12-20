@@ -3,7 +3,7 @@ import * as K from '@kjun-ui/vue3';
 import { cssPalette } from './typography-values';
 
 cssPalette();
-const query = new URLSearchParams(location.search), custom = query.has('custom'), closable = query.has('closable');
+const query = new URLSearchParams(location.search), custom = query.has('custom'), closable = query.has('closable'), desc = query.has('desc');
 // ?control moves the sheet from a header action, ?dim keeps the auto height undimmed, ?veto refuses every close.
 const control = query.has('control'), dim = query.has('dim'), veto = query.has('veto'), steps = query.has('steps') || control;
 const rows = Array.from({ length: 40 }, (_, index) => <p>항목 {index + 1}</p>);
@@ -17,8 +17,8 @@ const App = defineComponent(() => {
     <output data-testid="state">{s.open ? 'open' : 'closed'}</output><output data-testid="resets">{s.resets}</output><output data-testid="detent">{s.detent}</output>
     <K.KjunSheet open={s.open} onUpdate:open={(v: boolean) => { if (!veto) s.open = v; }} closable={closable}
       detents={steps ? ['half', 'full'] : dim ? ['auto', 'half'] : undefined} dimFrom={dim ? 'half' : undefined} detent={s.wanted}
-      onDetent-change={(v: string) => s.detent = v} title={custom ? undefined : '필터'}
-      ariaDescribedBy="drawer-desc" returnFocus={() => document.getElementById('after-close')}>
+      onDetent-change={(v: string) => s.detent = v} title={custom ? undefined : '필터'} description={desc ? '적용할 조건을 고르세요.' : undefined}
+      ariaDescribedBy={desc ? undefined : 'drawer-desc'} returnFocus={() => document.getElementById('after-close')}>
       {{
         default: () => [<p id="drawer-desc">조건을 고르면 목록이 바뀝니다.</p>, ...(steps ? rows : [])],
         ...(custom ? { header: () => <strong>맞춤 제목</strong> } : {}),

@@ -41,7 +41,7 @@ export function useModalOverlay(root: Ref<HTMLElement | null>, dialog: Ref<HTMLE
   const keepFocus = (event: FocusEvent) => {
     const scope = dialog.value, target = event.target as Node | null;
     // Focus may move into a higher layer (popup, nested window) portaled elsewhere; only the page outside is refused.
-    if (!scope || !target || scope.contains(target) || (target instanceof Element && target.closest(".kjun-scope.kjun-floating, .kjun-scope.kjun-modal-overlay, .kjun-scope.kjun-drawer-overlay, .kjun-tooltip"))) return;
+    if (!scope || !target || scope.contains(target) || (target instanceof Element && target.closest(".kjun-scope.kjun-floating, .kjun-scope.kjun-modal-overlay, .kjun-scope.kjun-drawer-overlay, .kjun-scope.kjun-sheet-overlay, .kjun-tooltip"))) return;
     scope.focus({ preventScroll: true });
   };
   const stop = () => { for (const undo of release) undo(); release = []; };

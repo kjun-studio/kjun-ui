@@ -431,6 +431,7 @@
       "footerGap": { "$ref": "modal.footerGap" },
       "bareBodyPaddingTop": { "$ref": "extensions.drawer.bareBodyPaddingTop" },
       "headerActionGap": { "$ref": "extensions.drawer.headerActionGap" },
+      "descriptionGap": { "$ref": "dimension.value4" },
       "handleWidth": { "$ref": "dimension.value36" },
       "handleHeight": { "$ref": "dimension.value4" },
       "handleRadius": { "$ref": "radius.radius9999" },

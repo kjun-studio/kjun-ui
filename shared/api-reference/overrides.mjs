@@ -567,6 +567,7 @@ set("Drawer", {
   position: { type: '"left" | "right"', default: '"right"', summary: "패널이 열리는 가장자리입니다. 아래에서 올라오는 시트는 KjunSheet를 사용합니다." },
 });
 set("Sheet", {
+  description: "제목 아래에 고정 표시하는 보조 설명입니다. 화면 낭독기의 설명(aria-describedby)으로 자동 연결하며, header로 제목 영역을 교체하면 표시하지 않습니다.",
   safeArea: { default:"true", summary:"KjunProvider의 안전 영역을 반영합니다. 아래쪽 안전 영역은 시트 안쪽 여백으로 넣고, 위쪽 안전 영역은 높이 상한에서 비워 둡니다. false면 모두 0입니다." },
   maxHeight: { default:"화면 높이 − 위쪽 안전 영역 − 48px", summary:"시트의 높이 상한(px)입니다. full 높이도 이 값을 넘지 않습니다. 넘치면 본문만 스크롤하고 머리글·footer는 고정합니다." },
   detents: { type: '("auto" | "half" | "full")[]', default: '["auto"]', summary: "시트가 멈출 수 있는 높이입니다. auto는 내용 높이, half는 화면의 절반, full은 높이 상한입니다. 같은 높이가 되는 단계는 하나로 합칩니다. 여러 개면 끌어서 높이를 바꾸고, 손잡이를 누르면 다음 높이로 갑니다." },

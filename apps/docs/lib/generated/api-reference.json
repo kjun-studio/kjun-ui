@@ -25830,6 +25830,15 @@
             "source": "packages/vue3/src/sheet.tsx"
           },
           {
+            "name": "description",
+            "type": "string",
+            "required": false,
+            "default": "—",
+            "description": "Short supporting text fixed below the title; automatically linked to aria-describedby. Ignored when the header slot replaces the title area.",
+            "summary": "제목 아래에 고정 표시하는 보조 설명입니다. 화면 낭독기의 설명(aria-describedby)으로 자동 연결하며, header로 제목 영역을 교체하면 표시하지 않습니다.",
+            "source": "packages/vue3/src/sheet.tsx"
+          },
+          {
             "name": "detents",
             "type": "(\"auto\" | \"half\" | \"full\")[]",
             "required": false,
@@ -26075,6 +26084,15 @@
             "default": "—",
             "description": "",
             "summary": "헤더·알림·패널의 제목입니다.",
+            "source": "packages/react/src/sheet.tsx"
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "Short supporting text fixed below the title; automatically linked to aria-describedby. Ignored when header replaces the title area.",
+            "summary": "제목 아래에 고정 표시하는 보조 설명입니다. 화면 낭독기의 설명(aria-describedby)으로 자동 연결하며, header로 제목 영역을 교체하면 표시하지 않습니다.",
             "source": "packages/react/src/sheet.tsx"
           },
           {
@@ -26326,6 +26344,15 @@
             "default": "—",
             "description": "",
             "summary": "헤더·알림·패널의 제목입니다.",
+            "source": "packages/native/src/sheet.tsx"
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "default": "—",
+            "description": "Short supporting text fixed below the title; automatically linked to aria-describedby on React Native Web. Ignored when header replaces the title area.",
+            "summary": "제목 아래에 고정 표시하는 보조 설명입니다. 화면 낭독기의 설명(aria-describedby)으로 자동 연결하며, header로 제목 영역을 교체하면 표시하지 않습니다.",
             "source": "packages/native/src/sheet.tsx"
           },
           {

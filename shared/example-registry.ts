@@ -127,7 +127,7 @@ for (const name of ["GuideSettingsForm", "GuideSearchToolbar", "GuideAssetList"]
 controls.KjunModal.push(field("title", "제목", "작업 확인"), field("confirmText", "확인 문구", "확인"), choice("confirmVariant", "확인 버튼 변형", ["primary", "danger", "success"]),
   toggle("showHeader", "머리 표시", true), toggle("closeOnOverlay", "바깥 눌러 닫기", true), toggle("noPadding", "본문 여백 없음"));
 controls.KjunDrawer = [choice("position", "위치", ["right", "left"]), field("title", "제목", "작업 확인"), toggle("footer", "바닥글", true), toggle("headerActions", "헤더 동작")];
-controls.KjunSheet = [choice("detents", "멈출 높이", ["auto", "auto·full", "half·full"]), field("title", "제목", "필터"), toggle("footer", "바닥글", true), toggle("headerActions", "헤더 동작"),
+controls.KjunSheet = [choice("detents", "멈출 높이", ["auto", "auto·full", "half·full"]), field("title", "제목", "필터"), toggle("description", "보조 설명"), toggle("footer", "바닥글", true), toggle("headerActions", "헤더 동작"),
   toggle("closable", "닫기 버튼"), toggle("content", "긴 목록"), toggle("dimFull", "full부터 흐림")];
 const preset = (id: string, label: string, settings: Settings = {}, values: Values = {}): ExamplePreset => ({ id, label, settings, values });
 const long = "긴 한국어 이름과 안내 문장이 여러 줄에 걸쳐 표시되는 예제입니다";

@@ -108,12 +108,12 @@ export function generate(input: UsageInput) {
       ]); break;
     }
     case 'KjunSheet': {
-      b.feedback = true;
       const detents = s.detents === 'half·full' ? ['half', 'full'] : s.detents === 'auto·full' ? ['auto', 'full'] : undefined;
       const rows = s.content ? Array.from({ length: 24 }, (_, i) => '항목 ' + (i + 1)) : ['최신순', '인기순', '가격 낮은순'];
       content = b.group([
         b.button('시트 열기', b.handler('openSheet', '', b.set('open', 'true'))),
         b.node(name, { open: b.state('open', false), onOpenChange: b.update('open'), title: s.title ?? '필터',
+          ...(s.description ? { description: '적용할 조건을 고르세요.' } : {}),
           ...(detents ? { detents: b.data('detents', detents) } : {}), ...(s.closable ? { closable: true } : {}), ...(s.dimFull ? { dimFrom: 'full' } : {}) },
           b.node('KjunRadioGroup', { value: b.state('sort', rows[0]), onValueChange: b.update('sort'), ariaLabel: '정렬', options: b.data('options', rows.map(label => ({ value: label, label }))) }),
           {

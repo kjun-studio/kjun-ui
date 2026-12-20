@@ -7,6 +7,13 @@ import { sheetDragFade, sheetDragHeight, sheetRelease, sheetStopHeight, sheetSto
 const interactive = "button, a, input, select, textarea, [role='button'], [contenteditable='true']";
 /** Movement in px before a touch on the body counts as a drag or a scroll. */
 const touchSlop = 6;
+/** Vertical movement in px before a pointer press on the handle or header becomes a drag. */
+const pointerDragSlop = 3;
+const animations = new WeakMap<HTMLElement, () => void>();
+function cancelSheetAnimation(panel: HTMLElement) {
+  animations.get(panel)?.();
+  animations.delete(panel);
+}
 
 export interface SheetGestureTarget {
   /** The overlay that carries the backdrop. */
@@ -56,8 +63,29 @@ export function measureSheetStops(panel: HTMLElement, detents: readonly SheetDet
   return sheetStops(detents, measureSheetSizes(panel, halfRatio));
 }
 
+/** Watches panel size, window resize and visualViewport changes so dimFrom stays accurate as content or viewport changes. */
+export function observeSheetSizes(panel: HTMLElement, onChange: () => void) {
+  const view = panel.ownerDocument.defaultView ?? window;
+  const viewport = view.visualViewport;
+  let observer: ResizeObserver | undefined;
+  if (typeof ResizeObserver === "function") {
+    observer = new ResizeObserver(onChange);
+    observer.observe(panel);
+    const body = panel.querySelector<HTMLElement>(".kjun-sheet-body");
+    if (body) observer.observe(body);
+  }
+  view.addEventListener("resize", onChange);
+  viewport?.addEventListener("resize", onChange);
+  return () => {
+    observer?.disconnect();
+    view.removeEventListener("resize", onChange);
+    viewport?.removeEventListener("resize", onChange);
+  };
+}
+
 /** Moves the panel's height from one value to another, then hands the height back to the detent's own style. */
 export function sheetAnimateHeight(panel: HTMLElement, from: number, to: number, done?: () => void) {
+  cancelSheetAnimation(panel);
   const clear = () => { panel.style.removeProperty("height"); panel.style.removeProperty("transition"); done?.(); };
   if (reducedMotion() || Math.abs(from - to) < 1) { clear(); return; }
   panel.style.transition = "none";
@@ -66,17 +94,25 @@ export function sheetAnimateHeight(panel: HTMLElement, from: number, to: number,
   panel.style.transition = "height var(--_kjun-motion-layer-enter) var(--_kjun-ease-emphasized)";
   panel.style.height = `${to}px`;
   let finished = false;
-  const finish = () => { if (finished) return; finished = true; panel.removeEventListener("transitionend", onEnd); clear(); };
+  const stop = () => {
+    finished = true;
+    panel.removeEventListener("transitionend", onEnd);
+    clearTimeout(timer);
+    if (animations.get(panel) === stop) animations.delete(panel);
+  };
+  const finish = () => { if (finished) return; stop(); clear(); };
   const onEnd = (event: TransitionEvent) => { if (event.target === panel && event.propertyName === "height") finish(); };
   panel.addEventListener("transitionend", onEnd);
   // transitionend never fires when the panel leaves or the transition is interrupted; allow the motion and a margin.
-  setTimeout(finish, tokens.motion.layerEnter + 100);
+  const timer = setTimeout(finish, tokens.motion.layerEnter + 100);
+  animations.set(panel, stop);
 }
 
 /** One drag from start to release, shared by the pointer (handle and header) and touch (body) paths. */
 function sheetDragSession(target: SheetGestureTarget, startY: number, startTime: number) {
   const panel = target.panel(), overlay = target.overlay();
   if (!panel || !overlay) return null;
+  cancelSheetAnimation(panel);
   const stops = measureSheetStops(panel, target.detents(), target.halfRatio);
   if (!stops.length) return null;
   const lowest = stops[0].height, highest = stops[stops.length - 1].height;
@@ -134,26 +170,38 @@ export function sheetDragStart(target: SheetGestureTarget) {
     // The handle is itself a button; other controls in the drag area keep their presses.
     const control = (event.target as Element | null)?.closest?.(interactive);
     if (control && control !== area) return;
-    const session = sheetDragSession(target, event.clientY, event.timeStamp);
-    if (!session) return;
-    try { area.setPointerCapture(event.pointerId); } catch { /* the pointer may already be gone */ }
-    const move = (next: PointerEvent) => { if (next.pointerId === event.pointerId) session.move(next.clientY, next.timeStamp); };
+    const view = area.ownerDocument.defaultView ?? window;
+    let session: ReturnType<typeof sheetDragSession> = null;
+    const cleanup = () => {
+      view.removeEventListener("pointermove", move);
+      view.removeEventListener("pointerup", end);
+      view.removeEventListener("pointercancel", end);
+    };
+    const move = (next: PointerEvent) => {
+      if (next.pointerId !== event.pointerId) return;
+      if (!session) {
+        const dx = next.clientX - event.clientX, dy = next.clientY - event.clientY;
+        if (Math.abs(dy) < pointerDragSlop && Math.abs(dx) < pointerDragSlop) return;
+        if (Math.abs(dy) <= Math.abs(dx)) { cleanup(); return; }
+        session = sheetDragSession(target, event.clientY, event.timeStamp);
+        if (!session) { cleanup(); return; }
+        try { area.setPointerCapture(event.pointerId); } catch { /* the pointer may already be gone */ }
+      }
+      session.move(next.clientY, next.timeStamp);
+    };
     const end = (last: PointerEvent) => {
       if (last.pointerId !== event.pointerId) return;
-      area.removeEventListener("pointermove", move);
-      area.removeEventListener("pointerup", end);
-      area.removeEventListener("pointercancel", end);
+      cleanup();
+      if (!session) return;
       session.end(last.timeStamp, last.type !== "pointerup");
       // A drag that moved is not a press: swallow the click it ends with, so the handle does not also act.
-      if (Math.abs(last.clientY - event.clientY) > touchSlop) {
-        const swallow = (click: Event) => { click.preventDefault(); click.stopPropagation(); };
-        area.addEventListener("click", swallow, { capture: true, once: true });
-        setTimeout(() => area.removeEventListener("click", swallow, { capture: true }), 0);
-      }
+      const swallow = (click: Event) => { click.preventDefault(); click.stopPropagation(); };
+      area.addEventListener("click", swallow, { capture: true, once: true });
+      setTimeout(() => area.removeEventListener("click", swallow, { capture: true }), 0);
     };
-    area.addEventListener("pointermove", move);
-    area.addEventListener("pointerup", end);
-    area.addEventListener("pointercancel", end);
+    view.addEventListener("pointermove", move);
+    view.addEventListener("pointerup", end);
+    view.addEventListener("pointercancel", end);
   };
 }
 
@@ -209,6 +257,8 @@ export function sheetBodyGesture(body: HTMLElement, target: SheetGestureTarget) 
   body.addEventListener("touchend", end);
   body.addEventListener("touchcancel", end);
   return () => {
+    if (session) session.end(performance.now(), true);
+    session = null;
     body.removeEventListener("touchstart", start);
     body.removeEventListener("touchmove", move);
     body.removeEventListener("touchend", end);

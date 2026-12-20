@@ -246,6 +246,7 @@
     "vue3": [
       "open",
       "title",
+      "description",
       "detents",
       "defaultDetent",
       "detent",
@@ -268,6 +269,7 @@
       "open",
       "onOpenChange",
       "title",
+      "description",
       "header",
       "headerActions",
       "footer",
@@ -297,6 +299,7 @@
       "open",
       "onOpenChange",
       "title",
+      "description",
       "header",
       "headerActions",
       "footer",

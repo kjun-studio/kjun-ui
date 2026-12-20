@@ -25951,6 +25951,13 @@
         "description": ""
       },
       {
+        "name": "description",
+        "type": "string",
+        "required": false,
+        "default": "—",
+        "description": "Short supporting text fixed below the title; automatically linked to aria-describedby. Ignored when the header slot replaces the title area."
+      },
+      {
         "name": "detents",
         "type": "readonly SheetDetent[]",
         "required": false,
@@ -26135,6 +26142,13 @@
         "required": false,
         "default": "—",
         "description": ""
+      },
+      {
+        "name": "description",
+        "type": "string | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Short supporting text fixed below the title; automatically linked to aria-describedby. Ignored when header replaces the title area."
       },
       {
         "name": "header",
@@ -26326,6 +26340,13 @@
         "required": false,
         "default": "—",
         "description": ""
+      },
+      {
+        "name": "description",
+        "type": "string | undefined",
+        "required": false,
+        "default": "—",
+        "description": "Short supporting text fixed below the title; automatically linked to aria-describedby on React Native Web. Ignored when header replaces the title area."
       },
       {
         "name": "header",

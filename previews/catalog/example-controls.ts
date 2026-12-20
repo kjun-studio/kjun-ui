@@ -400,7 +400,9 @@ export function renderControlExample(name: string, tools: ExampleTools): any {
       return h("Stack", {}, [
         button("시트 열기", () => set("open", true)),
         h("KjunSheet", {
-          open: get("open", false), onOpenChange: change("open"), title: settings.title || "필터", detents, closable: !!settings.closable,
+          open: get("open", false), onOpenChange: change("open"), title: settings.title || "필터",
+          ...(settings.description ? { description: "적용할 조건을 고르세요." } : {}),
+          detents, closable: !!settings.closable,
           ...(settings.dimFull ? { dimFrom: "full" } : {}),
           onDetentChange: (detent: string) => message("높이: " + detent),
         },

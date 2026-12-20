@@ -4,14 +4,15 @@ import { tokens } from "@kjun-ui/tokens";
 import { hasContent } from "../../../shared/package-runtime/content-presence";
 import { sheetCloseStyle, sheetOverlayVars } from "../../../shared/package-runtime/sheet-geometry";
 import { sheetDetentList, sheetDimmed, sheetInitialDetent, sheetNextDetent, sheetStopHeight, type SheetDetent } from "../../../shared/package-runtime/sheet-detents";
-import { measureSheetSizes, measureSheetStops, sheetAnimateHeight, sheetBodyGesture, sheetDragStart, type SheetGestureTarget } from "../../../shared/package-runtime/sheet-drag";
+import { measureSheetSizes, measureSheetStops, observeSheetSizes, sheetAnimateHeight, sheetBodyGesture, sheetDragStart, type SheetGestureTarget } from "../../../shared/package-runtime/sheet-drag";
+import { trackScrollFade } from "../../../shared/package-runtime/scroll-fade";
 import { watchSheetKeyboard } from "../../../shared/package-runtime/sheet-keyboard";
 import { useAfterCloseRef } from "../../../shared/package-runtime/use-after-close";
 import { usePresence } from "../../../shared/package-runtime/use-presence";
 import { useReducedMotion } from "./use-reduced-motion";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { FocusScope, Overlay, useDialog, useModalOverlay } from "react-aria";
+import { DismissButton, FocusScope, Overlay, useDialog, useModalOverlay } from "react-aria";
 import { KjunButton, KjunIcon } from "./button";
 import { resolveFocusReturn, type FocusReturn } from "./floating-panel";
 import { FeedbackLayerOutlet } from "./overlay-host";
@@ -22,6 +23,8 @@ export interface KjunSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title?: string;
+  /** Short supporting text fixed below the title; automatically linked to aria-describedby. Ignored when header replaces the title area. */
+  description?: string;
   /** Replaces the title. */
   header?: ReactNode;
   /** Secondary actions in the title row, before the close button (such as a reset button). */
@@ -68,6 +71,7 @@ export function KjunSheet({
   open,
   onOpenChange,
   title,
+  description,
   header,
   headerActions,
   footer,
@@ -103,8 +107,12 @@ export function KjunSheet({
   const initial = sheetInitialDetent(list, requested ?? defaultDetent);
   const [detent, setDetent] = useState<SheetDetent>(initial);
   const [dimmed, setDimmed] = useState(!dimFrom);
-  // Every opening starts at the requested or default detent.
-  useEffect(() => { if (open) setDetent(initial); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Every opening starts at the requested or default detent before paint, so a reopened undimmed sheet never flashes the scrim.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setDetent(initial);
+  }
   const close = () => {
     if (!open) return;
     onOpenChange(false);
@@ -119,7 +127,7 @@ export function KjunSheet({
   const focused = () => !!panelRef.current?.contains(panelRef.current.ownerDocument.activeElement);
   const layer = useLayer(open, motion.present, "window", () => { if (closeOnEsc && (latest.current.dimmed || focused())) close(); },
     undefined, resolveFocusReturn(returnFocus));
-  const titleId = "kjun-" + useId(), detentId = titleId + "-detent";
+  const titleId = "kjun-" + useId(), detentId = titleId + "-detent", descId = titleId + "-desc";
   const overlayNode = useCallback((node: HTMLDivElement | null) => { overlayRef.current = node; afterCloseRef(node); }, [afterCloseRef]);
   const latest = useRef({ open, active: layer.active, closeOnDrag, list, detent, dimmed, close, settle });
   latest.current = { open, active: layer.active, closeOnDrag, list, detent, dimmed, close, settle };
@@ -133,7 +141,13 @@ export function KjunSheet({
   const bodyCleanup = useRef<(() => void) | null>(null);
   const bodyNode = useCallback((node: HTMLDivElement | null) => {
     bodyCleanup.current?.();
-    bodyCleanup.current = node && bodyDrag ? sheetBodyGesture(node, target) : null;
+    if (!node) { bodyCleanup.current = null; return; }
+    const stopGesture = bodyDrag ? sheetBodyGesture(node, target) : null;
+    const fade = trackScrollFade(node, () => "vertical", edges => {
+      node.toggleAttribute("data-fade-start", edges.start);
+      node.toggleAttribute("data-fade-end", edges.end);
+    });
+    bodyCleanup.current = () => { stopGesture?.(); fade.destroy(); };
   }, [target, bodyDrag]);
   // Moves to a detent from where the panel is now; notify reports it as the user's choice.
   const moveTo = (next: SheetDetent, notify: boolean) => {
@@ -144,13 +158,22 @@ export function KjunSheet({
     }
     if (notify) settle(next); else setDetent(next);
   };
-  useEffect(() => { if (open && requested && requested !== latest.current.detent) moveTo(requested, false); }, [requested]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Whether this detent dims and isolates: measured before paint, so an undimmed opening never flashes the backdrop.
+  const opened = useRef(open);
+  useEffect(() => {
+    const justOpened = open && !opened.current;
+    opened.current = open;
+    if (!open || justOpened || !requested || requested === latest.current.detent) return;
+    moveTo(requested, false);
+  }, [open, requested]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Whether this detent dims and isolates: measured before paint and re-checked on panel/viewport size changes.
   useLayoutEffect(() => {
     const panel = panelRef.current;
-    if (!dimFrom) setDimmed(true);
-    else if (panel) setDimmed(sheetDimmed(detent, dimFrom, measureSheetSizes(panel, halfRatio)));
-  }, [detent, dimFrom, motion.present, halfRatio]);
+    if (!dimFrom) { setDimmed(true); return; }
+    if (!panel) return;
+    const sync = () => setDimmed(sheetDimmed(detent, dimFrom, measureSheetSizes(panel, halfRatio)));
+    sync();
+    return observeSheetSizes(panel, sync);
+  }, [detent, dimFrom, motion.present, halfRatio, maxHeight, safeArea]);
   useEffect(() => {
     const overlay = overlayRef.current;
     if (!open || !avoidKeyboard || !overlay) return;
@@ -160,9 +183,13 @@ export function KjunSheet({
   const modal = motion.present && layer.active && dimmed;
   const { modalProps } = useModalOverlay({ isDismissable: closeOnOverlay && open, isKeyboardDismissDisabled: layer.keyboardManaged || !closeOnEsc },
     { isOpen: modal, close, open: () => {}, setOpen: () => {}, toggle: () => {}, point: null, setPoint: () => {} }, panelRef);
-  // Without a title or header only the actions remain: no title band, no empty heading.
-  const titled = !!title || hasContent(header), actions = hasContent(headerActions);
+  // Without a title, description or header only the actions remain: no title band, no empty heading.
+  const customHeader = hasContent(header);
+  const desc = !customHeader ? description?.trim() : undefined;
+  const named = !!title || customHeader;
+  const titled = named || !!desc, actions = hasContent(headerActions);
   const explicitLabel = ariaLabel?.trim();
+  const describedBy = [ariaDescribedBy, desc ? descId : undefined].filter(Boolean).join(" ") || undefined;
   const steps = list.length > 1;
   // A lone detent's handle closes the sheet, so it only acts while a drag may close it too.
   const pressable = steps || closeOnDrag;
@@ -191,10 +218,12 @@ export function KjunSheet({
     >
       <div ref={panelRef} {...modalProps} className="kjun-sheet" data-detent={detent === "auto" ? undefined : detent}
         style={{ zIndex: layer.state.zIndex(layer.id, "content") }}>
+        {closeOnOverlay && dimmed && <DismissButton onDismiss={close} />}
         <SheetDialog
-          aria-label={explicitLabel || (titled ? undefined : m.panel)}
-          aria-labelledby={explicitLabel || !titled ? undefined : titleId}
-          aria-describedby={ariaDescribedBy}
+          aria-label={explicitLabel || (named ? undefined : m.panel)}
+          aria-labelledby={explicitLabel || !named ? undefined : titleId}
+          aria-describedby={describedBy}
+          aria-modal={dimmed ? "true" : undefined}
           onKeyDown={keyDown}
           rootRef={node => { const entry = layer.state.entries.get(layer.id); if (entry) entry.root = node; }}
         >
@@ -205,10 +234,19 @@ export function KjunSheet({
             </button>
             : <div className="kjun-sheet-handle" aria-hidden="true" {...dragProps}><span /></div>)}
           {(titled || closable || actions) && (
-            <div className="kjun-sheet-header" data-bare={titled ? undefined : ""} {...dragProps}>
-              {titled && <div className="kjun-sheet-title" id={titleId}>{hasContent(header) ? header : <h2>{title}</h2>}</div>}
+            <div className="kjun-sheet-header" data-bare={titled ? undefined : ""} data-described={title && desc ? "" : undefined} {...dragProps}>
+              {titled && (
+                <div className="kjun-sheet-title" id={customHeader ? titleId : undefined}>
+                  {customHeader ? header : (
+                    <>
+                      {title && <h2 id={titleId}>{title}</h2>}
+                      {desc && <p id={descId} className="kjun-sheet-description">{desc}</p>}
+                    </>
+                  )}
+                </div>
+              )}
               {(actions || closable) && (
-                <div className="kjun-sheet-actions">
+                <div className="kjun-sheet-actions" data-closable={closable ? "" : undefined}>
                   {actions && headerActions}
                   {closable && (
                     <KjunButton size="sm" variant="ghost" ariaLabel={m.close} onClick={close} className="kjun-sheet-close" style={sheetCloseStyle}>
@@ -234,14 +272,14 @@ export function KjunSheet({
 }
 
 /** The dialog element: mounted with the sheet, so react-aria moves focus into it on each opening. */
-function SheetDialog({ children, onKeyDown, rootRef, ...labels }: {
+function SheetDialog({ children, onKeyDown, rootRef, "aria-modal": ariaModal, ...labels }: {
   children: ReactNode; onKeyDown: (event: ReactKeyboardEvent) => void; rootRef: (node: HTMLElement | null) => void;
-  "aria-label"?: string; "aria-labelledby"?: string; "aria-describedby"?: string;
+  "aria-label"?: string; "aria-labelledby"?: string; "aria-describedby"?: string; "aria-modal"?: "true";
 }) {
   const ref = useRef<HTMLElement | null>(null);
   const { dialogProps } = useDialog(labels, ref);
   return (
-    <section {...dialogProps} onKeyDown={onKeyDown} className="kjun-sheet-dialog" ref={node => { ref.current = node; rootRef(node); }}>
+    <section {...dialogProps} aria-modal={ariaModal} onKeyDown={onKeyDown} className="kjun-sheet-dialog" ref={node => { ref.current = node; rootRef(node); }}>
       {children}
     </section>
   );

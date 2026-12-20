@@ -4,7 +4,8 @@ import { defineComponent } from "./runtime/component";
 import { tokens } from "@kjun-ui/tokens";
 import { sheetCloseStyle, sheetOverlayVars } from "../../../shared/package-runtime/sheet-geometry";
 import { sheetDetentList, sheetDimmed, sheetInitialDetent, sheetNextDetent, sheetStopHeight, type SheetDetent } from "../../../shared/package-runtime/sheet-detents";
-import { measureSheetSizes, measureSheetStops, sheetAnimateHeight, sheetBodyGesture, sheetDragStart, type SheetGestureTarget } from "../../../shared/package-runtime/sheet-drag";
+import { measureSheetSizes, measureSheetStops, observeSheetSizes, sheetAnimateHeight, sheetBodyGesture, sheetDragStart, type SheetGestureTarget } from "../../../shared/package-runtime/sheet-drag";
+import { trackScrollFade } from "../../../shared/package-runtime/scroll-fade";
 import { watchSheetKeyboard } from "../../../shared/package-runtime/sheet-keyboard";
 import { KjunButton, KjunIcon } from "./button";
 import { focusReturnProp, readFocusReturn, usePortalTarget } from "./floating-panel";
@@ -19,6 +20,8 @@ export type KjunSheetDetent = SheetDetent;
 const kjunSheetProps = {
   open: { type: Boolean, required: true },
   title: { type: String, default: undefined },
+  /** Short supporting text fixed below the title; automatically linked to aria-describedby. Ignored when the header slot replaces the title area. */
+  description: { type: String, default: undefined },
   /** Heights the sheet rests at: auto (the content's height), half (half the window), full (the height limit). Default ["auto"]. */
   detents: { type: Array as PropType<readonly KjunSheetDetent[]>, default: undefined },
   /** The detent the sheet opens at each time; the first listed by default. */
@@ -84,16 +87,20 @@ export const KjunSheet = defineComponent({
     const focused = () => !!panel.value?.contains(panel.value.ownerDocument.activeElement);
     const { motion, layer } = useWindowLayer(() => props.open, close, () => props.closeOnEsc && (dimmed.value || focused()), tokens.motion.layerExit,
       () => emit("after-close"), () => readFocusReturn(props.returnFocus));
-    const titleId = useKjunId("kjun-"), detentId = titleId + "-detent";
+    const titleId = useKjunId("kjun-"), detentId = titleId + "-detent", descId = titleId + "-desc";
     const overlay = ref<HTMLElement | null>(null), panel = ref<HTMLElement | null>(null), dialog = ref<HTMLElement | null>(null);
     // Keep the page isolated until the exit finishes; only the panel content becomes inert on close. Below dimFrom the
     // page stays usable: no isolation and no closing on an outside press.
     useModalOverlay(overlay, dialog, () => motion.present() && layer.active.value && dimmed.value);
     const press = useOutsidePress(() => panel.value, () => props.closeOnOverlay && props.open && layer.active.value && dimmed.value, close);
-    // Whether this detent dims and isolates, measured once the panel has laid out (before paint, flush post).
-    watch([detent, () => props.dimFrom, panel], () => {
-      if (!props.dimFrom) dimmed.value = true;
-      else if (panel.value) dimmed.value = sheetDimmed(detent.value, props.dimFrom, measureSheetSizes(panel.value, halfRatio));
+    // Whether this detent dims and isolates, measured once the panel has laid out and re-checked on panel/viewport size changes.
+    watch([detent, () => props.dimFrom, () => props.maxHeight, () => props.safeArea, panel], (_values, _old, onCleanup) => {
+      if (!props.dimFrom) { dimmed.value = true; return; }
+      const node = panel.value;
+      if (!node) return;
+      const sync = () => { dimmed.value = sheetDimmed(detent.value, props.dimFrom, measureSheetSizes(node, halfRatio)); };
+      sync();
+      onCleanup(observeSheetSizes(node, sync));
     }, { flush: "post", immediate: true });
     // Undimmed there is no isolation to move focus, so the opening moves it into the dialog, as react-aria's Dialog does.
     watch(() => props.open && dialog.value, scope => {
@@ -116,7 +123,14 @@ export const KjunSheet = defineComponent({
       if (node === body) return;
       bodyCleanup?.();
       body = node as HTMLElement | null;
-      bodyCleanup = body ? sheetBodyGesture(body, { ...gesture, enabled: () => props.bodyDrag && gesture.enabled() }) : null;
+      if (!body) { bodyCleanup = null; return; }
+      const el = body;
+      const stopGesture = sheetBodyGesture(el, { ...gesture, enabled: () => props.bodyDrag && gesture.enabled() });
+      const fade = trackScrollFade(el, () => "vertical", edges => {
+        el.toggleAttribute("data-fade-start", edges.start);
+        el.toggleAttribute("data-fade-end", edges.end);
+      });
+      bodyCleanup = () => { stopGesture(); fade.destroy(); };
     };
     onBeforeUnmount(() => bodyCleanup?.());
     // Moves to a detent from where the panel is now; notify reports it as the user's choice.
@@ -138,9 +152,13 @@ export const KjunSheet = defineComponent({
       const to = target();
       if (to === null || !motion.present()) return null;
       const header = slots.header?.(), footer = slots.footer?.(), headerActions = slots.headerActions?.();
-      // Without a title or header only the actions remain: no title band, no empty heading.
-      const titled = !!props.title || hasContent(header), actions = hasContent(headerActions);
+      // Without a title, description or header only the actions remain: no title band, no empty heading.
+      const customHeader = hasContent(header);
+      const desc = !customHeader ? props.description?.trim() : undefined;
+      const named = !!props.title || customHeader;
+      const titled = named || !!desc, actions = hasContent(headerActions);
       const explicitLabel = props.ariaLabel?.trim();
+      const describedBy = [props.ariaDescribedBy, desc ? descId : undefined].filter(Boolean).join(" ") || undefined;
       const steps = list().length > 1;
       // A lone detent's handle closes the sheet, so it only acts while a drag may close it too.
       const pressable = steps || props.closeOnDrag;
@@ -152,10 +170,11 @@ export const KjunSheet = defineComponent({
             inert={!layer.active.value} style={{ zIndex: layer.zIndex.value, ...sheetOverlayVars(props) }} {...press}>
             <div ref={panel} class="kjun-sheet" inert={!props.open} data-detent={detent.value === "auto" ? undefined : detent.value}
               style={css({ zIndex: layer.state.zIndex(layer.id, "content") })}>
-              <DismissButton onDismiss={close} />
+              {props.closeOnOverlay && dimmed.value && <DismissButton onDismiss={close} />}
               <section ref={(node: unknown) => { dialog.value = node as HTMLElement | null; rootRef(node); }} class="kjun-sheet-dialog" role="dialog" tabindex={-1}
-                aria-label={explicitLabel || (titled ? undefined : m.value.panel)} aria-labelledby={explicitLabel || !titled ? undefined : titleId}
-                aria-describedby={props.ariaDescribedBy}>
+                aria-modal={dimmed.value ? "true" : undefined}
+                aria-label={explicitLabel || (named ? undefined : m.value.panel)} aria-labelledby={explicitLabel || !named ? undefined : titleId}
+                aria-describedby={describedBy}>
                 {props.handle && (pressable
                   ? <button type="button" class="kjun-sheet-handle" aria-label={steps ? m.value.resizeSheet : m.value.close}
                     aria-describedby={steps ? detentId : undefined} onClick={pressHandle} {...dragProps}>
@@ -163,10 +182,17 @@ export const KjunSheet = defineComponent({
                   </button>
                   : <div class="kjun-sheet-handle" aria-hidden="true" {...dragProps}><span /></div>)}
                 {(titled || props.closable || actions) && (
-                  <div class="kjun-sheet-header" data-bare={titled ? undefined : ""} {...dragProps}>
-                    {titled && <div class="kjun-sheet-title" id={titleId}>{hasContent(header) ? header : <h2>{props.title}</h2>}</div>}
+                  <div class="kjun-sheet-header" data-bare={titled ? undefined : ""} data-described={props.title && desc ? "" : undefined} {...dragProps}>
+                    {titled && (
+                      <div class="kjun-sheet-title" id={customHeader ? titleId : undefined}>
+                        {customHeader ? header : [
+                          props.title && <h2 id={titleId}>{props.title}</h2>,
+                          desc && <p id={descId} class="kjun-sheet-description">{desc}</p>,
+                        ]}
+                      </div>
+                    )}
                     {(actions || props.closable) && (
-                      <div class="kjun-sheet-actions">
+                      <div class="kjun-sheet-actions" data-closable={props.closable ? "" : undefined}>
                         {actions && headerActions}
                         {props.closable && (
                           <KjunButton size="sm" variant="ghost" ariaLabel={m.value.close} onClick={close} class="kjun-sheet-close" style={css(sheetCloseStyle)}>

@@ -6,6 +6,7 @@ import { directionalShadow } from "../../../shared/package-runtime/elevation";
 import { sheetFrame } from "../../../shared/package-runtime/sheet-geometry";
 import { sheetDetentList, sheetDimmed, sheetDragHeight, sheetInitialDetent, sheetNextDetent, sheetRelease, sheetStopHeight, sheetStops,
   type SheetDetent, type SheetStop } from "../../../shared/package-runtime/sheet-detents";
+import { sameEdges, scrollEdges, type ScrollEdges } from "../../../shared/package-runtime/scroll-fade";
 import { tokens } from "@kjun-ui/tokens";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Animated, PanResponder, Platform, Pressable, ScrollView, View, useWindowDimensions,
@@ -18,6 +19,7 @@ import { KjunButton, KjunIcon } from "./button";
 import { layerFooterItems } from "./modal";
 import { KText, content } from "./internal";
 import { ScopedNativeModal } from "./overlay-host";
+import { ScrollFadeEdge } from "./scroll-fade-edge";
 import { InPlaceSheetWindow, inPlaceRootStyle } from "./sheet-host";
 import { useKjunSafeArea, useKjunStyles } from "./provider";
 
@@ -26,6 +28,8 @@ export interface KjunSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title?: string;
+  /** Short supporting text fixed below the title; automatically linked to aria-describedby on React Native Web. Ignored when header replaces the title area. */
+  description?: string;
   /** Replaces the title. */
   header?: ReactNode;
   /** Secondary actions in the title row, before the close button (such as a reset button). */
@@ -77,6 +81,7 @@ export function KjunSheet({
   open,
   onOpenChange,
   title,
+  description,
   header,
   headerActions,
   footer,
@@ -107,14 +112,21 @@ export function KjunSheet({
   const geometry = tokens.extensions.sheet, compact = window.width <= tokens.responsive.sheet;
   // Phones: the full width. Wider screens: a readable width, centered.
   const panelWidth = compact ? window.width : Math.min(window.width, geometry.maxWidth);
-  // Without a title or header only the actions remain: no title band, no empty text.
-  const titled = !!title || hasContent(header), hasActions = hasContent(headerActions);
+  // Without a title, description or header only the actions remain: no title band, no empty text.
+  const customHeader = hasContent(header);
+  const desc = !customHeader ? description?.trim() : undefined;
+  const named = !!title || customHeader;
+  const titled = named || !!desc, hasActions = hasContent(headerActions);
   const list = sheetDetentList(detents);
   const requested = requestedDetent !== undefined && list.includes(requestedDetent) ? requestedDetent : undefined;
   const initial = sheetInitialDetent(list, requested ?? defaultDetent);
   const [detent, setDetent] = useState<SheetDetent>(initial);
-  // Every opening starts at the requested or default detent.
-  useEffect(() => { if (open) setDetent(initial); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Every opening starts at the requested or default detent synchronously, so a reopened undimmed sheet never flashes the scrim.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setDetent(initial);
+  }
   // The modal root's own height: a resizing Android window shrinks it for the keyboard; elsewhere it equals the window.
   const [rootHeight, setRootHeight] = useState(0);
   const windowHeight = rootHeight || window.height;
@@ -154,6 +166,13 @@ export function KjunSheet({
   // (a transform, on the native driver), and the backdrop thins with it.
   const height = useRef(new Animated.Value(0)).current, sink = useRef(new Animated.Value(0)).current;
   const shown = useRef(0), moving = useRef(false), scrollY = useRef(0), dragStart = useRef(0), bodyDragging = useRef(false);
+  const bodySize = useRef({ view: 0, content: 0 });
+  const [fadeEdges, setFadeEdges] = useState<ScrollEdges>({ start: false, end: false });
+  const syncFade = useCallback(() => {
+    const next = scrollEdges({ scrollLeft: 0, scrollTop: scrollY.current, clientWidth: 0, clientHeight: bodySize.current.view,
+      scrollWidth: 0, scrollHeight: bodySize.current.content }, "vertical");
+    setFadeEdges(old => sameEdges(old, next) ? old : next);
+  }, []);
   // React Native Web scrolls the body natively under a captured drag. The browser decides on the first move, before the
   // responder grants, so the same test that captures the drag also holds the body still.
   const bodyHold = useRef<(() => void) | null>(null);
@@ -176,7 +195,7 @@ export function KjunSheet({
   useEffect(() => { const id = height.addListener(({ value }) => { shown.current = value; }); return () => height.removeListener(id); }, [height]);
   const [dragging, setDragging] = useState(false);
   useEffect(() => { if (!moving.current) height.setValue(rest); }, [rest, height]);
-  useEffect(() => { if (open) sink.setValue(0); }, [open, sink]);
+  useEffect(() => { if (open) { sink.setValue(0); scrollY.current = 0; syncFade(); } }, [open, sink, syncFade]);
   // Whether a move on the body by (dx, dy) becomes a drag of the sheet: down from the top of its scroll, or up while a
   // higher stop remains.
   const capture = (dx: number, dy: number) => {
@@ -242,24 +261,33 @@ export function KjunSheet({
         onMoveShouldSetPanResponderCapture: (_event, g) => latest.current.capture(g.dx, g.dy) }),
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const opened = useRef(open);
   useEffect(() => {
-    if (!open || !requested || requested === latest.current.detent) return;
+    const justOpened = open && !opened.current;
+    opened.current = open;
+    if (!open || justOpened || !requested || requested === latest.current.detent) return;
     animateTo(sheetStopHeight(latest.current.stops, requested));
     setDetent(requested);
-  }, [requested]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, requested]); // eslint-disable-line react-hooks/exhaustive-deps
   // A footer that goes away lays out no more: drop its height from what the content needs.
   const hasFooter = hasContent(footer);
   useEffect(() => { if (!hasFooter) part("footer", 0); }, [hasFooter]); // eslint-disable-line react-hooks/exhaustive-deps
-  // The backdrop fades in and out as the sheet crosses dimFrom.
+  // The backdrop fades in and out as the sheet crosses dimFrom; on a fresh opening it snaps straight to the opening state.
   const dimLevel = useRef(new Animated.Value(dimmed ? 1 : 0)).current;
+  const dimOpened = useRef(open);
   useEffect(() => {
+    const justOpened = open && !dimOpened.current;
+    dimOpened.current = open;
+    if (justOpened) { dimLevel.setValue(dimmed ? 1 : 0); return; }
     Animated.timing(dimLevel, { toValue: dimmed ? 1 : 0, duration: dimmed ? tokens.motion.backdrop : tokens.motion.backdropExit,
       useNativeDriver: nativeDriver }).start();
-  }, [dimmed, dimLevel]);
-  const titleId = "kjun-" + useId();
+  }, [open, dimmed, dimLevel]);
+  const titleId = "kjun-" + useId(), descId = titleId + "-desc";
+  const explicitLabel = ariaLabel?.trim();
+  const describedBy = [ariaDescribedBy, desc ? descId : undefined].filter(Boolean).join(" ") || undefined;
   // A header without a title has no text to read out: Native Web names the sheet by that area, as the web packages do.
   // Devices fall back to the default name (the docs ask for ariaLabel there).
-  const labelledByTitle = Platform.OS === "web" && !ariaLabel && !title && hasContent(header);
+  const labelledByTitle = Platform.OS === "web" && !explicitLabel && !title && customHeader;
   const steps = list.length > 1;
   // A lone detent's handle closes the sheet, so it only acts while a drag may close it too.
   const pressable = steps || closeOnDrag;
@@ -284,8 +312,8 @@ export function KjunSheet({
     bounces: false,
     overScrollMode: "never",
     scrollEventThrottle: 16,
-    onScroll: event => { scrollY.current = event.nativeEvent.contentOffset.y; },
-    onContentSizeChange: (_width, contentSize) => part("body", contentSize),
+    onScroll: event => { scrollY.current = event.nativeEvent.contentOffset.y; syncFade(); },
+    onContentSizeChange: (_width, contentSize) => { bodySize.current.content = contentSize; part("body", contentSize); syncFade(); },
     // No dividers, as on the web: the header's and the body's own padding space them.
     contentContainerStyle: noPadding ? { padding: 0 } : { padding: geometry.bodyPadding,
       ...(titled ? { paddingTop: 0 } : closable || hasActions ? { paddingTop: geometry.bareBodyPaddingTop } : {}) },
@@ -310,11 +338,11 @@ export function KjunSheet({
         {...(!open ? { inert: true } : {})}
         ref={node => { panelNode.current = node; const entry = layer.state.entries.get(layer.id); if (entry && node && typeof node === "object" && "focus" in node) entry.root = node; }}
         accessibilityViewIsModal={dimmed}
-        accessibilityLabel={labelledByTitle ? undefined : ariaLabel || title || m.panel}
+        accessibilityLabel={labelledByTitle ? undefined : explicitLabel || title || m.panel}
         onAccessibilityEscape={closeOnEsc ? close : undefined}
         {...(Platform.OS === "web"
-          ? { role: "dialog", "aria-modal": dimmed, ...(labelledByTitle ? { "aria-labelledby": titleId } : {}),
-            ...(ariaDescribedBy ? { "aria-describedby": ariaDescribedBy } : {}) }
+          ? { role: "dialog", ...(dimmed ? { "aria-modal": true } : {}), ...(labelledByTitle ? { "aria-labelledby": titleId } : {}),
+            ...(describedBy ? { "aria-describedby": describedBy } : {}) }
           : {})}
         style={{ pointerEvents: open ? "auto" : "none",
           opacity: sized ? 1 : 0,
@@ -345,20 +373,35 @@ export function KjunSheet({
             {(titled || closable || hasActions) && (
               <View style={{
                 flexDirection: "row",
-                alignItems: "center",
+                alignItems: title && desc ? "flex-start" : "center",
                 justifyContent: titled ? "space-between" : "flex-end",
                 paddingTop: handle ? geometry.handleSpace : geometry.paddingY,
                 paddingBottom: titled ? geometry.paddingY : 0,
                 paddingHorizontal: geometry.paddingX,
               }}>
                 {titled && (
-                  <View nativeID={titleId} style={{ flex: 1, paddingRight: geometry.titleActionGap }}>
-                    {hasContent(header) ? content(header) : <KText accessibilityRole="header" style={typeStyle("sectionTitle")}>{title}</KText>}
+                  <View nativeID={customHeader ? titleId : undefined} style={{ flex: 1, paddingRight: geometry.titleActionGap }}>
+                    {customHeader ? content(header) : (
+                      <>
+                        {title && <KText accessibilityRole="header" style={typeStyle("sectionTitle")}>{title}</KText>}
+                        {desc && (
+                          <KText nativeID={descId} style={[typeStyle("caption"), { color: colors.textSecondary, marginTop: title ? geometry.descriptionGap : 0 }]}>
+                            {desc}
+                          </KText>
+                        )}
+                      </>
+                    )}
                   </View>
                 )}
                 {(hasActions || closable) && (
-                  // The last glyph sits on the content edge; its button inset hangs into the header padding.
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: geometry.headerActionGap, marginRight: (geometry.closeIconSize - geometry.closeSize) / 2 }}>
+                  // When closable is on, the close glyph sits on the content edge; with a description, actions align with the first title line.
+                  <View style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: geometry.headerActionGap,
+                    marginTop: title && desc ? ((typeStyle("sectionTitle").lineHeight ?? 24) - geometry.closeSize) / 2 : 0,
+                    marginRight: closable ? (geometry.closeIconSize - geometry.closeSize) / 2 : 0,
+                  }}>
                     {hasActions && content(headerActions)}
                     {closable && (
                       <KjunButton size="sm" variant="ghost" ariaLabel={m.close} onPress={close}
@@ -370,8 +413,12 @@ export function KjunSheet({
               </View>
             )}
           </View>
-          <View ref={bodyArea} {...pan.body.panHandlers} style={{ flexGrow: sized ? 1 : 0, flexShrink: 1, minHeight: 0 }}>
+          <View ref={bodyArea} {...pan.body.panHandlers}
+            onLayout={event => { bodySize.current.view = event.nativeEvent.layout.height; syncFade(); }}
+            style={{ position: "relative", flexGrow: sized ? 1 : 0, flexShrink: 1, minHeight: 0 }}>
             {renderScrollView ? renderScrollView(scroller) : <ScrollView {...scroller} />}
+            {fadeEdges.start && <ScrollFadeEdge edge="start" horizontal={false} color={colors.surface} />}
+            {fadeEdges.end && <ScrollFadeEdge edge="end" horizontal={false} color={colors.surface} />}
           </View>
           {hasContent(footer) && (
             <View onLayout={event => part("footer", event.nativeEvent.layout.height)} style={{
@@ -394,7 +441,7 @@ export function KjunSheet({
   return (
     <LayerScope.Provider value={layer.id}>
     {inPlace
-      ? <InPlaceSheetWindow visible={motion.present} zIndex={layer.zIndex} onRequestClose={requestClose}>{sheetView}</InPlaceSheetWindow>
+      ? <InPlaceSheetWindow visible={motion.present} active={open && layer.active} closeOnEsc={closeOnEsc} zIndex={layer.zIndex} onRequestClose={requestClose}>{sheetView}</InPlaceSheetWindow>
       : <ScopedNativeModal
         visible={motion.present}
         onDismiss={iosDismiss ? () => { if (!open) onAfterClose?.(); } : undefined}
