@@ -1,6 +1,6 @@
 import { LayerScope, useLayerState } from "../../../shared/package-runtime/use-layer";
-import { useContext, useEffect, useId, useRef, type ReactNode } from "react";
-import { BackHandler, Platform, StyleSheet, View } from "react-native";
+import { useContext, useEffect, useId, useRef, type ReactNode, type Ref } from "react";
+import { BackHandler, Platform, StyleSheet, View, type GestureResponderHandlers, type ViewProps } from "react-native";
 import { FeedbackOverlayContext } from "./overlay-host";
 
 /**
@@ -38,6 +38,18 @@ export function InPlaceSheetWindow({ visible, active, closeOnEsc, zIndex, onRequ
       )}
     </View>
   );
+}
+
+/**
+ * An area whose drags move the sheet. On devices a native Modal claims every touch at its root, and only views above the
+ * one holding a touch are asked whether a move becomes a drag. With hold, the inner view holds the touch, so the outer one
+ * is asked. Holding a touch over an enabled scroller can stop it from scrolling, so the body holds only while that is off.
+ */
+export function SheetDragArea({ pan, hold, areaRef, style, ...props }: ViewProps & {
+  pan: GestureResponderHandlers; hold: boolean; areaRef?: Ref<View>;
+}) {
+  if (Platform.OS === "web") return <View {...pan} {...props} ref={areaRef} style={style} />;
+  return <View {...pan} style={style}><View {...props} ref={areaRef} style={style} onStartShouldSetResponder={() => hold} /></View>;
 }
 
 // RN Web turns box-none into its own rules only in a compiled StyleSheet; inline, the value is not CSS and the cover swallows presses.

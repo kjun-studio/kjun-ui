@@ -1,37 +1,37 @@
 [
   {
     "name": "@kjun-ui/icons",
-    "version": "0.27.0",
-    "file": "kjun-ui-icons-0.27.0.tgz",
-    "bytes": 1542061,
-    "integrity": "sha512-KvmGa0CnnNE8aRToTMaEMuuAoZeSbrrpXG7mWP7KujYNzIloISqTgU92OuPqrcNV5UK1pInJYDKRitgPYMW6qw=="
+    "version": "0.28.0",
+    "file": "kjun-ui-icons-0.28.0.tgz",
+    "bytes": 1542316,
+    "integrity": "sha512-Iwv8cQBeCPP1loX+ZrSTJIMPaaGkcMF2IT0pHykFXO6527VruUAM7A0e+lRmKliM+JzsG+AYDPhxDat/QiVKmA=="
   },
   {
     "name": "@kjun-ui/tokens",
-    "version": "0.27.0",
-    "file": "kjun-ui-tokens-0.27.0.tgz",
-    "bytes": 263582,
-    "integrity": "sha512-ajyxS2kiJhE0fHUYTWl0pB7upfywU+tHbGB8ZpvJavJk/qRsIye7jsLWB3+tjHysxGXGJ6TgTnaHcJg6OtH9Ig=="
+    "version": "0.28.0",
+    "file": "kjun-ui-tokens-0.28.0.tgz",
+    "bytes": 263952,
+    "integrity": "sha512-Gcbv01ktpKANa954ejnThwTcI3DYT4DCI7zJKRfiPhYHC0ZLkLBIk9k5fFD1Olg+NbozLXprypYQr5G3hVfdUA=="
   },
   {
     "name": "@kjun-ui/vue3",
-    "version": "0.27.0",
-    "file": "kjun-ui-vue3-0.27.0.tgz",
-    "bytes": 1178309,
-    "integrity": "sha512-hXnTfGfTrD304jwTZQZOys40FkQRp7CpkQp6qHks/esWFR/6WwXZRdM02TozMf6MKVxnvrNCGYMZ1YZNG2O5WA=="
+    "version": "0.28.0",
+    "file": "kjun-ui-vue3-0.28.0.tgz",
+    "bytes": 1178678,
+    "integrity": "sha512-8C6jp9SBHByS5hqlJo8aEI1yP9bZCKcme5J1gK55U7s1WfaORO67WwW8HuKYig/5c1TwoGLN7Z+WM+FKBL2Bsw=="
   },
   {
     "name": "@kjun-ui/react",
-    "version": "0.27.0",
-    "file": "kjun-ui-react-0.27.0.tgz",
-    "bytes": 1052884,
-    "integrity": "sha512-0GcMLOt0GKw0mOr0k2Ye+W0aqlgVngG4h6DkBDO3gM9iBRo2oUP41Rg5ua6PB9JHOjY3FEKNeWW5CbkJ08+Oyg=="
+    "version": "0.28.0",
+    "file": "kjun-ui-react-0.28.0.tgz",
+    "bytes": 1053338,
+    "integrity": "sha512-T8Mv7Y9WBLVABq+Uf/GYaQq/W6gdAas92a6nvPYfwxuxnRzIBNVr75K704mkCpdtAewTK46NqKYh6rXpQEFkwg=="
   },
   {
     "name": "@kjun-ui/native",
-    "version": "0.27.0",
-    "file": "kjun-ui-native-0.27.0.tgz",
-    "bytes": 1690969,
-    "integrity": "sha512-skjg+nBbdS9q4xq9L8M6u33vzNRmXrJKdmO6bd6gu5hpWqFlP6dFmZrqNfWAZaENQ4bVa7rVxHtuheuBsj520A=="
+    "version": "0.28.0",
+    "file": "kjun-ui-native-0.28.0.tgz",
+    "bytes": 1693613,
+    "integrity": "sha512-lgmKiJYe4aIaPUlq3HN4ewoPokDMJMslWWWaM8lg8NJW8agxgH7EgkSramtK2JxhVH4TwtUlX8UFsw4mcdp5nA=="
   }
 ]

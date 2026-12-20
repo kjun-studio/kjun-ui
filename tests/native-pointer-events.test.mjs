@@ -22,8 +22,10 @@ test("Native box-none and box-only pointerEvents live in StyleSheet.create style
   const root = "packages/native/src", found = [];
   for (const name of readdirSync(root, { recursive: true })) {
     if (!/\.tsx?$/.test(name)) continue;
-    readFileSync(join(root, name), "utf8").split("\n").forEach((line, index) => {
-      if (/pointerEvents:\s*["'`]box-(none|only)/.test(line) && !/StyleSheet\.create\(/.test(line)) found.push(`${name}:${index + 1}`);
+    // Blank out the compiled styles, keeping line numbers; what remains is inline.
+    const inline = readFileSync(join(root, name), "utf8").replace(/StyleSheet\.create\(\{[\s\S]*?\}\);/g, block => block.replace(/[^\n]/g, " "));
+    inline.split("\n").forEach((line, index) => {
+      if (/pointerEvents:\s*["'`]box-(none|only)/.test(line)) found.push(`${name}:${index + 1}`);
     });
   }
   assert.deepEqual(found, []);

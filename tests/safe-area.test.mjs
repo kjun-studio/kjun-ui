@@ -35,7 +35,7 @@ test('toasts enter from their own edge', () => {
 test('edge components no longer take numeric safe-area props', () => {
   for (const platform of ['react', 'vue3', 'native'])
     for (const file of ['app-navigation.tsx', 'fab.tsx', 'drawer.tsx'])
-      assert.doesNotMatch(read(`packages/${platform}/src/${file}`), /safeArea(Top|Bottom)\??:|safeArea(Top|Bottom): \{ type/, `${platform}/${file}`);
+      assert.doesNotMatch(read(`packages/${platform}/src/${file}`), /safeArea(Top|Bottom)\??: (number|\{ type)/, `${platform}/${file}`);
 });
 
 test('Native modals and floating panels keep clear of the safe area', () => {

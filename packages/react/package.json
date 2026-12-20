@@ -1,6 +1,6 @@
 {
   "name": "@kjun-ui/react",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "license": "MIT",
   "homepage": "https://ui.kjun.dev",
   "repository": {
@@ -44,10 +44,10 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@kjun-ui/tokens": "0.27.0",
+    "@kjun-ui/tokens": "0.28.0",
     "react-aria": "3.52.1",
     "react-aria-components": "1.21.1",
-    "@kjun-ui/icons": "0.27.0"
+    "@kjun-ui/icons": "0.28.0"
   },
   "peerDependencies": {
     "react": "^19.2.3",

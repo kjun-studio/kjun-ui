@@ -9,7 +9,7 @@ import { useLayoutEffect, useState } from "react";
 import { FormActionsContext } from "./form-actions-context";
 import { formActionsNeedStack } from "../../../shared/package-runtime/form-actions";
 import { Animated } from "react-native";
-import { useNativePresence, useMotionValue, motionIn, motionOut } from "./motion";
+import { useNativePresence, useMotionValue, motionIn, motionOut, nativeDriver } from "./motion";
 import { tokens,type InputSize } from "@kjun-ui/tokens";
 import { Children, Fragment, cloneElement, isValidElement, type ReactNode } from "react";
 import {
@@ -209,9 +209,11 @@ export function KjunModal({
   const window = useWindowDimensions(), insets = useKjunSafeArea();
   // Height left for the dialog between the safe areas and the modal inset.
   const room = Math.max(0, window.height - 2 * tokens.modal.mobileInset - insets.top - insets.bottom);
-  const motion = useNativePresence(open, tokens.motion.layerEnter, tokens.motion.layerExit, true, 0, { fade: tokens.motion.backdropExit });
+  // The entrance waits for the native window (see ScopedNativeModal).
+  const [windowReady, setWindowReady] = useState(!nativeDriver);
+  const motion = useNativePresence(open, tokens.motion.layerEnter, tokens.motion.layerExit, windowReady, 0, { fade: tokens.motion.backdropExit });
   const offset = useMotionValue(open ? 0 : tokens.motionDistance.modalExit, open ? tokens.motion.layerEnter : tokens.motion.layerExit, tokens.motionDistance.modalEnter, open ? motionOut : motionIn, true);
-  const backdrop = useNativePresence(open, tokens.motion.backdrop, tokens.motion.backdropExit, true, 0, { fade: tokens.motion.backdropExit });
+  const backdrop = useNativePresence(open, tokens.motion.backdrop, tokens.motion.backdropExit, windowReady, 0, { fade: tokens.motion.backdropExit });
   useLayoutEffect(() => { if (!motion.present) { offset.stopAnimation(); offset.setValue(tokens.motionDistance.modalEnter); } }, [motion.present, offset]);
   // Without a title or header only the close button remains: no title band, no empty text.
   const titled = showHeader && (hasContent(header) || !!title.trim()), bare = showHeader && !titled && closable;
@@ -236,6 +238,7 @@ export function KjunModal({
   return (
     <LayerScope.Provider value={layer.id}>
     <ScopedNativeModal
+      onWindowReady={setWindowReady}
       visible={motion.present}
       onDismiss={iosDismiss ? () => { if (!open) onAfterClose?.(); } : undefined}
       transparent

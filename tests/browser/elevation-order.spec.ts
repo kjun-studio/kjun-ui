@@ -3,6 +3,8 @@ import { openFixture } from './packed-fixture';
 for (const platform of ['react', 'vue3', 'native']) test(`${platform}: window opening order controls paint and input independently of declaration order`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openFixture(page, platform, '', 'elevation');
+  // The page load can finish before React's first render, which adds window.elevation (WebKit).
+  await page.waitForFunction(() => !!(window as any).elevation);
   await page.evaluate(() => (window as any).elevation.openWindow());
   await expect(page.getByRole('button', { name: '새 창 행동' })).toBeVisible();
   await page.evaluate(() => (window as any).elevation.openParent());

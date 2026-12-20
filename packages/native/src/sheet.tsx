@@ -20,7 +20,7 @@ import { layerFooterItems } from "./modal";
 import { KText, content } from "./internal";
 import { ScopedNativeModal } from "./overlay-host";
 import { ScrollFadeEdge } from "./scroll-fade-edge";
-import { InPlaceSheetWindow, inPlaceRootStyle } from "./sheet-host";
+import { InPlaceSheetWindow, SheetDragArea, inPlaceRootStyle } from "./sheet-host";
 import { useKjunSafeArea, useKjunStyles } from "./provider";
 
 export type KjunSheetDetent = SheetDetent;
@@ -143,9 +143,12 @@ export function KjunSheet({
   // Below dimFrom the backdrop stays clear and the screen behind keeps its touches (the sheet is drawn in place).
   const inPlace = dimFrom !== undefined, dimmed = sheetDimmed(detent, dimFrom, sizes);
   const rest = sheetStopHeight(stops, detent);
-  const motion = useNativePresence(open, tokens.motion.layerEnter, tokens.motion.layerExit, sized, 0, { enterEasing: motionEmphasized });
+  // The entrance also waits for the native window (see ScopedNativeModal): a reopened sheet already knows its size.
+  const [windowReady, setWindowReady] = useState(!nativeDriver);
+  const ready = sized && (inPlace || windowReady);
+  const motion = useNativePresence(open, tokens.motion.layerEnter, tokens.motion.layerExit, ready, 0, { enterEasing: motionEmphasized });
   // The backdrop waits with the panel, so a sheet still being measured never shows a dimmed screen alone.
-  const backdrop = useNativePresence(open, tokens.motion.backdrop, tokens.motion.backdropExit, sized, 0, { fade: tokens.motion.backdropExit });
+  const backdrop = useNativePresence(open, tokens.motion.backdrop, tokens.motion.backdropExit, ready, 0, { fade: tokens.motion.backdropExit });
   const close = () => {
     if (!open) return;
     onOpenChange(false);
@@ -192,7 +195,8 @@ export function KjunSheet({
     node.addEventListener("touchmove", hold, { passive: false, capture: true });
     bodyHold.current = () => { node.removeEventListener("touchstart", start, { capture: true }); node.removeEventListener("touchmove", hold, { capture: true }); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { const id = height.addListener(({ value }) => { shown.current = value; }); return () => height.removeListener(id); }, [height]);
+  // Devices drop a value's listeners when its view unmounts: listen again for every opening, or a reopened sheet drags from an old height.
+  useEffect(() => { const id = height.addListener(({ value }) => { shown.current = value; }); return () => height.removeListener(id); }, [height, motion.present]);
   const [dragging, setDragging] = useState(false);
   useEffect(() => { if (!moving.current) height.setValue(rest); }, [rest, height]);
   useEffect(() => { if (open) { sink.setValue(0); scrollY.current = 0; syncFade(); } }, [open, sink, syncFade]);
@@ -304,6 +308,9 @@ export function KjunSheet({
   // iOS keeps dismissing the native window after visible turns false; report once it is gone so the next sheet can open.
   const iosDismiss = Platform.OS === "ios" && !inPlace;
   useAfterClose(motion.present, onAfterClose, !iosDismiss);
+  // A device's scroller takes a drag away from the sheet once it starts. While a drag on the body would move the sheet to a
+  // higher stop, the scroller stays off and the body holds the touch; at the highest stop the scroller has the touch to itself.
+  const bodyMoves = Platform.OS !== "web" && open && layer.active && bodyDrag && !fadeEdges.start && stops.some(stop => stop.height > rest + 1);
   // What the body's scroller gets, whether it is the sheet's own ScrollView or the app's (renderScrollView).
   const scroller: ScrollViewProps = {
     keyboardShouldPersistTaps: "handled",
@@ -312,6 +319,7 @@ export function KjunSheet({
     bounces: false,
     overScrollMode: "never",
     scrollEventThrottle: 16,
+    ...(bodyMoves ? { scrollEnabled: false } : {}),
     onScroll: event => { scrollY.current = event.nativeEvent.contentOffset.y; syncFade(); },
     onContentSizeChange: (_width, contentSize) => { bodySize.current.content = contentSize; part("body", contentSize); syncFade(); },
     // No dividers, as on the web: the header's and the body's own padding space them.
@@ -345,7 +353,7 @@ export function KjunSheet({
             ...(describedBy ? { "aria-describedby": describedBy } : {}) }
           : {})}
         style={{ pointerEvents: open ? "auto" : "none",
-          opacity: sized ? 1 : 0,
+          opacity: ready ? 1 : 0,
           transform: [{ translateY: Animated.add(motion.progress.interpolate({ inputRange: [0, 1], outputRange: [rest || windowHeight, 0] }), sink) }],
           width: panelWidth,
           marginBottom: frame.lift,
@@ -359,7 +367,7 @@ export function KjunSheet({
           onLayout={event => { if (!sized || parts.body === 0) part("natural", event.nativeEvent.layout.height); }}
           style={{ height: sized ? height : undefined, maxHeight: frame.maxHeight, paddingBottom: frame.paddingBottom, overflow: "hidden" }}
         >
-          <View {...pan.top.panHandlers} onLayout={event => part("top", event.nativeEvent.layout.height)} style={dragSurface}>
+          <SheetDragArea hold pan={pan.top.panHandlers} onLayout={event => part("top", event.nativeEvent.layout.height)} style={dragSurface}>
             {handle && (pressable
               ? <Pressable accessibilityRole="button" accessibilityLabel={steps ? m.resizeSheet : m.close}
                 // Devices read the current height as the button's value; React Native Web drops it, so the web describes it as the web packages do.
@@ -383,8 +391,8 @@ export function KjunSheet({
                   <View nativeID={customHeader ? titleId : undefined} style={{ flex: 1, paddingRight: geometry.titleActionGap }}>
                     {customHeader ? content(header) : (
                       <>
-                        {title && <KText accessibilityRole="header" style={typeStyle("sectionTitle")}>{title}</KText>}
-                        {desc && (
+                        {!!title && <KText accessibilityRole="header" style={typeStyle("sectionTitle")}>{title}</KText>}
+                        {!!desc && (
                           <KText nativeID={descId} style={[typeStyle("caption"), { color: colors.textSecondary, marginTop: title ? geometry.descriptionGap : 0 }]}>
                             {desc}
                           </KText>
@@ -412,14 +420,14 @@ export function KjunSheet({
                 )}
               </View>
             )}
-          </View>
-          <View ref={bodyArea} {...pan.body.panHandlers}
+          </SheetDragArea>
+          <SheetDragArea hold={bodyMoves} areaRef={bodyArea} pan={pan.body.panHandlers}
             onLayout={event => { bodySize.current.view = event.nativeEvent.layout.height; syncFade(); }}
             style={{ position: "relative", flexGrow: sized ? 1 : 0, flexShrink: 1, minHeight: 0 }}>
             {renderScrollView ? renderScrollView(scroller) : <ScrollView {...scroller} />}
             {fadeEdges.start && <ScrollFadeEdge edge="start" horizontal={false} color={colors.surface} />}
             {fadeEdges.end && <ScrollFadeEdge edge="end" horizontal={false} color={colors.surface} />}
-          </View>
+          </SheetDragArea>
           {hasContent(footer) && (
             <View onLayout={event => part("footer", event.nativeEvent.layout.height)} style={{
               flexDirection: "row",
@@ -443,6 +451,7 @@ export function KjunSheet({
     {inPlace
       ? <InPlaceSheetWindow visible={motion.present} active={open && layer.active} closeOnEsc={closeOnEsc} zIndex={layer.zIndex} onRequestClose={requestClose}>{sheetView}</InPlaceSheetWindow>
       : <ScopedNativeModal
+        onWindowReady={setWindowReady}
         visible={motion.present}
         onDismiss={iosDismiss ? () => { if (!open) onAfterClose?.(); } : undefined}
         transparent

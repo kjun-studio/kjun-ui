@@ -49,6 +49,8 @@ for (const platform of ['react', 'vue3', 'native']) {
   });
   test(`${platform}: delayed controlled selection stays suppressed across a new window and Escape ignores IME`, async ({ page }) => {
     await openFixture(page, platform, '', 'elevation');
+    // The page load can finish before React's first render, which adds window.elevation (WebKit).
+    await page.waitForFunction(() => !!(window as any).elevation);
     await page.evaluate(() => (window as any).elevation.delay());
     await page.getByRole('button', { name: '화면 선택', exact: true }).click();
     await expect(page.getByRole(platform === 'native' ? 'radio' : 'option', { name: '둘째 옵션' })).toBeVisible();

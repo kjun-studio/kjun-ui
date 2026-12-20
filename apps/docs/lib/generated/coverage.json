@@ -2450,7 +2450,7 @@
       "title": "Sheet",
       "docs": "/components/sheet",
       "category": "layout",
-      "differences": "Vue는 v-model:open·v-model:detent와 detent-change 이벤트, header·headerActions·footer 슬롯을 사용합니다. React·Native는 open·onOpenChange·detent·onDetentChange와 해당 prop을 사용합니다. 웹은 레이어 포커스·스크롤과 returnFocus를, Native는 Modal과 뒤로 가기, 화면 낭독기의 닫기 제스처를 처리합니다. Native는 dimFrom을 주면 Modal 창 대신 렌더링한 위치에 겹쳐 그리므로 화면의 최상위 View에 둡니다. Native는 renderScrollView로 본문 스크롤을 앱의 목록으로 바꿀 수 있습니다.",
+      "differences": "Vue는 v-model:open·v-model:detent와 detent-change 이벤트, header·headerActions·footer 슬롯을 사용합니다. React·Native는 open·onOpenChange·detent·onDetentChange와 해당 prop을 사용합니다. 웹은 레이어 포커스·스크롤과 returnFocus를, Native는 Modal과 뒤로 가기, 화면 낭독기의 닫기 제스처를 처리합니다. Native는 dimFrom을 주면 Modal 창 대신 렌더링한 위치에 겹쳐 그리므로 화면의 최상위 View에 둡니다. 기기에서는 가장 높은 단계의 긴 본문을 끌어내려도 시트가 내려가지 않으므로 손잡이나 헤더를 끌어내립니다. Native는 renderScrollView로 본문 스크롤을 앱의 목록으로 바꿀 수 있습니다.",
       "platforms": {
         "vue3": {
           "status": "implemented",

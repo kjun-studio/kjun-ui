@@ -13,12 +13,12 @@ const input = { catalog, guides, navigation, discovery, helpers };
 test('coverage includes every public component once, excluding services and internals', () => {
   const data = buildCoverage(input);
   assert.deepEqual(data, generated);
-  assert.equal(data.total, 104);
+  assert.equal(data.total, 105);
   assert.deepEqual(data.components.map(entry => entry.name).sort(), catalog.filter(entry => entry.kind !== 'internal').map(entry => entry.name).sort());
   assert.equal(new Set(data.components.map(entry => entry.docs)).size, data.total);
   for (const summary of data.summary) {
-    assert.equal(summary.provided, 104);
-    assert.equal(summary.counts[summary.platform === 'native' ? 'preview' : 'supported'], 104);
+    assert.equal(summary.provided, 105);
+    assert.equal(summary.counts[summary.platform === 'native' ? 'preview' : 'supported'], 105);
     assert.deepEqual(summary.runtimes, [summary.platform === 'native' ? 'react-native-web' : 'chromium']);
   }
   assert.equal(data.summary.find(summary => summary.platform === 'native').devicesNotRun, true);
@@ -34,10 +34,10 @@ test('implementation and verification determine all four statuses and summary co
   altered.catalog[0].platforms.react.status = 'not-implemented';
   altered.catalog[1].platforms.native.verification = 'not-run';
   const data = buildCoverage(altered);
-  assert.equal(data.summary[1].provided, 103);
+  assert.equal(data.summary[1].provided, 104);
   assert.equal(data.summary[1].counts.unsupported, 1);
   assert.equal(data.summary[2].counts.review, 1);
-  assert.equal(data.summary[2].counts.preview, 103);
+  assert.equal(data.summary[2].counts.preview, 104);
 });
 
 test('coverage rejects missing, duplicate and invalid component, document and section mappings', () => {

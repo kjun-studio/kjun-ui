@@ -10,7 +10,7 @@ import { useState, type ReactNode } from "react";
 import { Animated, Platform, ScrollView, View, useWindowDimensions, type ScrollViewProps } from "react-native";
 import { drawerFrame } from "../../../shared/package-runtime/drawer-geometry";
 import { useKeyboardOverlap } from "./keyboard-shown";
-import { useNativePresence, motionEmphasized } from "./motion";
+import { useNativePresence, motionEmphasized, nativeDriver } from "./motion";
 import { KjunButton, KjunIcon } from "./button";
 import { layerFooterItems } from "./modal";
 import { KText,content } from "./internal";
@@ -87,8 +87,10 @@ export function KjunDrawer({
   const keyboard = useKeyboardOverlap(open && avoidKeyboard, rootHeight || window.height);
   const frame = drawerFrame({ windowHeight: rootHeight || window.height, safeAreaTop: safeArea ? insets.top : 0,
     safeAreaBottom: safeArea ? insets.bottom : 0, keyboard });
-  const motion = useNativePresence(open, tokens.motion.layerEnter, tokens.motion.layerExit, true, 0, { enterEasing: motionEmphasized });
-  const backdrop = useNativePresence(open, tokens.motion.backdrop, tokens.motion.backdropExit, true, 0, { fade: tokens.motion.backdropExit });
+  // The entrance waits for the native window (see ScopedNativeModal).
+  const [windowReady, setWindowReady] = useState(!nativeDriver);
+  const motion = useNativePresence(open, tokens.motion.layerEnter, tokens.motion.layerExit, windowReady, 0, { enterEasing: motionEmphasized });
+  const backdrop = useNativePresence(open, tokens.motion.backdrop, tokens.motion.backdropExit, windowReady, 0, { fade: tokens.motion.backdropExit });
   const close = () => {
     if (!open) return;
     onOpenChange(false);
@@ -111,6 +113,7 @@ export function KjunDrawer({
   return (
     <LayerScope.Provider value={layer.id}>
     <ScopedNativeModal
+      onWindowReady={setWindowReady}
       visible={motion.present}
       onDismiss={iosDismiss ? () => { if (!open) onAfterClose?.(); } : undefined}
       transparent

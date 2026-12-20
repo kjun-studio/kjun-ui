@@ -1,7 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 import { openFixture } from './packed-fixture';
 
-const configure = (page: Page, value: object) => page.evaluate(value => (window as any).configureReview(value), value);
+const configure = async (page: Page, value: object) => {
+  // The page load can finish before React's first render, which adds this function (WebKit).
+  await page.waitForFunction(() => typeof (window as any).configureReview === 'function');
+  await page.evaluate(value => (window as any).configureReview(value), value);
+};
 async function openEditor(page: Page, platform: string, value: object = {}) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openFixture(page, platform, '', 'review-contract');

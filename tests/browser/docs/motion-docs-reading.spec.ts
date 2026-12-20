@@ -66,8 +66,9 @@ test('motion curves compare synchronized movement and settle immediately on redu
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/motion?platform=react#easing-distance');
   const root = page.locator('.motion-curve-demo');
+  // The page renders with a 160px fallback until the track is measured after hydration.
+  await expect.poll(async () => Number(await root.getAttribute('data-distance'))).toBeGreaterThan(160);
   const distance = Number(await root.getAttribute('data-distance'));
-  expect(distance).toBeGreaterThan(160);
   await root.getByRole('button', { name: '비교 재생', exact: true }).click();
   // Rows: linear, standard, emphasized, accelerate at 30% of motion.layerEnter.
   const positions = await root.locator('.motion-demo-dot').evaluateAll(elements => elements.map(element => {

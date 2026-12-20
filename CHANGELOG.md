@@ -2,7 +2,7 @@
 
 KJUN UI 패키지(`@kjun-ui/icons`·`tokens`·`vue3`·`react`·`native`)는 같은 버전으로 함께 배포합니다. `@kjun-ui/vue2`는 0.5.x까지 함께 배포했습니다.
 
-## 미출시
+## 0.28.0 — 2026-12-20
 
 ### 호환성 변경
 
@@ -32,9 +32,13 @@ Vue 3는 `<KjunDrawer position="bottom" v-model:open="open">`를 `<KjunSheet v-m
 - **Sheet 웹 화면 키보드** — 웹에서도 화면 키보드가 시트를 가리지 않게 키보드 위로 올리고, 높이 상한과 `half` 높이를 키보드 위 영역에 맞춥니다(`avoidKeyboard`, 기본 켜짐). 높이가 여러 개면 손잡이가 현재 높이를 화면 낭독기에 알립니다.
 - **Sheet 헤더 설명·스크롤 페이드** — `description`으로 제목 아래 4px에 보조 설명을 고정 표시하고 `aria-describedby`를 자동 연결합니다. 본문에 스크롤 여분이 남아 있을 때는 위·아래 가장자리에 표면 페이드를 표시합니다(Vue 3·React·Native).
 - **Sheet 수정** — Native에서 끌어서 닫기를 앱이 막으면 시트가 제자리로 돌아오고, footer를 없애면 내용 높이를 다시 계산합니다. Native Web은 title 없이 header만 줄 때 header 영역으로 시트 이름을 정합니다. Native `dimFrom` 창이 비활성·`closeOnEsc={false}` 상태에서 Android 뒤로 가기를 가로채지 않도록 하고 상위 창 비활성 차단과 피드백 호스트를 연결했습니다. React·Native 재오픈 시 직전 높이와 배경 흐림이 1프레임 남는 문제, 웹 드래그·높이 전환 경합과 리사이즈 시 `dimFrom` 재계산, Vue 3 `useModalOverlay`의 시트 포커스 예외, `DismissButton`·`aria-modal`·`headerActions` 여백을 세 플랫폼으로 맞췄습니다. `@kjun-ui/react`는 `react-aria-components`가 쓰는 것과 같은 버전의 `react-aria`를 직접 의존합니다.
+- **Sheet 기기 동작(Native)** — Android 기기에서 확인한 문제를 고쳤습니다. 일반 시트의 헤더를 끌어도 움직이지 않던 문제, 닫았다 다시 연 시트의 높이가 본문을 스크롤할 때 바뀌던 문제, 더 높은 단계가 남아 있을 때 본문을 끌어도 시트가 움직이지 않던 문제입니다. 기기에서는 가장 높은 단계에서 본문이 스크롤될 만큼 길면 본문을 끌어내려도 시트가 내려가지 않습니다. 이때는 손잡이나 헤더를 끌어내리세요.
+- **Native 창 깜빡임** — Android에서 Modal·Drawer·Sheet·Popover 계열을 열 때 창이 두 번 열려 화면이 깜빡이던 문제를 고쳤습니다. Modal·Drawer·Sheet의 여는 애니메이션은 창이 화면에 뜬 뒤 시작합니다. 그 전에 시작돼 거의 보이지 않거나, 다시 연 Sheet가 튀던 문제도 함께 고쳤습니다. Provider의 `safeArea.bottom`이 0보다 크면 Modal·Drawer·Sheet 창을 내비게이션 바 뒤까지 넓혀, 여는 동안 바가 검게 바뀌지 않게 했습니다.
 - **TimePicker** — 휴대폰에서 여는 하단 선택 창을 Sheet로 바꿨습니다. 손잡이를 누르거나 끌어내려 닫을 수 있고, 시간 휠을 돌릴 때는 시트가 따라 움직이지 않습니다.
 
 ## 0.27.0 — 2026-12-18
+
+npm에는 게시하지 않았습니다. 아래 내용은 0.28.0에 포함됩니다.
 
 - **KjunCollapse** — 버튼과 따로 배치하는 접이식 본문입니다. 처음 연 뒤 입력 상태를 유지하거나 전환이 끝난 시점을 알 수 있습니다.
 - **KjunReorder** — 카드와 편집 폼을 세로 목록 안에서 옮깁니다. 웹은 손잡이와 이동 버튼을, Native는 이동 버튼을 제공합니다. 중첩된 목록은 따로 정렬합니다.
