@@ -37,3 +37,6 @@ output/
 # Works resource previews and immutable proposal media stay on the device.
 outputs/previews/
 outputs/proposals/
+
+# .gitignore 공통
+*.log
