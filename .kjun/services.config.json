@@ -1,0 +1,20 @@
+{
+  "$schema": "https://earths-mac-mini.tail585f19.ts.net:8443/api/service-authoring/service-config.v1.schema.json",
+  "configVersion": 1,
+  "services": [
+    {
+      "id": "docs.dev",
+      "label": "KJUN UI 문서 개발 서버",
+      "description": "kjun_ui_dev에서 준비된 패키지와 미리보기로 문서 앱을 실행합니다. 중지하면 Works가 시작한 문서 서버만 종료합니다.",
+      "environment": "development",
+      "kind": "web",
+      "mode": "managed",
+      "cwd": ".",
+      "platforms": ["darwin", "linux"],
+      "start": { "tool": "script", "args": ["scripts/dev.sh", "--works"] },
+      "stop": { "tool": "script", "args": ["scripts/dev.sh", "--works-stop"] },
+      "health": { "url": "http://127.0.0.1:4173/", "timeoutMs": 10000 },
+      "openUrl": "http://127.0.0.1:4173/"
+    }
+  ]
+}
