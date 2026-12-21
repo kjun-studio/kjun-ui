@@ -6022,6 +6022,68 @@
         ]
       },
       {
+        "id": "kjun-ui-works-icons-11-15",
+        "name": "KJUN UI · Works 썸네일 · 인터페이스 5종",
+        "entryType": "proposal",
+        "kind": "illustration",
+        "collectionIds": ["brand"],
+        "targetResourceId": "brand-symbol",
+        "origin": {"name": "KJUN UI 프로젝트"},
+        "description": "공식 KJUN 심볼을 사용한 11-15번 시안입니다. 비교표에 Works 표시 크기인 40×40을 함께 표시합니다.",
+        "files": [
+          {"id": "overview", "path": "outputs/proposals/kjun-ui-works-icons-11-20/overview.png", "role": "preview", "label": "썸네일 11~20번 비교", "mediaType": "image/png"},
+          {"id": "window-png", "path": "outputs/proposals/kjun-ui-works-icons-11-20/11-window.png", "role": "preview", "label": "11 브라우저 PNG", "mediaType": "image/png"},
+          {"id": "window-svg", "path": "outputs/proposals/kjun-ui-works-icons-11-20/11-window.svg", "role": "source", "label": "11 브라우저 SVG", "mediaType": "image/svg+xml"},
+          {"id": "pointer-png", "path": "outputs/proposals/kjun-ui-works-icons-11-20/12-pointer.png", "role": "preview", "label": "12 포인터 PNG", "mediaType": "image/png"},
+          {"id": "pointer-svg", "path": "outputs/proposals/kjun-ui-works-icons-11-20/12-pointer.svg", "role": "source", "label": "12 포인터 SVG", "mediaType": "image/svg+xml"},
+          {"id": "slider-png", "path": "outputs/proposals/kjun-ui-works-icons-11-20/13-slider.png", "role": "preview", "label": "13 슬라이더 PNG", "mediaType": "image/png"},
+          {"id": "slider-svg", "path": "outputs/proposals/kjun-ui-works-icons-11-20/13-slider.svg", "role": "source", "label": "13 슬라이더 SVG", "mediaType": "image/svg+xml"},
+          {"id": "folder-png", "path": "outputs/proposals/kjun-ui-works-icons-11-20/14-folder.png", "role": "preview", "label": "14 폴더 PNG", "mediaType": "image/png"},
+          {"id": "folder-svg", "path": "outputs/proposals/kjun-ui-works-icons-11-20/14-folder.svg", "role": "source", "label": "14 폴더 SVG", "mediaType": "image/svg+xml"},
+          {"id": "retro-png", "path": "outputs/proposals/kjun-ui-works-icons-11-20/15-retro.png", "role": "preview", "label": "15 레트로 LCD PNG", "mediaType": "image/png"},
+          {"id": "retro-svg", "path": "outputs/proposals/kjun-ui-works-icons-11-20/15-retro.svg", "role": "source", "label": "15 레트로 LCD SVG", "mediaType": "image/svg+xml"}
+        ],
+        "previewFileId": "overview",
+        "candidates": [
+          {"id": "window", "name": "11 브라우저", "fileIds": ["window-png", "window-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "pointer", "name": "12 포인터", "fileIds": ["pointer-png", "pointer-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "slider", "name": "13 슬라이더", "fileIds": ["slider-png", "slider-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "folder", "name": "14 폴더", "fileIds": ["folder-png", "folder-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "retro", "name": "15 레트로 LCD", "fileIds": ["retro-png", "retro-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."}
+        ]
+      },
+      {
+        "id": "kjun-ui-works-icons-16-20",
+        "name": "KJUN UI · Works 썸네일 · 그래픽 5종",
+        "entryType": "proposal",
+        "kind": "illustration",
+        "collectionIds": ["brand"],
+        "targetResourceId": "brand-symbol",
+        "origin": {"name": "KJUN UI 프로젝트"},
+        "description": "공식 KJUN 심볼을 사용한 16-20번 시안입니다. 비교표에 Works 표시 크기인 40×40을 함께 표시합니다.",
+        "files": [
+          {"id": "overview", "path": "outputs/proposals/kjun-ui-works-icons-11-20/overview.png", "role": "preview", "label": "썸네일 11~20번 비교", "mediaType": "image/png"},
+          {"id": "prism-png", "path": "outputs/proposals/kjun-ui-works-icons-11-20/16-prism.png", "role": "preview", "label": "16 프리즘 PNG", "mediaType": "image/png"},
+          {"id": "prism-svg", "path": "outputs/proposals/kjun-ui-works-icons-11-20/16-prism.svg", "role": "source", "label": "16 프리즘 SVG", "mediaType": "image/svg+xml"},
+          {"id": "stamp-png", "path": "outputs/proposals/kjun-ui-works-icons-11-20/17-stamp.png", "role": "preview", "label": "17 우표 PNG", "mediaType": "image/png"},
+          {"id": "stamp-svg", "path": "outputs/proposals/kjun-ui-works-icons-11-20/17-stamp.svg", "role": "source", "label": "17 우표 SVG", "mediaType": "image/svg+xml"},
+          {"id": "orbit-png", "path": "outputs/proposals/kjun-ui-works-icons-11-20/18-orbit.png", "role": "preview", "label": "18 궤도 PNG", "mediaType": "image/png"},
+          {"id": "orbit-svg", "path": "outputs/proposals/kjun-ui-works-icons-11-20/18-orbit.svg", "role": "source", "label": "18 궤도 SVG", "mediaType": "image/svg+xml"},
+          {"id": "badge-png", "path": "outputs/proposals/kjun-ui-works-icons-11-20/19-badge.png", "role": "preview", "label": "19 배지 PNG", "mediaType": "image/png"},
+          {"id": "badge-svg", "path": "outputs/proposals/kjun-ui-works-icons-11-20/19-badge.svg", "role": "source", "label": "19 배지 SVG", "mediaType": "image/svg+xml"},
+          {"id": "speed-png", "path": "outputs/proposals/kjun-ui-works-icons-11-20/20-speed.png", "role": "preview", "label": "20 사선 띠 PNG", "mediaType": "image/png"},
+          {"id": "speed-svg", "path": "outputs/proposals/kjun-ui-works-icons-11-20/20-speed.svg", "role": "source", "label": "20 사선 띠 SVG", "mediaType": "image/svg+xml"}
+        ],
+        "previewFileId": "overview",
+        "candidates": [
+          {"id": "prism", "name": "16 프리즘", "fileIds": ["prism-png", "prism-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "stamp", "name": "17 우표", "fileIds": ["stamp-png", "stamp-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "orbit", "name": "18 궤도", "fileIds": ["orbit-png", "orbit-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "badge", "name": "19 배지", "fileIds": ["badge-png", "badge-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "speed", "name": "20 사선 띠", "fileIds": ["speed-png", "speed-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."}
+        ]
+      },
+      {
         "id": "review-accordion-item-r1-f3",
         "name": "KjunAccordionItem · F3 · AccordionItem 끝 정보(trailing)",
         "entryType": "proposal",
