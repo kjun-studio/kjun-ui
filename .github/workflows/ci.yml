@@ -59,6 +59,8 @@ jobs:
       - name: Collect generated changes
         id: generated
         run: |
+          # The container runs as root in a workspace the runner's user owns, which git refuses by default.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git add --intent-to-add -- 'packages/*/docs/*.md'
           git diff --binary --output=generated.patch HEAD -- apps/docs/package.json apps/docs/package-lock.json \
             apps/docs/lib/generated apps/docs/app/fonts.generated.css packages shared
