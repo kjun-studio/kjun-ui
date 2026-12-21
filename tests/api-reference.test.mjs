@@ -24,6 +24,11 @@ const paths = new Set(catalog.map((c) => c.docs));
 paths.add("/feedback");
 const platforms = ["vue3", "react", "native"];
 
+test("extracted types name source files without the building machine's folders", () => {
+  const files = [...JSON.stringify(raw).matchAll(/import\(\\"([^"\\]+)\\"\)/g)].map(match => match[1]);
+  assert.ok(files.length > 0);
+  assert.deepEqual(files.filter(file => !/^(packages|shared|node_modules)\//.test(file)), []);
+});
 test("Vue nullable models and optional IconToggle naming survive API extraction", () => {
   for (const name of ["KjunInput", "KjunTextarea", "KjunDatePicker"]) {
     assert.match(raw[name].vue3.find(prop => prop.name === "modelValue").type, /\bnull\b/, name);

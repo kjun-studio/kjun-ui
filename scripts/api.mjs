@@ -92,11 +92,12 @@ for (const platform of ["react", "native"]) {
       )
       .map((p) => ({
         name: p.name,
+        // Types name their source file; without the checkout's own path every machine generates the same file.
         type: checker.typeToString(
           checker.getTypeOfSymbolAtLocation(p, p.valueDeclaration || file),
           file,
           ts.TypeFormatFlags.NoTruncation
-        ),
+        ).replaceAll(root.replaceAll("\\", "/") + "/", ""),
         required: !(p.flags & ts.SymbolFlags.Optional),
         default: "—",
         description: ts.displayPartsToString(
