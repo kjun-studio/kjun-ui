@@ -42,8 +42,8 @@ jobs:
     timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 300 || 60 }}
     container: node:24-bookworm-slim
     steps:
-      # The slim image lacks git. Checkout otherwise downloads an archive with no diff base.
-      - run: apt-get update && apt-get install -y --no-install-recommends git
+      # The slim image lacks git and the CA certificates it needs. Checkout otherwise downloads an archive with no diff base.
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
