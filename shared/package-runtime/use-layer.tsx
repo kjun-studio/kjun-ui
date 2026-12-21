@@ -53,17 +53,24 @@ export function focusTrigger(target: FocusTarget | null | undefined) {
 export function isRestorableFocus(item: FocusTarget | null | undefined) {
   return item?.isConnected !== false && !(domElement(item) && item.closest('[inert]'));
 }
-function restoreFocus(target: FocusTarget | null | undefined, state: ReturnType<typeof createLayerState>, id: string, fallback?: FocusTarget | null) {
+/** Frames a restore waits for a closing overlay to release its trigger. */
+const INERT_FRAMES = 5;
+export function restoreFocus(target: FocusTarget | null | undefined, state: ReturnType<typeof createLayerState>, id: string, fallback?: FocusTarget | null) {
+  const nextFrame = (run: () => void) => { if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(run); else queueMicrotask(run); };
+  let frames = INERT_FRAMES, held: FocusTarget | null | undefined;
   // Overlay content finishes its own focus cleanup after this update.
   const restore = () => {
     if (state.entries.has(id)) return;
+    // Focus that moved while the target was still inert belongs to the user or another layer.
+    if (held !== undefined && currentFocus() !== held && currentFocus() !== document.body) return;
     if (isRestorableFocus(target)) target?.focus?.({ preventScroll: true });
+    // react-aria lifts `inert` from the page in a passive effect, which can run after this frame.
+    else if (domElement(target) && target.isConnected && frames-- > 0) { held = currentFocus(); nextFrame(restore); }
     // A chosen return target can vanish during the exit motion; the trigger is the next choice.
     else if (fallback && fallback !== target && isRestorableFocus(fallback)) fallback.focus?.({ preventScroll: true });
     else state.topWindow()?.root?.focus?.({ preventScroll: true });
   };
-  if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(restore);
-  else queueMicrotask(restore);
+  nextFrame(restore);
 }
 export function useLayer(open: boolean, present: boolean, kind: LayerKind, close: () => void,
   trigger?: { current: FocusTarget | null }, returnFocus?: () => FocusTarget | null | false | undefined) {

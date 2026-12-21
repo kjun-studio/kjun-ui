@@ -99,6 +99,8 @@ for (const platform of ['react', 'vue3', 'native']) {
   test(`${platform} elevation walkthrough closes its popup and keeps modal Toast actionable`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 1000 });
     await page.goto('/elevation?platform=' + platform, { waitUntil: 'domcontentloaded' });
+    // The page scrolls smoothly, so a click could press and release on different spots while it is still moving.
+    await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
     const preview = page.locator('[data-example="GuideLayerStack"]');
     await expect(preview).toHaveAttribute('data-ready', 'true');
     await expect(preview.getByRole('button', { name: '예제 설정', exact: true })).toHaveAttribute('aria-expanded', 'false');
@@ -107,7 +109,8 @@ for (const platform of ['react', 'vue3', 'native']) {
     await expect(frame.getByRole('button').first()).toHaveText('팝업 메뉴');
     await popup.click();
     await frame.getByRole('button', { name: '새 모달 열기', exact: true }).click();
-    await expect(frame.getByRole('dialog').last()).toBeVisible();
+    // The popup is a dialog too: check the new modal by its title.
+    await expect(frame.getByText('팝업에서 연 새 모달', { exact: true })).toBeVisible();
     await expect(frame.getByRole('button', { name: '새 모달 열기', exact: true })).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(popup).toBeFocused();

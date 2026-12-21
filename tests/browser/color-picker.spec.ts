@@ -99,6 +99,8 @@ for (const platform of ['react', 'vue3', 'native']) {
       await hex(page).press('Enter');
       await expect.poll(() => list(page, 'cp-custom', 'commits')).toEqual(['#33BB88']);
       await expect(hex(page)).toHaveValue('33BB88');
+      // RN Web blurs a single-line field on a timer after Enter; typing before that blur would commit on it.
+      if (platform === 'native') await expect(hex(page)).not.toBeFocused();
       await hex(page).fill('3b82f6');
       await expect.poll(() => list(page, 'cp-custom', 'changes')).toEqual(['#33BB88', '#3B82F6']);
       // A complete code changes the value at once but commits only on Enter or leaving the field.

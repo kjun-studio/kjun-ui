@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { openFixture } from './packed-fixture';
 
 // edgeInset="none" lines the table's outer text up with the text around it (a sheet's title), without negative margins.
-const edges = (page: Page, texts: string[]) => page.evaluate(names => {
+const read = (page: Page, texts: string[]) => page.evaluate(names => {
   const box = (text: string) => {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) if (node.textContent!.trim() === text) {
@@ -15,6 +15,12 @@ const edges = (page: Page, texts: string[]) => page.evaluate(names => {
   const title = document.querySelector('[data-testid="title"]')!.getBoundingClientRect();
   return { left: title.left, right: title.right, cells: Object.fromEntries(names.map(name => [name, box(name)])) };
 }, texts);
+// Native sizes its columns from the measured width a frame after the first layout; read once two reads agree.
+const edges = async (page: Page, texts: string[]) => {
+  let previous = '';
+  await expect.poll(async () => { const now = JSON.stringify(await read(page, texts)); const same = now === previous; previous = now; return same; }).toBe(true);
+  return JSON.parse(previous) as Awaited<ReturnType<typeof read>>;
+};
 for (const platform of ['react', 'vue3', 'native']) {
   test(`${platform}: edgeInset="none" starts the first column and ends the last one at the container's edges`, async ({ page }) => {
     await openFixture(page, platform, '?mode=none', 'table-edge');

@@ -76,6 +76,8 @@ for(const platform of ['react','vue3','native']) {
       if(platform === 'react' || platform === 'vue3') await expect(page.getByRole('option',{name:'선택 값',exact:true})).toHaveCSS('outline-color','rgb(255, 0, 255)');
       await page.keyboard.press('Escape');
       await expect(page.getByRole(platform === 'native' ? 'radio' : 'option',{name:'다른 옵션',exact:true})).toHaveCount(0);
+      // RN Web's Modal hands focus back to the trigger once its closing window unmounts; focusing the next one earlier is undone.
+      if(platform === 'native') await expect(trigger).toBeFocused();
     }
   });
   test(`${platform}: nested inputs and selected brand controls use semantic roles`,async({page}, testInfo)=>{

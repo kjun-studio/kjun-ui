@@ -13,6 +13,7 @@ for (const kind of ['modal', 'drawer']) for (const dismiss of ['backdrop', 'Esca
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.clock.install({ time: new Date('2026-11-04T00:00:00Z') });
     await openFixture(page, 'vue3', '?kind=' + kind, 'elevation-retention');
+    const overlay = page.locator('.kjun-' + kind + '-overlay');
     const trigger = page.getByRole('button', { name: 'Open first', exact: true });
     const pageAction = page.getByRole('button', { name: 'Page action', exact: true });
     const background = (await pageAction.boundingBox())!;
@@ -20,11 +21,12 @@ for (const kind of ['modal', 'drawer']) for (const dismiss of ['backdrop', 'Esca
     await trigger.click();
     const edit = page.getByRole('button', { name: 'Edit count 0', exact: true, includeHidden: true });
     const panelAction = (await edit.boundingBox())!;
+    // The panel starts moving in two frames after it opens; a clock stopped before that leaves it off screen.
+    await expect(overlay).toHaveAttribute('data-motion-open', 'true');
     await page.clock.pauseAt(new Date('2026-11-04T01:00:00Z'));
     if (dismiss === 'backdrop') await clickBackground();
     else if (dismiss === 'Escape') await page.keyboard.press('Escape');
     else await page.getByRole('button', { name: '닫기', exact: true }).click();
-    const overlay = page.locator('.kjun-' + kind + '-overlay');
     await expect(overlay).toHaveAttribute('data-motion-open', 'false');
     await page.clock.runFor(50);
     // Actual pointer hits, not locator.click(), which would wait until the overlay disappears.
@@ -211,7 +213,8 @@ test('Native Spinner and spinning Icon rotate at a constant speed and stop for r
     expect(Math.max(...errors)).toBeLessThan(12);
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.clock.runFor(32);
   const read = () => page.locator('[data-testid="frame"] svg').evaluateAll(nodes => nodes.map(svg => getComputedStyle(svg.parentElement!).transform));
+  // The media change reaches the page on a later rendered frame and then re-renders it, so wait for the turning to stop.
+  await expect.poll(async () => { const before = JSON.stringify(await read()); await page.clock.runFor(32); return JSON.stringify(await read()) === before; }).toBe(true);
   const before = await read(); await page.clock.runFor(160); expect(await read()).toEqual(before);
 });
