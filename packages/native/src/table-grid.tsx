@@ -2,7 +2,7 @@ import { useKjunMessages } from "../../../shared/package-runtime/messages-contex
 import { tableColumnAlign, tableRowLabel } from "../../../shared/package-runtime/table-model";
 import { tokens } from "@kjun-ui/tokens";
 import { typeStyle } from "./typography";
-import { Fragment, useId, useState, type ReactNode } from "react";
+import { Fragment, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { tableGroupControls, type TableGridProps } from "../../../shared/package-runtime/table-presentation";
 import { KjunButton, KjunIcon, disclosureButton } from "./button";
@@ -21,6 +21,12 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
   const geometry = tokens.table;
   // Like Web's scroll hint: when columns overflow, the trailing edge fades until the end is reached.
   const [scroll, setScroll] = useState({ viewport: 0, x: 0 }), [stuck, setStuck] = useState(false), fadeId = "kjun-table-fade-" + useId().replace(/[^a-z0-9]/gi, "");
+  // onLayout reports the width only after the first paint, so read it before: columns never jump to fill the table.
+  const frame = useRef<View>(null);
+  useLayoutEffect(() => {
+    const viewport = (frame.current as unknown as { offsetWidth?: number } | null)?.offsetWidth;
+    if (viewport) setScroll((previous) => previous.viewport ? previous : { ...previous, viewport });
+  }, []);
   const cellPadding = geometry.cellPadding[compact ? "compact" : "regular"];
   // edgeInset="none", like Web: the first column's start and the last column's end lose their padding in every row.
   // A leading checkbox column or a trailing expand or move column is the edge instead, so the data column keeps its inset.
@@ -29,7 +35,7 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
   const firstColumn = (index: number) => index === 0 && !selectable;
   const lastColumn = (index: number, span = 1) => index + span === visible.length && !expandable && !mover;
   // Like Web, a percent width is a share of the table's own width, so "30%" columns fit a narrow sheet instead of
-  // falling back to the default width and overflowing. The table is measured first, so it stays hidden for that frame.
+  // falling back to the default width and overflowing. Until the table has a width, it stays hidden.
   const naturalWidth = (col: TableColumn<Row>) => tableColumnWidth(col.width, scroll.viewport, geometry.columnWidth);
   const unmeasured = !scroll.viewport && visible.some((col) => tablePercentWidth(col.width) != null);
   // A reorderable table ends each row with its two move buttons (sm, side by side), after the expand toggle.
@@ -240,7 +246,7 @@ export function TableGrid<Row extends object>({ columnGroups, cellSpan, mover, i
     summaryRow(state.rows, "total", "total"),
   ];
   return (
-        <View style={{ position: "relative", minWidth: 0, opacity: skeletonHidden || unmeasured ? 0 : undefined }} aria-hidden={skeletonHidden || undefined}>
+        <View ref={frame} style={{ position: "relative", minWidth: 0, opacity: skeletonHidden || unmeasured ? 0 : undefined }} aria-hidden={skeletonHidden || undefined}>
           <ScrollView horizontal style={{ maxHeight }} scrollEventThrottle={16}
             onLayout={(event) => { const viewport = event.nativeEvent.layout.width; setScroll((previous) => ({ ...previous, viewport })); }}
             onScroll={(event) => { const x = event.nativeEvent.contentOffset.x; setScroll((previous) => ({ ...previous, x })); }}>

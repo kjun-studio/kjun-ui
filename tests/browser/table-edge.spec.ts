@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { openFixture } from './packed-fixture';
 
 // edgeInset="none" lines the table's outer text up with the text around it (a sheet's title), without negative margins.
-const read = (page: Page, texts: string[]) => page.evaluate(names => {
+const edges = (page: Page, texts: string[]) => page.evaluate(names => {
   const box = (text: string) => {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) if (node.textContent!.trim() === text) {
@@ -15,12 +15,6 @@ const read = (page: Page, texts: string[]) => page.evaluate(names => {
   const title = document.querySelector('[data-testid="title"]')!.getBoundingClientRect();
   return { left: title.left, right: title.right, cells: Object.fromEntries(names.map(name => [name, box(name)])) };
 }, texts);
-// Native sizes its columns from the measured width a frame after the first layout; read once two reads agree.
-const edges = async (page: Page, texts: string[]) => {
-  let previous = '';
-  await expect.poll(async () => { const now = JSON.stringify(await read(page, texts)); const same = now === previous; previous = now; return same; }).toBe(true);
-  return JSON.parse(previous) as Awaited<ReturnType<typeof read>>;
-};
 for (const platform of ['react', 'vue3', 'native']) {
   test(`${platform}: edgeInset="none" starts the first column and ends the last one at the container's edges`, async ({ page }) => {
     await openFixture(page, platform, '?mode=none', 'table-edge');
@@ -49,3 +43,12 @@ for (const platform of ['react', 'vue3', 'native']) {
     expect(Math.abs(select.cells['2,140,000']!.right - select.right)).toBeLessThan(1);
   });
 }
+
+test('native: columns fill the table before the first paint, without waiting for onLayout', async ({ page }) => {
+  // RN Web reports onLayout through ResizeObserver; without it only the width read before painting is left.
+  await page.addInitScript(() => { window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }; });
+  await openFixture(page, 'native', '?mode=none', 'table-edge');
+  await expect(page.getByText('2,140,000', { exact: true })).toBeVisible();
+  const first = await edges(page, ['지출', '2,140,000']);
+  for (const name of ['지출', '2,140,000']) expect(Math.abs(first.cells[name]!.right - first.right), name).toBeLessThan(1);
+});
