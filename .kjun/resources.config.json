@@ -5942,6 +5942,24 @@
         "previewFileId": "svg"
       },
       {
+        "id": "kjun-ui-works-thumbnail",
+        "name": "KJUN UI · Works 프로젝트 썸네일",
+        "entryType": "proposal",
+        "kind": "illustration",
+        "collectionIds": ["brand"],
+        "targetResourceId": "brand-symbol",
+        "origin": {"name": "KJUN UI 프로젝트"},
+        "description": "Works 프로젝트 목록용 시안입니다. 보라색 배경 중앙에 기존 KJUN 심볼을 흰색으로 배치했습니다.",
+        "files": [
+          {"id": "svg", "path": "outputs/proposals/kjun-ui-works-thumbnail/kjun-ui.svg", "role": "source", "label": "썸네일 편집 원본", "mediaType": "image/svg+xml"},
+          {"id": "png", "path": "outputs/proposals/kjun-ui-works-thumbnail/kjun-ui.png", "role": "preview", "label": "썸네일 1024×1024", "mediaType": "image/png"}
+        ],
+        "previewFileId": "png",
+        "candidates": [
+          {"id": "violet", "name": "보라색 배경과 흰색 심볼", "fileIds": ["png", "svg"], "reproduction": "SVG 원본을 1024×1024 크기의 PNG로 내보냅니다."}
+        ]
+      },
+      {
         "id": "review-accordion-item-r1-f3",
         "name": "KjunAccordionItem · F3 · AccordionItem 끝 정보(trailing)",
         "entryType": "proposal",
