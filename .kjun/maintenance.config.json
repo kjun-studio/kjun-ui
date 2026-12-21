@@ -1,0 +1,92 @@
+{
+  "$schema": "https://earths-mac-mini.tail585f19.ts.net:8443/api/maintenance-authoring/maintenance-config.v1.schema.json",
+  "configVersion": 1,
+  "remoteNamespace": "kjun-ui",
+  "cleanTargets": [
+    { "id": "export-checks", "label": "예제 소비 검증 번들", "category": "artifacts", "path": "artifacts/export-checks" },
+    { "id": "examples", "label": "자동 생성 예제와 매니페스트", "category": "artifacts", "path": "artifacts/examples" },
+    { "id": "pack-icons", "label": "아이콘 패키지 이전 빌드", "category": "artifacts", "pathPrefix": "artifacts/kjun-ui-icons-", "keepLatest": 2 },
+    { "id": "pack-tokens", "label": "토큰 패키지 이전 빌드", "category": "artifacts", "pathPrefix": "artifacts/kjun-ui-tokens-", "keepLatest": 2 },
+    { "id": "pack-react", "label": "React 패키지 이전 빌드", "category": "artifacts", "pathPrefix": "artifacts/kjun-ui-react-", "keepLatest": 2 },
+    { "id": "pack-vue3", "label": "Vue 3 패키지 이전 빌드", "category": "artifacts", "pathPrefix": "artifacts/kjun-ui-vue3-", "keepLatest": 2 },
+    { "id": "pack-native", "label": "Native 패키지 이전 빌드", "category": "artifacts", "pathPrefix": "artifacts/kjun-ui-native-", "keepLatest": 2 },
+    { "id": "docs-build-cache", "label": "문서 테스트 빌드 재사용 기록", "category": "cache", "path": "artifacts/docs-test-build.json" },
+    { "id": "docs-ts", "label": "문서 TypeScript 증분 빌드 캐시", "category": "cache", "path": "apps/docs/tsconfig.tsbuildinfo" },
+    { "id": "docs-next", "label": "문서 라우트 생성 타입", "category": "cache", "path": "apps/docs/.next/types" },
+    { "id": "docs-vinext", "label": "문서 vinext 개발 캐시", "category": "cache", "path": "apps/docs/.vinext/dev" },
+    { "id": "wrangler-logs", "label": "Wrangler 개발 로그", "category": "logs", "path": "apps/docs/.wrangler/logs" },
+    { "id": "browser", "label": "브라우저 전체 검사 결과", "category": "artifacts", "path": "test-results" },
+    { "id": "browser-smoke", "label": "브라우저 스모크 결과", "category": "artifacts", "path": "test-results-browser-smoke" },
+    { "id": "browser-related", "label": "브라우저 관련 검사 결과", "category": "artifacts", "path": "test-results-browser-related" },
+    { "id": "browser-patch", "label": "브라우저 패치 검사 결과", "category": "artifacts", "path": "test-results-browser-patch" },
+    { "id": "report", "label": "Playwright 전체 보고서", "category": "artifacts", "path": "playwright-report" },
+    { "id": "report-smoke", "label": "Playwright 스모크 보고서", "category": "artifacts", "path": "playwright-report-browser-smoke" },
+    { "id": "report-related", "label": "Playwright 관련 검사 보고서", "category": "artifacts", "path": "playwright-report-browser-related" },
+    { "id": "report-patch", "label": "Playwright 패치 검사 보고서", "category": "artifacts", "path": "playwright-report-browser-patch" },
+    { "id": "docs", "label": "문서 전체 검사 결과", "category": "artifacts", "path": "test-results-docs" },
+    { "id": "docs-smoke", "label": "문서 스모크 결과", "category": "artifacts", "path": "test-results-docs-smoke" },
+    { "id": "docs-related", "label": "문서 관련 검사 결과", "category": "artifacts", "path": "test-results-docs-related" },
+    { "id": "accessibility", "label": "접근성 검사 결과", "category": "artifacts", "path": "test-results-accessibility" },
+    { "id": "elevation", "label": "그림자 검사 결과", "category": "artifacts", "path": "test-results-elevation" }
+  ],
+  "backups": [
+    {
+      "id": "local-config",
+      "label": "프로젝트 작업 지침과 로컬 권한 설정",
+      "targetKind": "config",
+      "mode": "archive",
+      "storage": "remote",
+      "sourcePaths": ["AGENTS.md", "CLAUDE.md", ".claude/settings.local.json"],
+      "maxAgeHours": 36,
+      "remote": { "retainDays": 90, "minKeep": 5 },
+      "schedule": { "cadence": "daily", "time": "03:10" }
+    },
+    {
+      "id": "proposal-media",
+      "label": "Works 검토 당시 시안 이미지와 비교 보드",
+      "targetKind": "files",
+      "mode": "archive",
+      "storage": "remote",
+      "sourcePaths": ["outputs/proposals"],
+      "excludePatterns": [".DS_Store", "node_modules", "*.log", "*.tmp", "*.part"],
+      "maxAgeHours": 36,
+      "remote": { "retainDays": 90, "minKeep": 5 },
+      "schedule": { "cadence": "daily", "time": "03:20" }
+    },
+    {
+      "id": "design-sources",
+      "label": "시안 편집 원본과 제작 스크립트",
+      "description": "검토 당시 HTML 보드가 참조하는 이미지와 원본을 보관합니다. 복사한 미리보기, 폰트 링크, 빌드 번들, 검사 로그는 제외합니다.",
+      "targetKind": "files",
+      "mode": "archive",
+      "storage": "remote",
+      "sourcePaths": [
+        "output/component-review",
+        "output/playwright",
+        "output/proposals-work",
+        "output/design-review",
+        "output/design-review-nav",
+        "output/amount-input-mockup",
+        "output/description-list-mockup",
+        "output/divider-mockup",
+        "output/rail-compare",
+        "output/section-title-18",
+        "output/stack-review-mockup",
+        "output/stack-after-fixture.tsx",
+        "output/steps-options",
+        "output/tiles-mock",
+        "artifacts/carousel-mockup"
+      ],
+      "excludePatterns": [
+        ".DS_Store", "node_modules", "*.tmp", "*.log", "logs", "__pycache__", "*.yml",
+        "fonts", "*.woff2", "previews", "prev", "pv",
+        "*styles*.css", "*after.css", "before.css", "preview.css", "implemented.css", "fcheck.css",
+        "*bundle*.js", "chunk-*.js", "react.js", "vue*.js", "nat*.js", "app*.js",
+        "*impl*.js", "*mock.js", "*check.js", "probe.js", "sheet.js", "harness.js"
+      ],
+      "maxAgeHours": 36,
+      "remote": { "retainDays": 90, "minKeep": 5 },
+      "schedule": { "cadence": "daily", "time": "03:30" }
+    }
+  ]
+}
