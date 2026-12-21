@@ -2,7 +2,7 @@
 
 KJUN UI 패키지(`@kjun-ui/icons`·`tokens`·`vue3`·`react`·`native`)는 같은 버전으로 함께 배포합니다. `@kjun-ui/vue2`는 0.5.x까지 함께 배포했습니다.
 
-## 미출시
+## 0.28.1 — 2026-12-21
 
 ### 결함 수정
 
