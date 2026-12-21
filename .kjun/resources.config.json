@@ -5960,6 +5960,68 @@
         ]
       },
       {
+        "id": "kjun-ui-works-icons-symbol",
+        "name": "KJUN UI · Works 썸네일 · KJUN 심볼 6종",
+        "entryType": "proposal",
+        "kind": "illustration",
+        "collectionIds": ["brand"],
+        "targetResourceId": "brand-symbol",
+        "origin": {"name": "KJUN UI 프로젝트"},
+        "description": "전체 비교표에서 01~06번에 해당하는 시안입니다. 각 시안 옆에 Works 목록 표시 크기인 40×40을 함께 표시합니다.",
+        "files": [
+          {"id": "overview", "path": "outputs/proposals/kjun-ui-works-icons-10/overview.png", "role": "preview", "label": "썸네일 10종 비교", "mediaType": "image/png"},
+          {"id": "aurora-png", "path": "outputs/proposals/kjun-ui-works-icons-10/01-aurora.png", "role": "preview", "label": "01 오로라 PNG", "mediaType": "image/png"},
+          {"id": "aurora-svg", "path": "outputs/proposals/kjun-ui-works-icons-10/01-aurora.svg", "role": "source", "label": "01 오로라 SVG", "mediaType": "image/svg+xml"},
+          {"id": "frame-png", "path": "outputs/proposals/kjun-ui-works-icons-10/02-frame.png", "role": "preview", "label": "02 선택 영역 PNG", "mediaType": "image/png"},
+          {"id": "frame-svg", "path": "outputs/proposals/kjun-ui-works-icons-10/02-frame.svg", "role": "source", "label": "02 선택 영역 SVG", "mediaType": "image/svg+xml"},
+          {"id": "fold-png", "path": "outputs/proposals/kjun-ui-works-icons-10/03-fold.png", "role": "preview", "label": "03 접힌 모서리 PNG", "mediaType": "image/png"},
+          {"id": "fold-svg", "path": "outputs/proposals/kjun-ui-works-icons-10/03-fold.svg", "role": "source", "label": "03 접힌 모서리 SVG", "mediaType": "image/svg+xml"},
+          {"id": "keycap-png", "path": "outputs/proposals/kjun-ui-works-icons-10/04-keycap.png", "role": "preview", "label": "04 키캡 PNG", "mediaType": "image/png"},
+          {"id": "keycap-svg", "path": "outputs/proposals/kjun-ui-works-icons-10/04-keycap.svg", "role": "source", "label": "04 키캡 SVG", "mediaType": "image/svg+xml"},
+          {"id": "swatches-png", "path": "outputs/proposals/kjun-ui-works-icons-10/05-swatches.png", "role": "preview", "label": "05 색상 카드 PNG", "mediaType": "image/png"},
+          {"id": "swatches-svg", "path": "outputs/proposals/kjun-ui-works-icons-10/05-swatches.svg", "role": "source", "label": "05 색상 카드 SVG", "mediaType": "image/svg+xml"},
+          {"id": "mode-png", "path": "outputs/proposals/kjun-ui-works-icons-10/06-mode.png", "role": "preview", "label": "06 라이트·다크 PNG", "mediaType": "image/png"},
+          {"id": "mode-svg", "path": "outputs/proposals/kjun-ui-works-icons-10/06-mode.svg", "role": "source", "label": "06 라이트·다크 SVG", "mediaType": "image/svg+xml"}
+        ],
+        "previewFileId": "overview",
+        "candidates": [
+          {"id": "aurora", "name": "01 오로라", "fileIds": ["aurora-png", "aurora-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "frame", "name": "02 선택 영역", "fileIds": ["frame-png", "frame-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "fold", "name": "03 접힌 모서리", "fileIds": ["fold-png", "fold-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "keycap", "name": "04 키캡", "fileIds": ["keycap-png", "keycap-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "swatches", "name": "05 색상 카드", "fileIds": ["swatches-png", "swatches-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "mode", "name": "06 라이트·다크", "fileIds": ["mode-png", "mode-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."}
+        ]
+      },
+      {
+        "id": "kjun-ui-works-icons-ui",
+        "name": "KJUN UI · Works 썸네일 · UI 모티프 4종",
+        "entryType": "proposal",
+        "kind": "illustration",
+        "collectionIds": ["brand"],
+        "targetResourceId": "brand-symbol",
+        "origin": {"name": "KJUN UI 프로젝트"},
+        "description": "전체 비교표에서 07~10번에 해당하는 시안입니다. 각 시안 옆에 Works 목록 표시 크기인 40×40을 함께 표시합니다.",
+        "files": [
+          {"id": "overview", "path": "outputs/proposals/kjun-ui-works-icons-10/overview.png", "role": "preview", "label": "썸네일 10종 비교", "mediaType": "image/png"},
+          {"id": "layers-png", "path": "outputs/proposals/kjun-ui-works-icons-10/07-layers.png", "role": "preview", "label": "07 레이어 PNG", "mediaType": "image/png"},
+          {"id": "layers-svg", "path": "outputs/proposals/kjun-ui-works-icons-10/07-layers.svg", "role": "source", "label": "07 레이어 SVG", "mediaType": "image/svg+xml"},
+          {"id": "controls-png", "path": "outputs/proposals/kjun-ui-works-icons-10/08-controls.png", "role": "preview", "label": "08 컴포넌트 PNG", "mediaType": "image/png"},
+          {"id": "controls-svg", "path": "outputs/proposals/kjun-ui-works-icons-10/08-controls.svg", "role": "source", "label": "08 컴포넌트 SVG", "mediaType": "image/svg+xml"},
+          {"id": "type-png", "path": "outputs/proposals/kjun-ui-works-icons-10/09-type.png", "role": "preview", "label": "09 UI 레터링 PNG", "mediaType": "image/png"},
+          {"id": "type-svg", "path": "outputs/proposals/kjun-ui-works-icons-10/09-type.svg", "role": "source", "label": "09 UI 레터링 SVG", "mediaType": "image/svg+xml"},
+          {"id": "click-png", "path": "outputs/proposals/kjun-ui-works-icons-10/10-click.png", "role": "preview", "label": "10 클릭 PNG", "mediaType": "image/png"},
+          {"id": "click-svg", "path": "outputs/proposals/kjun-ui-works-icons-10/10-click.svg", "role": "source", "label": "10 클릭 SVG", "mediaType": "image/svg+xml"}
+        ],
+        "previewFileId": "overview",
+        "candidates": [
+          {"id": "layers", "name": "07 레이어", "fileIds": ["layers-png", "layers-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "controls", "name": "08 컴포넌트", "fileIds": ["controls-png", "controls-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "type", "name": "09 UI 레터링", "fileIds": ["type-png", "type-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."},
+          {"id": "click", "name": "10 클릭", "fileIds": ["click-png", "click-svg"], "reproduction": "같은 이름의 SVG를 1024×1024 PNG로 내보냅니다."}
+        ]
+      },
+      {
         "id": "review-accordion-item-r1-f3",
         "name": "KjunAccordionItem · F3 · AccordionItem 끝 정보(trailing)",
         "entryType": "proposal",
